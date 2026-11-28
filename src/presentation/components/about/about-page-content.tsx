@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 
 import { PublicPageShell } from "@/presentation/components/layout/public-page-shell";
 import {
@@ -368,6 +369,18 @@ export function AboutPageContent() {
             ))}
           </ul>
         </section>
+
+        {/* Discreet classroom projection entry — not listed in main nav. */}
+        <div className="mt-16 flex justify-center pb-2">
+          <Link
+            href="/projeksiyon"
+            aria-label="Projeksiyon arka planı"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full opacity-[0.12] transition hover:opacity-40 focus-visible:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+            title="Projeksiyon"
+          >
+            <span className="h-2.5 w-2.5 rounded-full bg-document-primary" aria-hidden />
+          </Link>
+        </div>
       </div>
     </PublicPageShell>
   );

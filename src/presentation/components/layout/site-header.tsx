@@ -263,6 +263,25 @@ export function SiteHeader() {
               </Link>
             </li>
           ))}
+          <li
+            className={`pt-2 transition-all duration-300 ease-out motion-reduce:transition-none ${
+              isMobileMenuOpen ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
+            }`}
+            style={{
+              transitionDelay: isMobileMenuOpen ? `${navItems.length * 35}ms` : "0ms",
+            }}
+          >
+            <Link
+              href="/projeksiyon"
+              aria-label="Projeksiyon arka planı"
+              className="mx-auto flex h-8 w-8 items-center justify-center rounded-full opacity-[0.14] transition hover:opacity-45 focus-visible:opacity-60"
+              tabIndex={isMobileMenuOpen ? 0 : -1}
+              onClick={closeMobileMenu}
+              title="Projeksiyon"
+            >
+              <span className="h-2 w-2 rounded-full bg-navy-950" aria-hidden />
+            </Link>
+          </li>
         </ul>
 
         <div

@@ -167,14 +167,6 @@ export function SiteFooter() {
                 © {new Date().getFullYear()} {COMPANY.brandName}. {COMPANY.legalName}. Tüm hakları
                 saklıdır.
               </p>
-              <p>
-                <Link
-                  href="/projeksiyon"
-                  className="text-xs font-medium text-subtle/80 underline-offset-2 hover:text-navy-900 hover:underline"
-                >
-                  Projeksiyon
-                </Link>
-              </p>
             </div>
           </div>
         </div>
