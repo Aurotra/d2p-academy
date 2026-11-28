@@ -162,10 +162,20 @@ export function SiteFooter() {
                 Sitemizde 256-bit SSL güvenlik sertifikası kullanılmaktadır.
               </p>
             </div>
-            <p className="text-sm text-subtle lg:text-right">
-              © {new Date().getFullYear()} {COMPANY.brandName}. {COMPANY.legalName}. Tüm hakları
-              saklıdır.
-            </p>
+            <div className="space-y-2 lg:text-right">
+              <p className="text-sm text-subtle">
+                © {new Date().getFullYear()} {COMPANY.brandName}. {COMPANY.legalName}. Tüm hakları
+                saklıdır.
+              </p>
+              <p>
+                <Link
+                  href="/projeksiyon"
+                  className="text-xs font-medium text-subtle/80 underline-offset-2 hover:text-navy-900 hover:underline"
+                >
+                  Projeksiyon
+                </Link>
+              </p>
+            </div>
           </div>
         </div>
       </div>

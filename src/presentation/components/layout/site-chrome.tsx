@@ -23,7 +23,10 @@ function scrollToCurrentHash() {
 export function SiteChrome({ children }: SiteChromeProps) {
   const pathname = usePathname() ?? "";
   const isStandalonePanelRoute =
-    pathname.startsWith("/admin") || isInstructorAppPath(pathname);
+    pathname.startsWith("/admin") ||
+    isInstructorAppPath(pathname) ||
+    pathname === "/projeksiyon" ||
+    pathname.startsWith("/projeksiyon/");
 
   useEffect(() => {
     if (isStandalonePanelRoute) {
