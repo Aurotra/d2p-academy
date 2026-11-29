@@ -34,6 +34,16 @@ export function isTasarimAppPath(pathname: string): boolean {
   return pathname === "/tasarim" || pathname.startsWith("/tasarim/");
 }
 
+/** Members-only Şekil Dedektifi static app (classic Three.js + inline script). */
+export function isSekilDedektifiAppPath(pathname: string): boolean {
+  return pathname === "/sekil-dedektifi" || pathname.startsWith("/sekil-dedektifi/");
+}
+
+/** Static workshop HTML apps that need relaxed script-src (no React nonces). */
+export function isWorkshopAppPath(pathname: string): boolean {
+  return isTasarimAppPath(pathname) || isSekilDedektifiAppPath(pathname);
+}
+
 /**
  * Instructor app may client-navigate into the PPTX player without a full reload,
  * so Office Online must be allowed on the whole /instructor shell CSP — not only
@@ -52,11 +62,11 @@ export function buildContentSecurityPolicy(
   const isProd = process.env.NODE_ENV === "production";
   const pathname = options?.pathname ?? "";
   const allowBankAcsFrames = isCardCheckoutPath(pathname);
-  const isTasarim = isTasarimAppPath(pathname);
+  const isWorkshop = isWorkshopAppPath(pathname);
   const allowOfficeFrames = isInstructorAppShellPath(pathname);
 
-  // Static /tasarim HTML uses import maps + type=module without React nonces.
-  const scriptSrc = isTasarim
+  // Static workshop HTML uses inline scripts / modules without React nonces.
+  const scriptSrc = isWorkshop
     ? ["'self'", "'unsafe-inline'", ...(isProd ? [] : ["'unsafe-eval'"])]
     : [
         "'self'",
@@ -77,7 +87,7 @@ export function buildContentSecurityPolicy(
 
   const directives = [
     "default-src 'self'",
-    `script-src ${scriptSrc.join(" ")}${isTasarim ? "" : " https://www.paytr.com"}`,
+    `script-src ${scriptSrc.join(" ")}${isWorkshop ? "" : " https://www.paytr.com"}`,
     "style-src 'self'",
     "style-src-elem 'self' 'unsafe-inline'",
     "style-src-attr 'unsafe-inline'",

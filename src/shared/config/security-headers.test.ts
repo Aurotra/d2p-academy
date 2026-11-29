@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   buildContentSecurityPolicy,
   isCardCheckoutPath,
+  isSekilDedektifiAppPath,
   isTasarimAppPath,
+  isWorkshopAppPath,
 } from "@/shared/config/security-headers";
 
 describe("isCardCheckoutPath", () => {
@@ -21,6 +23,23 @@ describe("isTasarimAppPath", () => {
     expect(isTasarimAppPath("/tasarim/")).toBe(true);
     expect(isTasarimAppPath("/tasarim/vendor/three/three.module.js")).toBe(true);
     expect(isTasarimAppPath("/dashboard")).toBe(false);
+  });
+});
+
+describe("isSekilDedektifiAppPath", () => {
+  it("matches the shape detective paths", () => {
+    expect(isSekilDedektifiAppPath("/sekil-dedektifi")).toBe(true);
+    expect(isSekilDedektifiAppPath("/sekil-dedektifi/")).toBe(true);
+    expect(isSekilDedektifiAppPath("/sekil-dedektifi/vendor/three.min.js")).toBe(true);
+    expect(isSekilDedektifiAppPath("/tasarim")).toBe(false);
+  });
+});
+
+describe("isWorkshopAppPath", () => {
+  it("covers both static workshop apps", () => {
+    expect(isWorkshopAppPath("/tasarim")).toBe(true);
+    expect(isWorkshopAppPath("/sekil-dedektifi/")).toBe(true);
+    expect(isWorkshopAppPath("/dashboard")).toBe(false);
   });
 });
 
@@ -48,6 +67,16 @@ describe("buildContentSecurityPolicy", () => {
 
   it("relaxes script-src for D2P Tasarım static modules", () => {
     const csp = buildContentSecurityPolicy("testnonce", { pathname: "/tasarim/" });
+
+    expect(csp).toContain("script-src 'self' 'unsafe-inline'");
+    expect(csp).not.toContain("'strict-dynamic'");
+    expect(csp).not.toContain("nonce-testnonce");
+  });
+
+  it("relaxes script-src for Şekil Dedektifi static app", () => {
+    const csp = buildContentSecurityPolicy("testnonce", {
+      pathname: "/sekil-dedektifi/",
+    });
 
     expect(csp).toContain("script-src 'self' 'unsafe-inline'");
     expect(csp).not.toContain("'strict-dynamic'");

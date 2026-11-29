@@ -12,7 +12,7 @@ import {
 import { profileHasInstructorCapability } from "@/infrastructure/auth/instructor-capability";
 import {
   buildContentSecurityPolicy,
-  isTasarimAppPath,
+  isWorkshopAppPath,
 } from "@/shared/config/security-headers";
 import { createCspNonce, CSP_NONCE_HEADER } from "@/shared/config/csp-nonce";
 import { isInstructorAppPath, resolvePostLoginPath } from "@/shared/utils/auth-redirect";
@@ -58,7 +58,7 @@ function isAuthProtectedPath(pathname: string): boolean {
     pathname.startsWith("/admin") ||
     pathname.startsWith("/instructor") ||
     pathname.startsWith("/student-dashboard") ||
-    isTasarimAppPath(pathname) ||
+    isWorkshopAppPath(pathname) ||
     pathname === "/login" ||
     pathname === "/register" ||
     pathname === "/instructor-login"
@@ -71,8 +71,8 @@ async function handleAuthMiddleware(
 ): Promise<NextResponse> {
   const pathname = request.nextUrl.pathname;
 
-  // D2P Tasarım: veli (Supabase) veya öğrenci (JWT) oturumu
-  if (isTasarimAppPath(pathname)) {
+  // Workshop apps (Tasarım, Şekil Dedektifi): veli (Supabase) veya öğrenci (JWT)
+  if (isWorkshopAppPath(pathname)) {
     const token = request.cookies.get(STUDENT_SESSION_COOKIE)?.value;
     const studentPayload = token ? await verifyStudentSession(token) : null;
     const studentOk = studentPayload
@@ -104,13 +104,16 @@ async function handleAuthMiddleware(
     }
 
     const from = request.nextUrl.searchParams.get("from");
+    const appPath = pathname.startsWith("/sekil-dedektifi")
+      ? "/sekil-dedektifi"
+      : "/tasarim";
     const loginUrl = request.nextUrl.clone();
     if (from === "student") {
       loginUrl.pathname = "/student-login";
-      loginUrl.searchParams.set("redirectTo", "/tasarim?from=student");
+      loginUrl.searchParams.set("redirectTo", `${appPath}?from=student`);
     } else {
       loginUrl.pathname = "/login";
-      loginUrl.searchParams.set("redirectTo", "/tasarim");
+      loginUrl.searchParams.set("redirectTo", appPath);
     }
     return redirect(request, loginUrl, nonce);
   }
