@@ -10,6 +10,11 @@ const links = [
     label: "Sunumlarım",
     match: (path: string) => path.startsWith("/instructor/presentations"),
   },
+  {
+    href: "/sekil-dedektifi?from=instructor",
+    label: "Şekil Dedektifi",
+    match: (path: string) => path.startsWith("/sekil-dedektifi"),
+  },
 ] as const;
 
 export function InstructorNavLinks() {

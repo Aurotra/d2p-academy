@@ -193,11 +193,6 @@ export function DashboardView({
                   label="D2P Tasarım"
                   variant="accent"
                 />
-                <DashboardActionLink
-                  href="/sekil-dedektifi"
-                  label="Şekil Dedektifi"
-                  variant="outline"
-                />
               </div>
             </div>
           </div>

@@ -111,9 +111,15 @@ async function handleAuthMiddleware(
     if (from === "student") {
       loginUrl.pathname = "/student-login";
       loginUrl.searchParams.set("redirectTo", `${appPath}?from=student`);
+    } else if (from === "instructor") {
+      loginUrl.pathname = "/instructor-login";
+      loginUrl.searchParams.set("redirectTo", `${appPath}?from=instructor`);
     } else {
       loginUrl.pathname = "/login";
-      loginUrl.searchParams.set("redirectTo", appPath);
+      loginUrl.searchParams.set(
+        "redirectTo",
+        from ? `${appPath}?from=${from}` : appPath,
+      );
     }
     return redirect(request, loginUrl, nonce);
   }
