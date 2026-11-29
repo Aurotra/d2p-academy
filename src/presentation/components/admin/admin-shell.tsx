@@ -9,6 +9,7 @@ import {
   PanelShortcutGroup,
   PanelShortcutLink,
 } from "@/presentation/components/dashboard/panel-shortcut-link";
+import { BrandLogo } from "@/presentation/components/layout/brand-logo";
 
 interface AdminShellProps {
   profile: Profile;
@@ -28,6 +29,7 @@ export function AdminShell({
       <div className={`${BRAND_SURFACE_HEADER} no-print border-b`}>
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <BrandLogo href="/" height={40} className="self-start sm:self-center" />
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary">
                 Admin Paneli
