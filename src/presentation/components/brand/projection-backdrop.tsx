@@ -80,31 +80,23 @@ export function ProjectionBackdrop() {
       ref={rootRef}
       role="img"
       aria-label={`${SITE_NAME} projeksiyon arka planı`}
-      className="relative flex h-[100dvh] w-full cursor-pointer select-none items-center justify-center overflow-hidden bg-[#0B1F3A]"
+      className="relative flex h-[100dvh] w-full cursor-pointer select-none items-center justify-center overflow-hidden bg-white"
       onClick={() => {
         if (document.fullscreenElement) bumpHint();
         else void enterFullscreen();
       }}
       onMouseMove={bumpHint}
     >
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.14]"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 20% 20%, rgba(230,57,70,0.45), transparent 42%), radial-gradient(circle at 80% 75%, rgba(45,212,191,0.22), transparent 40%)",
-        }}
-      />
-
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={SITE_LOGO_SRC}
         alt=""
-        className="relative z-[1] h-auto w-[min(78vw,920px)] object-contain drop-shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
+        className="relative z-[1] h-auto w-[min(78vw,920px)] object-contain"
         draggable={false}
       />
 
       <div
-        className={`absolute inset-x-0 bottom-0 z-[2] bg-gradient-to-t from-black/55 to-transparent px-4 pb-6 pt-16 transition-opacity duration-300 ${
+        className={`absolute inset-x-0 bottom-0 z-[2] bg-gradient-to-t from-white via-white/90 to-transparent px-4 pb-6 pt-16 transition-opacity duration-300 ${
           hintVisible ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         onClick={(event) => event.stopPropagation()}
@@ -112,12 +104,12 @@ export function ProjectionBackdrop() {
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-3">
           <button
             type="button"
-            className="rounded-xl bg-white/15 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur hover:bg-white/25"
+            className="rounded-xl border border-navy-950/15 bg-navy-950/5 px-4 py-2.5 text-sm font-semibold text-navy-950 backdrop-blur hover:bg-navy-950/10"
             onClick={() => void (isFullscreen ? exitFullscreen() : enterFullscreen())}
           >
             {isFullscreen ? "Tam ekrandan çık" : "Tam ekran"}
           </button>
-          <p className="text-center text-xs text-white/70">
+          <p className="text-center text-xs text-navy-950/55">
             Tıkla veya F / Space · ESC çıkış · Fotoğraf için arka plan
           </p>
         </div>
