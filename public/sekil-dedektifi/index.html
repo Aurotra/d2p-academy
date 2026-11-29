@@ -197,15 +197,19 @@ body.class-mode .mlabels span{font-size:clamp(.9rem,1.8vw,1.25rem)}
 #lessonDock.open{display:block}
 #lessonDock .ld-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 #lessonDock .ld-tag{
-  font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+  font-size:.72rem;font-weight:800;letter-spacing:.02em;
   color:var(--accent);background:var(--chip);border-radius:8px;padding:3px 8px;
 }
 #lessonDock .ld-step{font-size:.8rem;font-weight:700;color:var(--muted);margin-left:auto}
 #lessonDock .ld-q{font-size:clamp(1rem,2.2vw,1.35rem);font-weight:800;line-height:1.3;margin:0 0 6px}
 #lessonDock .ld-hint,#lessonDock .ld-reveal{
-  margin:0 0 8px;font-size:.95rem;line-height:1.35;color:var(--muted);
+  margin:0 0 8px;font-size:.95rem;line-height:1.4;color:var(--muted);
 }
-#lessonDock .ld-reveal{color:var(--ink);background:var(--chip);border-radius:12px;padding:8px 10px}
+#lessonDock .ld-hint::before{content:"İpucu: ";font-weight:800;color:var(--accent)}
+#lessonDock .ld-reveal{
+  color:var(--ink);background:var(--chip);border-radius:12px;padding:8px 10px;border-left:4px solid var(--accent);
+}
+#lessonDock .ld-reveal::before{content:"Cevap: ";font-weight:800;color:var(--accent)}
 #lessonDock .ld-reveal[hidden],#lessonDock .ld-hint[hidden]{display:none!important}
 #lessonDock .ld-actions{display:flex;flex-wrap:wrap;gap:6px}
 #lessonDock .ld-actions button{
@@ -880,19 +884,19 @@ function onlyShape(type,opt={}){
 const LESSONS=[
   {
     id:'kup-yatir',
-    title:'Küpü yatır — gölge ne oldu?',
-    blurb:'Ön görünüşte kare → yatırınca dikdörtgen',
+    title:'Küp ve gölge',
+    blurb:'Önden kare; yatırınca dikdörtgen',
     steps:[
       {
-        q:'Masada bir küp var. Önden bakınca gölgesi hangi şekil?',
-        hint:'Önden düğmesine bas, sağdaki/alttaki ön görünüşe bak.',
-        reveal:'Kare! Küpün bütün yüzleri kare olduğu için önden de kare görünür.',
+        q:'Bu küpe önden bakınca gölgesi hangi 2B şekil?',
+        hint:'Sağdaki (veya alttaki) “Ön görünüş” paneline bak.',
+        reveal:'Kare. Küpün yüzleri kare olduğu için önden gölgesi de karedir.',
         setup(){ onlyShape('kup',{x:0,z:0}); setView('on'); setCompareMode(true); }
       },
       {
-        q:'Küpü yatır. Önden gölge nasıl değişti?',
-        hint:'Küp seçiliyken Yatır düğmesine bas (veya buradan devam et — biz yatıralım).',
-        reveal:'Dikdörtgen oldu. Yatırınca yüksekliği değişti; gölge artık kare değil.',
+        q:'Küpü yatırdık. Önden gölge şimdi hangi şekil?',
+        hint:'Ön görünüşü yeniden incele; yükseklik değişti mi?',
+        reveal:'Dikdörtgen. Cismin duruşu değişince gölgenin eni–boyu da değişir.',
         setup(){
           const o=onlyShape('kup',{x:0,z:0});
           o.tipped=true; applyTransform(o); settleAll(o); select(o);
@@ -900,9 +904,9 @@ const LESSONS=[
         }
       },
       {
-        q:'Şimdi üstten bak. Yatık küpün üst görünüşü ne?',
-        hint:'Üstten düğmesine bas.',
-        reveal:'Yine bir dikdörtgen (veya kareye yakın) düz şekil görürsün — 3B cisim, 2B gölgeye dönüşür.',
+        q:'Aynı yatık küpe üstten bakınca gölge ne?',
+        hint:'“Üst görünüş” paneline veya Üstten düğmesine bak.',
+        reveal:'Dikdörtgen (düz bir 2B şekil). 3B cisim, bakış yönüne göre farklı 2B gölge verir.',
         setup(){
           const o=onlyShape('kup',{x:0,z:0,tipped:true});
           applyTransform(o); settleAll(o); select(o);
@@ -913,32 +917,38 @@ const LESSONS=[
   },
   {
     id:'ev-parcalari',
-    title:'Ev hangilerinden oluşur?',
-    blurb:'Günlük cisimler = 3B şekillerin birleşimi',
+    title:'Evin parçaları',
+    blurb:'Gövde ve çatı hangi 3B şekiller?',
     steps:[
       {
-        q:'Bu evi hangi 3B şekiller oluşturuyor? Tahmin et, sonra cevaba bak.',
-        hint:'Çatıyı ve gövdeyi ayrı ayrı düşün.',
-        reveal:'Küp (gövde) + üçgen prizma (çatı). Her şey şekillerden oluşur!',
+        q:'Bu evi oluşturan 3B şekiller neler?',
+        hint:'Alttaki gövde ile üstteki çatıyı ayrı düşün.',
+        reveal:'Gövde: küp. Çatı: üçgen prizma.',
         setup(){ loadNamedPreset('Ev'); setView('v3'); setCompareMode(true); }
       },
       {
-        q:'Önden ve yandan gölgelere bak. Çatı hangi 2B şekle dönüşüyor?',
-        hint:'Önden ve Yandan düğmelerini dene; karşılaştır panelinde de gör.',
-        reveal:'Önden çoğu zaman üçgen (veya üçgen+dikdörtgen), yandan dikdörtgen görünebilir — bakış yönü gölgeyi değiştirir.',
+        q:'Çatıya önden bakınca hangi 2B şekli görüyorsun?',
+        hint:'Ön görünüş paneline bak; yalnız çatının üst hattasına odaklan.',
+        reveal:'Üçgen (evin gövdesi ile birlikte altta dikdörtgen de görünür).',
         setup(){ loadNamedPreset('Ev'); setView('on'); setCompareMode(true); }
+      },
+      {
+        q:'Aynı çatıya yandan bakınca şekil değişti mi?',
+        hint:'Yandan düğmesine bas; ön görünüşle karşılaştır.',
+        reveal:'Yandan çatı çoğu kez dikdörtgen görünür. Aynı 3B parça, bakış yönüne göre farklı 2B izdüşüm verir.',
+        setup(){ loadNamedPreset('Ev'); setView('yan'); setCompareMode(true); }
       }
     ]
   },
   {
     id:'silindir-koni',
-    title:'Silindir ve koni — aynı mı?',
-    blurb:'Üstten ikisi de daire; önden farklı',
+    title:'Silindir ve koni',
+    blurb:'Üstten benzer, önden farklı',
     steps:[
       {
-        q:'Solda silindir, sağda koni. Üstten bakınca ikisinin gölgesi neden benzer?',
-        hint:'Üstten düğmesine bas; iki daire görüyor musun?',
-        reveal:'İkisinin de tabanı daire. Üstten bakınca daire gölgesi düşer — ama yükseklikteki farkı üstten göremezsin.',
+        q:'Solda silindir, sağda koni. Üstten bakınca gölgeleri neden benziyor?',
+        hint:'İkisinin de tabanına (alt yüzüne) dikkat et.',
+        reveal:'İkisinin tabanı da daire. Üstten bakınca yükseklik farkı görünmez; gölge daire olur.',
         setup(){
           clearScene();
           const a=createObject('silindir',{x:-2.2,z:0,color:'#2A9D8F'});
@@ -948,9 +958,9 @@ const LESSONS=[
         }
       },
       {
-        q:'Şimdi önden bak. Gölgeler neden farklı?',
-        hint:'Önden düğmesi — silindir dikdörtgen, koni üçgen gibi görünür.',
-        reveal:'Önden silindir ≈ dikdörtgen, koni ≈ üçgen. Aynı üst gölge, farklı ön gölge!',
+        q:'Şimdi önden bak. Gölgeler neden birbirinden farklı?',
+        hint:'Kenar çizgilerine bak: biri dik, biri sivri mi bitiyor?',
+        reveal:'Silindir önden dikdörtgene, koni üçgene yakın görünür. Üst gölge aynı türde olsa bile ön gölge cismin yan siluetini gösterir.',
         setup(){
           clearScene();
           const a=createObject('silindir',{x:-2.2,z:0,color:'#2A9D8F'});
@@ -963,13 +973,13 @@ const LESSONS=[
   },
   {
     id:'kure-her-yon',
-    title:'Küre her yönden…?',
-    blurb:'Hangi yönden bakarsan bak daire',
+    title:'Kürenin gölgesi',
+    blurb:'Her bakış yönünde daire',
     steps:[
       {
-        q:'Sadece bir küre var. Önden, yandan, üstten gölgeler aynı mı?',
-        hint:'Üç görünüşü sırayla dene veya Karşılaştır açıkken hepsine birden bak.',
-        reveal:'Hepsi daire! Küre her yönden aynı göründüğü için mühendislikte özel bir cisimdir.',
+        q:'Bu kürenin ön, yan ve üst gölgeleri aynı mı, farklı mı?',
+        hint:'Karşılaştır panelinde üç görünüşü yan yana incele.',
+        reveal:'Hepsi daire. Küre her yönden aynı göründüğü için izdüşümü de daire kalır.',
         setup(){ onlyShape('kure',{x:0,z:0,color:'#20b7c7'}); setView('v3'); setCompareMode(true); }
       }
     ]
@@ -981,16 +991,24 @@ function closeLesson(){
   lessonState=null;
   $('#lessonDock').classList.remove('open','hide-ui');
 }
+function syncLessonRevealBtn(){
+  const revEl=$('#lessonReveal');
+  const btn=$('#lessonRevealBtn');
+  if(!btn) return;
+  btn.textContent=revEl.hidden?'Cevabı göster':'Cevabı gizle';
+}
 function renderLessonStep(){
   if(!lessonState) return;
   const {lesson,index}=lessonState;
   const step=lesson.steps[index];
   $('#lessonTag').textContent=lesson.title;
-  $('#lessonStep').textContent=`${index+1} / ${lesson.steps.length}`;
+  $('#lessonStep').textContent=`Adım ${index+1} / ${lesson.steps.length}`;
   $('#lessonQ').textContent=step.q;
   const hintEl=$('#lessonHint'); const revEl=$('#lessonReveal');
   hintEl.hidden=true; hintEl.textContent=step.hint||'';
   revEl.hidden=true; revEl.textContent=step.reveal||'';
+  syncLessonRevealBtn();
+  $('#lessonHintBtn').textContent='İpucu';
   $('#lessonPrevBtn').disabled=index<=0;
   $('#lessonNextBtn').textContent=index>=lesson.steps.length-1?'Bitir':'Sonraki →';
   $('#lessonDock').classList.add('open');
@@ -1016,10 +1034,14 @@ function openLessonPicker(){
 $('#lessonBtn').onclick=openLessonPicker;
 $('#classLessonBtn').onclick=openLessonPicker;
 $('#lessonHintBtn').onclick=()=>{
-  const el=$('#lessonHint'); if(!el.textContent) return; el.hidden=!el.hidden;
+  const el=$('#lessonHint'); if(!el.textContent) return;
+  el.hidden=!el.hidden;
+  $('#lessonHintBtn').textContent=el.hidden?'İpucu':'İpucunu gizle';
 };
 $('#lessonRevealBtn').onclick=()=>{
-  const el=$('#lessonReveal'); if(!el.textContent) return; el.hidden=!el.hidden;
+  const el=$('#lessonReveal'); if(!el.textContent) return;
+  el.hidden=!el.hidden;
+  syncLessonRevealBtn();
 };
 $('#lessonPrevBtn').onclick=()=>{
   if(!lessonState||lessonState.index<=0) return;
