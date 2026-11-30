@@ -79,6 +79,16 @@ export function StoreCheckoutForm({ product }: StoreCheckoutFormProps) {
           <p className="mt-1 text-sm text-muted">
             Siparişinizi PayTR güvenli ödeme ile sitemiz üzerinden tamamlayın.
           </p>
+          {product.educationIntegration.hasDigitalCourse ? (
+            <p className="mt-3 rounded-xl border border-document-primary/20 bg-document-primary/5 px-3 py-2 text-sm text-navy-900">
+              Bu kitte dijital müfredat vardır. Satın almayı{" "}
+              <Link href="/login?redirectTo=/magaza" className="font-semibold text-document-primary underline-offset-2 hover:underline">
+                giriş yaparak
+              </Link>{" "}
+              tamamlayın; kargo geldikten sonra kutudaki <span className="font-mono text-xs">D2P-XXXX-XXXX</span> kodunu
+              aynı hesapla etkinleştirin.
+            </p>
+          ) : null}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">

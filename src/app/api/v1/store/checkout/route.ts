@@ -58,10 +58,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ data: checkout }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Ödeme başlatılamadı.";
+    if (message.includes("giriş yaparak")) {
+      return NextResponse.json({ error: message, code: "AUTH_REQUIRED" }, { status: 401 });
+    }
     if (
       message.includes("zorunlu") ||
       message.includes("bulunamadı") ||
-      message.includes("stokta")
+      message.includes("stokta") ||
+      message.includes("yakında")
     ) {
       return NextResponse.json({ error: message }, { status: 400 });
     }

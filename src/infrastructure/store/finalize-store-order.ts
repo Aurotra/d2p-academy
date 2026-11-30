@@ -3,6 +3,8 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { notifyAdminOfStoreOrder } from "@/infrastructure/email/notify-admin-store-order";
+import { notifyCustomerOfStoreOrder } from "@/infrastructure/email/notify-customer-store-order";
+import { grantKitActivationEntitlement } from "@/infrastructure/store/grant-kit-activation-entitlement";
 import { mapStoreOrderRow, type StoreOrderRow } from "@/infrastructure/store/map-store-order";
 
 export async function finalizeStoreOrderPaid(params: {
@@ -58,7 +60,20 @@ export async function finalizeStoreOrderPaid(params: {
     return { orderId: order.id, alreadyPaid: true };
   }
 
+  try {
+    await grantKitActivationEntitlement({
+      serviceClient: params.serviceClient,
+      profileId: order.customerUserId,
+      productSlug: order.productSlug,
+      storeOrderId: order.id,
+      quantity: order.quantity,
+    });
+  } catch (grantError) {
+    console.error("[finalize store order] kit entitlement", grantError);
+  }
+
   await notifyAdminOfStoreOrder(params.serviceClient, order.id);
+  await notifyCustomerOfStoreOrder(params.serviceClient, order.id);
   return { orderId: order.id, alreadyPaid: false };
 }
 

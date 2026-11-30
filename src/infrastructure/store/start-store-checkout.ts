@@ -56,6 +56,12 @@ export async function startStoreCheckout(input: StartStoreCheckoutInput): Promis
     throw new Error("Bu ürün yakında satışa çıkacak.");
   }
 
+  if (product.educationIntegration.hasDigitalCourse && !input.customerUserId) {
+    throw new Error(
+      "Dijital eğitimli kitler için giriş yaparak satın alın. Böylece kutu kodu aynı hesaba bağlanır.",
+    );
+  }
+
   const quantity = Math.min(20, Math.max(1, Math.floor(input.quantity ?? 1)));
   const unitPriceTryCents = productPriceToTryCents(product.price);
   const amountTryCents = unitPriceTryCents * quantity;
