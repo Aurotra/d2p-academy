@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { AuthPortalLink } from "@/presentation/components/auth/auth-portal-link";
 import { BrandLogo } from "@/presentation/components/layout/brand-logo";
@@ -11,18 +11,23 @@ import { BRAND_SURFACE_HEADER } from "@/shared/constants/brand-surfaces";
 import { PARENT_GUIDE_PATH } from "@/shared/constants/parent-guide";
 import { scrollToHash } from "@/shared/utils/scroll-to-hash";
 
-const navItems = [
+/** Compact primary bar — secondary links live under “Daha fazla”. */
+const primaryNavItems = [
   { href: "/#hero", label: "Ana Sayfa" },
   { href: "/etkinlikler", label: "Etkinlikler" },
-  { href: "/deskbot", label: "DeskBot" },
   { href: "/magaza", label: "Mağaza" },
   { href: "/hakkimizda", label: "Hakkımızda" },
-  { href: PARENT_GUIDE_PATH, label: "Veli Rehberi" },
-  { href: "/#certificate", label: "Sertifika Doğrula" },
   { href: "/galeri", label: "Galeri" },
-  { href: "/kurumsal-talep", label: "Kurumsal Talep" },
   { href: "/iletisim", label: "İletişim" },
 ] as const;
+
+const moreNavItems = [
+  { href: PARENT_GUIDE_PATH, label: "Veli Rehberi" },
+  { href: "/#certificate", label: "Sertifika Doğrula" },
+  { href: "/kurumsal-talep", label: "Kurumsal Talep" },
+] as const;
+
+const mobileNavItems = [...primaryNavItems, ...moreNavItems] as const;
 
 function handleSamePageHashNav(
   event: React.MouseEvent<HTMLAnchorElement>,
@@ -65,6 +70,94 @@ function MenuIcon({ open }: { open: boolean }) {
         }`}
       />
     </span>
+  );
+}
+
+function MoreNavMenu({
+  pathname,
+  onNavigate,
+}: {
+  pathname: string;
+  onNavigate?: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const menuId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+
+    function onPointerDown(event: MouseEvent) {
+      if (!rootRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    }
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        type="button"
+        className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-1 py-1 text-sm font-medium text-navy-900 transition hover:text-primary"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-controls={menuId}
+        onClick={() => setOpen((value) => !value)}
+      >
+        Daha fazla
+        <svg
+          viewBox="0 0 12 12"
+          className={`h-3 w-3 transition ${open ? "rotate-180" : ""}`}
+          aria-hidden
+        >
+          <path
+            d="M2.5 4.5 6 8l3.5-3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
+      {open ? (
+        <ul
+          id={menuId}
+          role="menu"
+          className="absolute left-1/2 top-[calc(100%+0.5rem)] z-50 min-w-[12.5rem] -translate-x-1/2 rounded-2xl border border-border-surface bg-white/95 p-2 shadow-lg shadow-secondary/10 backdrop-blur"
+        >
+          {moreNavItems.map((item) => (
+            <li key={item.href} role="none">
+              <Link
+                role="menuitem"
+                href={item.href}
+                className="block rounded-xl px-3 py-2.5 text-sm font-medium text-navy-900 transition hover:bg-surface-section hover:text-primary"
+                onClick={(event) => {
+                  handleSamePageHashNav(event, item.href, pathname);
+                  setOpen(false);
+                  onNavigate?.();
+                }}
+              >
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
   );
 }
 
@@ -135,41 +228,44 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50">
       <div className={`relative z-50 ${BRAND_SURFACE_HEADER}`}>
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-4 sm:gap-4 sm:px-6 lg:gap-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex shrink-0 items-center">
-            <BrandLogo height={48} />
+            <BrandLogo height={44} />
           </div>
 
           <nav
-            className="site-header-nav hidden min-w-0 flex-1 justify-center xl:flex"
+            className="site-header-nav hidden min-w-0 flex-1 items-center justify-center lg:flex"
             aria-label="Ana menü"
           >
-            <ul className="mx-auto flex w-max flex-nowrap items-center gap-x-2 2xl:gap-x-5">
-              {navItems.map((item) => (
+            <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 xl:gap-x-6">
+              {primaryNavItems.map((item) => (
                 <li key={item.href} className="shrink-0">
                   <Link
                     href={item.href}
-                    className="whitespace-nowrap text-xs font-medium text-navy-900 transition hover:text-primary 2xl:text-sm"
+                    className="whitespace-nowrap text-sm font-medium text-navy-900 transition hover:text-primary"
                     onClick={(event) => handleSamePageHashNav(event, item.href, pathname)}
                   >
                     {item.label}
                   </Link>
                 </li>
               ))}
+              <li className="shrink-0">
+                <MoreNavMenu pathname={pathname} />
+              </li>
             </ul>
           </nav>
 
-          <div className="hidden min-h-[40px] shrink-0 items-center gap-1.5 xl:flex 2xl:gap-3">
+          <div className="hidden shrink-0 items-center gap-2 lg:flex xl:gap-3">
             {showLoggedInActions ? (
               <>
                 {userDisplayName ? (
-                  <span className="max-w-[8rem] truncate text-xs font-medium text-muted 2xl:max-w-[14rem] 2xl:text-sm">
+                  <span className="hidden max-w-[10rem] truncate text-sm font-medium text-muted xl:inline">
                     {userDisplayName}
                   </span>
                 ) : null}
                 <Link
                   href={panelHref}
-                  className="rounded-xl bg-secondary px-3 py-2 text-xs font-semibold text-white transition hover:bg-secondary-hover hover:shadow-glow-secondary 2xl:px-4 2xl:text-sm"
+                  className="rounded-xl bg-secondary px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-secondary-hover hover:shadow-glow-secondary"
                 >
                   Panelim
                 </Link>
@@ -177,7 +273,7 @@ export function SiteHeader() {
                   type="button"
                   disabled={isLoggingOut}
                   onClick={() => void handleLogout()}
-                  className="rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-white transition hover:bg-primary-hover hover:shadow-glow-primary disabled:opacity-60 2xl:px-4 2xl:text-sm"
+                  className="rounded-xl bg-primary px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-primary-hover hover:shadow-glow-primary disabled:opacity-60"
                 >
                   {isLoggingOut ? "Çıkış..." : "Çıkış Yap"}
                 </button>
@@ -185,15 +281,19 @@ export function SiteHeader() {
             ) : null}
             {showGuestAuthActions ? (
               <>
-                <AuthPortalLink href="/student-login" kind="student" className="px-3 py-2 text-xs 2xl:px-4 2xl:text-sm">
+                <AuthPortalLink
+                  href="/student-login"
+                  kind="student"
+                  className="hidden px-3 py-2 text-sm xl:inline-flex"
+                >
                   Öğrenci Girişi
                 </AuthPortalLink>
-                <AuthPortalLink href="/login" kind="parent" className="px-3 py-2 text-xs 2xl:px-4 2xl:text-sm">
+                <AuthPortalLink href="/login" kind="parent" className="px-3 py-2 text-sm">
                   Veli Girişi
                 </AuthPortalLink>
                 <Link
                   href="/register"
-                  className="rounded-xl bg-secondary px-3 py-2 text-xs font-semibold text-white transition hover:bg-secondary-hover hover:shadow-glow-secondary 2xl:px-4 2xl:text-sm"
+                  className="rounded-xl bg-secondary px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-secondary-hover hover:shadow-glow-secondary"
                 >
                   Hesap Oluştur
                 </Link>
@@ -203,7 +303,7 @@ export function SiteHeader() {
 
           <button
             type="button"
-            className={`relative z-[60] ml-auto inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-border-surface bg-white/80 p-2.5 text-navy-900 shadow-sm transition hover:border-primary/30 hover:text-primary xl:hidden ${
+            className={`relative z-[60] inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-border-surface bg-white/80 p-2.5 text-navy-900 shadow-sm transition hover:border-primary/30 hover:text-primary lg:hidden ${
               isMobileMenuOpen ? "border-primary/30 text-primary" : ""
             }`}
             aria-label={isMobileMenuOpen ? "Menüyü kapat" : "Menüyü aç"}
@@ -218,7 +318,7 @@ export function SiteHeader() {
 
       <button
         type="button"
-        className={`mobile-menu-backdrop fixed inset-0 z-40 bg-navy-950/20 backdrop-blur-[2px] transition-opacity duration-300 ease-out motion-reduce:transition-none xl:hidden ${
+        className={`mobile-menu-backdrop fixed inset-0 z-40 bg-navy-950/20 backdrop-blur-[2px] transition-opacity duration-300 ease-out motion-reduce:transition-none lg:hidden ${
           isMobileMenuOpen
             ? "pointer-events-auto opacity-100"
             : "pointer-events-none opacity-0"
@@ -231,7 +331,7 @@ export function SiteHeader() {
       <nav
         id="mobile-main-menu"
         inert={!isMobileMenuOpen}
-        className={`mobile-menu-panel fixed inset-x-0 bottom-0 top-20 z-50 overflow-y-auto overscroll-contain border-t border-border-surface bg-gradient-to-b from-surface-base to-surface-section px-4 py-5 shadow-lg shadow-secondary/10 transition-all duration-300 ease-out motion-reduce:transition-none xl:hidden sm:px-6 ${
+        className={`mobile-menu-panel fixed inset-x-0 bottom-0 top-[4.25rem] z-50 overflow-y-auto overscroll-contain border-t border-border-surface bg-gradient-to-b from-surface-base to-surface-section px-4 py-5 shadow-lg shadow-secondary/10 transition-all duration-300 ease-out motion-reduce:transition-none lg:hidden sm:px-6 ${
           isMobileMenuOpen
             ? "pointer-events-auto translate-y-0 opacity-100"
             : "pointer-events-none -translate-y-3 opacity-0"
@@ -240,7 +340,7 @@ export function SiteHeader() {
         aria-hidden={!isMobileMenuOpen}
       >
         <ul className="space-y-1">
-          {navItems.map((item, index) => (
+          {mobileNavItems.map((item, index) => (
             <li
               key={item.href}
               className={`transition-all duration-300 ease-out motion-reduce:transition-none ${
@@ -269,7 +369,9 @@ export function SiteHeader() {
               isMobileMenuOpen ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
             }`}
             style={{
-              transitionDelay: isMobileMenuOpen ? `${navItems.length * 35}ms` : "0ms",
+              transitionDelay: isMobileMenuOpen
+                ? `${mobileNavItems.length * 35}ms`
+                : "0ms",
             }}
           >
             <Link
