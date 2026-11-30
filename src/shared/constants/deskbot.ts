@@ -14,7 +14,7 @@ export const DESKBOT = {
   locationsLabel: "Birden fazla yerde ve tarihte açılır",
   formatLabel: "Atölye + 100 derslik yolculuk",
   capacityNote: "Her grupta sınırlı kontenjan",
-  pricingNote: "Grup ve mekâna göre belirlenir",
+  pricingNote: "Etkinlikler kısmından takip edebilirsiniz",
   paymentNote: "Web sitesi üzerinden kredi kartına 12 taksite varan ödeme.",
   videoSrc: "/videos/deskbot-duko-intro.mp4",
   videoPoster: "/images/deskbot/video-poster.jpg",
