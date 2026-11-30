@@ -104,9 +104,9 @@ export const institutionRequestPageMetadata = publicPageMetadata({
 });
 
 export const deskbotPageMetadata = publicPageMetadata({
-  title: "DeskBot (Duko) — 8 Saatte Kendi Botunu Yap",
+  title: "DeskBot (Duko) — 8 Saatte Kendi Kodlama Botunu Yap",
   description:
-    "D2P Academy DeskBot (Duko): 6 Aralık 2026 Honaz Kitap Kafe atölyesinde 3D tasarım, donanım ve blok kodlama ile kendi masaüstü robotunu üret. 10–14 yaş · 100 ders · 4.500₺.",
+    "Fennec Duko Birinci Seviye: 8 saatte kendi kodlama botunu üret, ardından 100 derslik yolculuk. 6 Aralık 2026 Honaz Kitap Kafe · 10–14 yaş · 4.500₺.",
   path: "/deskbot",
   keywords: [
     "DeskBot",

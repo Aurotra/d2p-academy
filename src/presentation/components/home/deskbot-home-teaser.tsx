@@ -15,7 +15,7 @@ export function DeskbotHomeTeaser() {
             Yeni program · DeskBot ({DESKBOT.nickname})
           </p>
           <p className="mt-1 text-base font-bold text-[#2C1810] sm:text-lg">
-            8 saatte kendi botunu yap — {DESKBOT.startDateLabel}
+            {DESKBOT.tagline} — {DESKBOT.startDateLabel}
           </p>
           <p className="mt-0.5 text-sm text-[#5C4033]">
             {DESKBOT.venue} · {DESKBOT.scheduleLabel}

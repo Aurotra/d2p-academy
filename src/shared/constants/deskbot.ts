@@ -5,7 +5,9 @@ export const DESKBOT_PATH = "/deskbot";
 export const DESKBOT = {
   name: "DeskBot",
   nickname: "Duko",
-  tagline: "8 saatte kendi botunu yap",
+  brandLine: "Fennec Duko Eğitimi · Birinci Seviye",
+  tagline: "8 saatte kendi kodlama botunu yap",
+  nameMeaning: "Adı Latincede “yol gösteririm” demek.",
   ageRange: "10–14 yaş",
   workshopAgeNote: "8–14 yaş atölye uygunluğu",
   startDateLabel: "6 Aralık 2026 Pazar",
@@ -32,18 +34,19 @@ export function getDeskbotWhatsAppUrl(): string {
   return `https://wa.me/${phone}?text=${text}`;
 }
 
+/** Official emotion set from Birinci Seviye tanıtım sunumu. */
 export type DeskbotEmotionId =
   | "mutlu"
   | "saskin"
   | "uykulu"
-  | "merakli"
+  | "kizgin"
   | "uzgun"
-  | "ofkeli"
-  | "gururlu"
-  | "sakin"
-  | "heyecanli"
-  | "utanmis"
-  | "dusunen";
+  | "agliyor"
+  | "yorgun"
+  | "kafasi_karisik"
+  | "merakli"
+  | "dusunen"
+  | "emin_misin";
 
 export const DESKBOT_EMOTIONS: readonly {
   id: DeskbotEmotionId;
@@ -52,81 +55,147 @@ export const DESKBOT_EMOTIONS: readonly {
   { id: "mutlu", label: "Mutlu" },
   { id: "saskin", label: "Şaşkın" },
   { id: "uykulu", label: "Uykulu" },
-  { id: "merakli", label: "Meraklı" },
+  { id: "kizgin", label: "Kızgın" },
   { id: "uzgun", label: "Üzgün" },
-  { id: "ofkeli", label: "Öfkeli" },
-  { id: "gururlu", label: "Gururlu" },
-  { id: "sakin", label: "Sakin" },
-  { id: "heyecanli", label: "Heyecanlı" },
-  { id: "utanmis", label: "Utanmış" },
-  { id: "dusunen", label: "Düşünen" },
+  { id: "agliyor", label: "Ağlıyor" },
+  { id: "yorgun", label: "Yorgun" },
+  { id: "kafasi_karisik", label: "Kafası karışık" },
+  { id: "merakli", label: "Meraklı" },
+  { id: "dusunen", label: "Düşünüyor" },
+  { id: "emin_misin", label: "Emin misin" },
 ] as const;
 
 export const DESKBOT_BUILD_STEPS = [
   {
     n: "01",
     title: "Tasarla",
-    body: "DeskBot’un üçgen kutusunu 3D olarak tasarla ve 3D yazıcıda üret.",
+    body: "Duko’nun üçgen kutusunu 3D olarak tasarla.",
   },
   {
     n: "02",
-    title: "Yerleştir",
-    body: "Ekranı, dokunmatiği, devre bağlantılarını ve kartı kutuna yerleştir.",
+    title: "Bas",
+    body: "Kutun 3D yazıcıda üretilir.",
   },
   {
     n: "03",
+    title: "Yerleştir",
+    body: "Ekranı, dokunmatiği ve kartı kutuna yerleştir.",
+  },
+  {
+    n: "04",
     title: "Canlandır",
-    body: "Yazılım yüklenir, Duko uyanır, tepki verir ve senin botun olur.",
+    body: "Yazılım yüklenir, Duko uyanır.",
+  },
+  {
+    n: "05",
+    title: "Kodla",
+    body: "İlk derslerle ona öğretmeye başla.",
+  },
+] as const;
+
+export const DESKBOT_TAKE_HOME = [
+  {
+    title: "Senin Duko’n",
+    body: "Kendi tasarladığın kutuyla kodlama botu.",
+  },
+  {
+    title: "USB-C kablo",
+    body: "Evde telefon şarj adaptörüyle şarj edilir.",
+  },
+  {
+    title: "Aktivasyon kartı",
+    body: "Cihaza özel 16 karakterlik kod.",
+  },
+  {
+    title: "Kılavuz",
+    body: "Çocuklar ve aileleri için başlangıç rehberi.",
   },
 ] as const;
 
 export const DESKBOT_FEATURES = [
   {
     title: "14 tek tuşlu oyun",
-    body: "Tek dokunuşla açılan mini oyunlar; beklerken, molada, masada.",
+    body: "Derslerle açılır; rekorlar Duko’da saklanır. Refleks avı’ndan Yerçekimi topu’na.",
   },
   {
     title: "Saat, Pomodoro ve araçlar",
-    body: "Odak sayacı ve masaüstü araçları — telefonsuz da çalışır.",
+    body: "25/5 · 15/3 · 10/2 odak; zamanlayıcı, kronometre, alarm, zar, yazı-tura.",
   },
   {
     title: "20 meydan okuma",
-    body: "Gerçek sorunlar için 20 görev; ipucusuz çözenlere 3 yıldız.",
+    body: "Gerçek sorunlar: fırçalama koçu, resimli ilaç saati, nöbetçi seçici…",
   },
+] as const;
+
+export const DESKBOT_STAR_HINTS = [
+  { stars: "★★★", label: "İpucusuz", detail: "3 yıldız" },
+  { stars: "★★", label: "Bir ipucuyla", detail: "2 yıldız" },
+  { stars: "★", label: "2+ ipucuyla", detail: "1 yıldız" },
 ] as const;
 
 export const DESKBOT_JOURNEY = [
   {
     range: "Ders 1–40",
     title: "Kaşif",
-    body: "Temeller, ilk tepkiler, ilk küçük projeler.",
-    cert: "40. derste numaralı sertifika",
+    body: "Uyanış · Dokunuş · Sayılar · Zaman · Tasarım · Mantık · Oyunlar · Ustalık",
+    cert: "40. derste numaralı, yazdırılabilir sertifika",
   },
   {
     range: "Ders 41–70",
     title: "Kodcu",
-    body: "Bloklarla düşünme, duygular, oyun mantığı.",
-    cert: "70. derste numaralı sertifika",
+    body: "Tekrar · Akıllı kararlar · Değişkenler · Şans ve oyun mantığı · Kendi bloklarım",
+    cert: "70. derste numaralı, yazdırılabilir sertifika",
   },
   {
     range: "Ders 71–100",
     title: "Usta",
-    body: "Projeler, meydan okumalar, kendi Duko stilin.",
-    cert: "100. derste numaralı sertifika",
+    body: "Ekran ressamı · Listeler · Zaman ustası · Oyun tasarımcısı · Bitirme projesi",
+    cert: "100. derste numaralı, yazdırılabilir sertifika",
   },
 ] as const;
 
 export const DESKBOT_HARDWARE = [
-  "ESP32-C3",
-  '1,3" OLED ekran',
-  "Tek dokunmatik düğme",
-  "USB-C şarj",
-  "50 mm üçgen prizma gövde",
+  { label: "İşlemci", value: "ESP32-C3 (WiFi 2,4 GHz)" },
+  { label: "Ekran", value: '1,3" OLED, 128×64' },
+  { label: "Giriş", value: "Kapasitif tek dokunmatik" },
+  { label: "Pil", value: "LiPo ≈ 250 mAh" },
+  { label: "Şarj", value: "USB-C, 5 V" },
+  { label: "Boyut", value: "50 mm eşkenar üçgen prizma" },
 ] as const;
 
 export const DESKBOT_PARENT_GUARANTEES = [
-  "İnternete bağlanmaz — veri cihazda kalır",
-  "30 dakikada mola önerir",
-  "Yaşa göre günlük 60 veya 90 dakika kullanım",
-  "Ebeveyn PIN’i ve süre ayarları",
+  "İnternete bağlanmaz — rumuz, ilerleme ve çizimler yalnızca cihazda kalır",
+  "30 dk’da esner / mola önerir; 45 dk’da 15 dk’lık uykuya geçer",
+  "10–11 yaş 60 dk, 12–14 yaş 90 dk günlük süre (ebeveyn ayarıyla değişir)",
+  "İsteğe bağlı 4 haneli ebeveyn PIN’i, süre ve oyun ayarları",
+  "10 dakika dokunulmazsa pil için kendiliğinden uyur",
+] as const;
+
+export const DESKBOT_PANEL_TABS = [
+  {
+    title: "Bloklar",
+    body: "Görev kartını oku, blokları sürükle, “Duko’ya yükle”ye bas.",
+  },
+  {
+    title: "Tasarım",
+    body: "Göz atölyesi ve 16×16 piksel atölyesi — kendi gözlerini çiz.",
+  },
+  {
+    title: "Ayarlar",
+    body: "Cihaz bilgisi, isteğe bağlı ev WiFi’si, profil ve ebeveyn ayarları.",
+  },
+] as const;
+
+export const DESKBOT_GAMES_SAMPLE = [
+  "Refleks avı",
+  "Çöl koşusu",
+  "Uçan Duko",
+  "Tek tuş yılan",
+  "Yerçekimi topu",
+] as const;
+
+export const DESKBOT_POMODORO_PRESETS = [
+  { label: "25 / 5", work: 25 * 60 },
+  { label: "15 / 3", work: 15 * 60 },
+  { label: "10 / 2", work: 10 * 60 },
 ] as const;

@@ -10,9 +10,14 @@ import {
   DESKBOT_BUILD_STEPS,
   DESKBOT_EMOTIONS,
   DESKBOT_FEATURES,
+  DESKBOT_GAMES_SAMPLE,
   DESKBOT_HARDWARE,
   DESKBOT_JOURNEY,
+  DESKBOT_PANEL_TABS,
   DESKBOT_PARENT_GUARANTEES,
+  DESKBOT_POMODORO_PRESETS,
+  DESKBOT_STAR_HINTS,
+  DESKBOT_TAKE_HOME,
   getDeskbotWhatsAppUrl,
   type DeskbotEmotionId,
 } from "@/shared/constants/deskbot";
@@ -87,7 +92,7 @@ export function DeskbotLanding() {
       <section className="relative overflow-hidden pb-0 pt-10 sm:pt-14">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-8">
           <div className="lg:col-span-6">
-            <p className="db-kicker mb-3">D2P Academy · DeskBot</p>
+            <p className="db-kicker mb-3">{DESKBOT.brandLine}</p>
             <h1 className="db-title text-4xl sm:text-5xl lg:text-[3.35rem]">
               {DESKBOT.name}
               <span className="mt-1 block text-[1.05em] text-[var(--db-orange-deep)]">
@@ -95,11 +100,11 @@ export function DeskbotLanding() {
               </span>
             </h1>
             <p className="mt-5 max-w-xl text-lg font-semibold leading-snug text-[var(--db-ink)] sm:text-xl">
-              8 saatte kendi botunu yap. Başta hiçbir şey bilmeyen bir robotu
-              kodlamayı ona sen öğret.
+              {DESKBOT.tagline}. Başta hiçbir şey bilmeyen bir robotu kodlamayı
+              ona sen öğret.
             </p>
             <p className="mt-3 text-base text-[var(--db-ink-soft)]">
-              Duko başta hiçbir şey bilmez.
+              Duko başta hiçbir şey bilmez. {DESKBOT.nameMeaning}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href="#kayit" className="db-btn">
@@ -144,23 +149,23 @@ export function DeskbotLanding() {
         <div className="db-wood-rail mt-12 h-3 w-full sm:h-4" aria-hidden />
       </section>
 
-      {/* ── 3 Adım ── */}
+      {/* ── 5 Adım + eve gidenler ── */}
       <section className="db-section" id="uret">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="db-kicker">Kendi ellerinle</p>
+          <p className="db-kicker">Kendi ellerinle · 8 saat</p>
           <h2 className="db-title mt-2 max-w-2xl text-3xl sm:text-4xl">
             Dışarıdan satın alınan oyuncak değil
           </h2>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-[var(--db-ink-soft)]">
-            Duko dışarıda ayrıca satılmaz. Atölyede kendi gövdesini 3D tasarlayıp
-            üretir, donanımı yerleştirir ve canlandırırsın — masanda “Bunu ben
-            yaptım!” diyebileceğin ilk mühendislik eseri.
+            Duko ayrıca satılmaz. Her öğrenci botunu bu eğitimde kendi elleriyle
+            yapar ve eve kendi kodlama botuyla döner — masanda “Bunu ben yaptım!”
+            diyebileceğin ilk mühendislik eseri.
           </p>
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {DESKBOT_BUILD_STEPS.map((step) => (
               <article
                 key={step.n}
-                className="db-panel p-6 transition hover:border-[rgba(242,125,22,0.35)]"
+                className="db-panel p-5 transition hover:border-[rgba(242,125,22,0.35)]"
               >
                 <p className="text-sm font-extrabold tracking-widest text-[var(--db-orange-deep)]">
                   {step.n} | {step.title}
@@ -171,6 +176,19 @@ export function DeskbotLanding() {
               </article>
             ))}
           </div>
+          <h3 className="db-title mt-12 text-2xl">Eğitimin sonunda eve seninle gelenler</h3>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {DESKBOT_TAKE_HOME.map((item) => (
+              <article key={item.title} className="db-panel p-5">
+                <h4 className="text-sm font-extrabold text-[var(--db-ink)]">{item.title}</h4>
+                <p className="mt-2 text-sm text-[var(--db-ink-soft)]">{item.body}</p>
+              </article>
+            ))}
+          </div>
+          <p className="mt-4 text-sm text-[var(--db-ink-soft)]">
+            100 derslik yolculuk telefon ya da tabletle sürer — uygulama indirmeden
+            atölye paneli.
+          </p>
         </div>
       </section>
 
@@ -180,8 +198,19 @@ export function DeskbotLanding() {
           <p className="db-kicker">Sahne 2</p>
           <h2 className="db-title mt-2 text-3xl sm:text-4xl">Ona sen öğretirsin.</h2>
           <p className="mt-3 max-w-xl text-[var(--db-ink-soft)]">
-            Telefonda bloklarla programla; Duko ekranında öğrenme akışını izle.
+            Telefonda üç sekme: Bloklar, Tasarım, Ayarlar. Sürükle, yükle; Duko
+            öğrensin. Takılırsan “İpucu al” üç adımda netleştirir.
           </p>
+          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            {DESKBOT_PANEL_TABS.map((tab) => (
+              <article key={tab.title} className="db-panel p-4">
+                <h3 className="text-sm font-extrabold">{tab.title}</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[var(--db-ink-soft)]">
+                  {tab.body}
+                </p>
+              </article>
+            ))}
+          </div>
           <div className="mt-10 grid items-center gap-8 lg:grid-cols-2">
             <div className="mx-auto w-full max-w-sm">
               <div className="rounded-[2rem] border-[10px] border-[#1c1917] bg-[#1c1917] p-3 shadow-xl">
@@ -318,10 +347,25 @@ export function DeskbotLanding() {
             ) : null}
             {offlineMode === "pomodoro" ? (
               <>
-                <p className="db-kicker">Odak sayacı</p>
+                <p className="db-kicker">Odak sayacı · 25/5 · 15/3 · 10/2</p>
                 <p className="db-title mt-4 text-5xl tabular-nums text-[var(--db-orange-deep)] sm:text-6xl">
                   {formatTimer(pomodoro)}
                 </p>
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  {DESKBOT_POMODORO_PRESETS.map((p) => (
+                    <button
+                      key={p.label}
+                      type="button"
+                      className="rounded-full bg-white/70 px-3 py-1.5 text-xs font-bold ring-1 ring-[rgba(44,24,16,0.1)]"
+                      onClick={() => {
+                        setPomodoroRunning(false);
+                        setPomodoro(p.work);
+                      }}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
                 <div className="mt-6 flex justify-center gap-3">
                   <button
                     type="button"
@@ -358,8 +402,8 @@ export function DeskbotLanding() {
             Her derste Duko biraz daha büyür.
           </h2>
           <p className="mt-3 max-w-2xl text-[var(--db-ink-soft)]">
-            Telefon üzerinden 100 derslik yolculuk · 20 bölüm · her bölüm sonunda 1
-            proje · ipucusuz çözenlere 3 yıldız.
+            100 ders · 20 bölüm · her bölümde 5 ders (5. ders proje) · 40., 70. ve
+            100. derste numaralı sertifika.
           </p>
           <div className="relative mt-12">
             <div
@@ -386,6 +430,21 @@ export function DeskbotLanding() {
               ))}
             </ol>
           </div>
+          <div className="mt-10 grid gap-4 sm:grid-cols-3">
+            {DESKBOT_STAR_HINTS.map((h) => (
+              <article key={h.label} className="db-panel p-5 text-center">
+                <p className="text-lg tracking-widest text-[var(--db-orange-deep)]">
+                  {h.stars}
+                </p>
+                <p className="mt-2 text-sm font-extrabold">{h.label}</p>
+                <p className="mt-1 text-xs text-[var(--db-ink-soft)]">{h.detail}</p>
+              </article>
+            ))}
+          </div>
+          <p className="mt-4 text-center text-sm text-[var(--db-ink-soft)]">
+            İpucu 1 yönü gösterir · İpucu 2 netleştirir · İpucu 3 gereken blokları
+            parlatır. Takılmak serbest.
+          </p>
         </div>
       </section>
 
@@ -456,19 +515,21 @@ export function DeskbotLanding() {
             </article>
 
             <article className="db-panel p-6 sm:p-8">
-              <h3 className="text-lg font-extrabold">Donanım & üst seviye</h3>
-              <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+              <h3 className="text-lg font-extrabold">Teknik özellikler</h3>
+              <ul className="mt-4 space-y-2">
                 {DESKBOT_HARDWARE.map((h) => (
                   <li
-                    key={h}
-                    className="rounded-xl bg-white/60 px-3 py-2 text-sm font-semibold text-[var(--db-ink)] ring-1 ring-[rgba(44,24,16,0.06)]"
+                    key={h.label}
+                    className="flex justify-between gap-3 rounded-xl bg-white/60 px-3 py-2 text-sm ring-1 ring-[rgba(44,24,16,0.06)]"
                   >
-                    {h}
+                    <span className="font-semibold text-[var(--db-ink-soft)]">{h.label}</span>
+                    <span className="text-right font-bold text-[var(--db-ink)]">{h.value}</span>
                   </li>
                 ))}
               </ul>
               <p className="mt-4 text-sm text-[var(--db-ink-soft)]">
-                Sonraki seviyede yeni sensörlerle geliştirme imkânı.
+                Açma-kapama düğmesi yok — tek dokunmatik alan. Uyandırmak için ~3 sn
+                basılı tut. Sonraki seviyede yeni sensörlerle geliştirme imkânı.
               </p>
             </article>
 
@@ -542,7 +603,7 @@ function formatTimer(totalSeconds: number): string {
 function MiniPlatformPreview() {
   return (
     <div>
-      <p className="db-kicker">Mini platform</p>
+      <p className="db-kicker">14 tek tuşlu oyun</p>
       <div className="relative mx-auto mt-5 h-36 max-w-xs overflow-hidden rounded-xl bg-[var(--db-screen)]">
         <div className="absolute bottom-6 left-0 right-0 h-2 bg-[var(--db-wood)]" />
         <div className="absolute bottom-8 left-[18%] h-8 w-8 rounded-sm bg-[var(--db-orange)] shadow-[0_0_12px_rgba(242,125,22,0.5)]" />
@@ -553,7 +614,7 @@ function MiniPlatformPreview() {
         </p>
       </div>
       <p className="mt-3 text-sm text-[var(--db-ink-soft)]">
-        14 tek tuşlu oyun — masaüstünde, telefonsuz.
+        {DESKBOT_GAMES_SAMPLE.join(" · ")} ve daha fazlası — derslerle açılır.
       </p>
     </div>
   );
