@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { DeskbotBlocksDemo } from "@/presentation/components/deskbot/deskbot-blocks-demo";
 import { DeskbotFace } from "@/presentation/components/deskbot/deskbot-face";
 import "./deskbot-landing.css";
 import {
@@ -24,18 +25,10 @@ import {
 
 type OfflineMode = "saat" | "pomodoro" | "oyun";
 
-const BLOCKS = [
-  { id: "start", label: "Başladığında" },
-  { id: "blink", label: "Göz kırp" },
-  { id: "look", label: "Bak: sağa" },
-] as const;
-
 export function DeskbotLanding() {
   const [wakeProgress, setWakeProgress] = useState(0);
   const [awake, setAwake] = useState(false);
   const [emotion, setEmotion] = useState<DeskbotEmotionId>("mutlu");
-  const [blocksOn, setBlocksOn] = useState<string[]>(["start"]);
-  const [learning, setLearning] = useState(false);
   const [offlineMode, setOfflineMode] = useState<OfflineMode>("pomodoro");
   const [pomodoro, setPomodoro] = useState(25 * 60);
   const [pomodoroRunning, setPomodoroRunning] = useState(false);
