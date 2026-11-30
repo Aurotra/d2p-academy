@@ -106,7 +106,7 @@ export const institutionRequestPageMetadata = publicPageMetadata({
 export const deskbotPageMetadata = publicPageMetadata({
   title: "DeskBot (Duko) — 8 Saatte Kendi Kodlama Botunu Yap",
   description:
-    "Fennec Duko Birinci Seviye: 8 saatte kendi kodlama botunu üret, ardından 100 derslik yolculuk. Birden fazla yer ve tarihte · 10–14 yaş · 4.500₺.",
+    "Fennec Duko Birinci Seviye: 8 saatte kendi kodlama botunu üret, ardından 100 derslik yolculuk. Birden fazla yer ve tarihte · 10–14 yaş.",
   path: "/deskbot",
   keywords: [
     "DeskBot",

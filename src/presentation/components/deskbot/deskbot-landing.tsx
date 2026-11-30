@@ -530,12 +530,8 @@ export function DeskbotLanding() {
                   bize yazın.
                 </li>
                 <li>
-                  <strong className="text-[var(--db-ink)]">Ücret:</strong>{" "}
-                  {DESKBOT.priceLabel} — {DESKBOT.priceNote}
-                </li>
-                <li>
-                  <strong className="text-[var(--db-ink)]">Ödeme:</strong>{" "}
-                  {DESKBOT.paymentNote}
+                  <strong className="text-[var(--db-ink)]">Ücret & ödeme:</strong>{" "}
+                  {DESKBOT.pricingCta}
                 </li>
                 <li>
                   <strong className="text-[var(--db-ink)]">Kontenjan:</strong>{" "}

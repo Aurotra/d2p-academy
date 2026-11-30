@@ -13,11 +13,8 @@ export const DESKBOT = {
   scheduleLabel: "4 Hafta · Toplam 8 Saat",
   locationsLabel: "Birden fazla yer ve tarihte",
   formatLabel: "Atölye + 100 derslik yolculuk",
-  priceLabel: "4.500₺",
-  priceNote:
-    "Yaz döneminde 3D Yazıcı Teknolojileri eğitimini tamamlayanlara özel",
-  paymentNote: "Nakit veya web sitesi üzerinden kredi kartına 12 taksite varan ödeme",
   capacityNote: "Her grupta sınırlı kontenjan",
+  pricingCta: "Güncel ücret ve ödeme seçenekleri için bize yazın veya etkinliklere bakın.",
   videoSrc: "/videos/deskbot-duko-intro.mp4",
   videoPoster: "/images/deskbot/video-poster.jpg",
   heroImage: "/images/deskbot/hero-wake.jpg",
