@@ -122,27 +122,41 @@ export function DeskbotLanding() {
           </div>
 
           <div className="relative lg:col-span-6">
-            <div className="db-panel mx-auto max-w-md p-6 sm:p-8">
-              <div className="mb-4 flex items-center justify-between gap-3">
-                <span className="text-sm font-bold tracking-wide text-[var(--db-ink-soft)]">
-                  {awake ? "Gözlerim açık." : "Uyanıyorum…"}
-                </span>
-                <span className="text-xs font-semibold tabular-nums text-[var(--db-orange-deep)]">
-                  {Math.round(wakeProgress)}%
-                </span>
-              </div>
-              <div className="db-wake-bar mb-6" aria-hidden={!awake}>
-                <div
-                  className="db-wake-fill"
-                  style={{ width: `${wakeProgress}%` }}
+            <div className="overflow-hidden rounded-[1.75rem] border border-[rgba(44,24,16,0.08)] bg-[rgba(255,255,255,0.35)] shadow-[0_20px_50px_rgba(44,24,16,0.08)]">
+              {/* Official tanıtım karesi — Fennec Duko branding */}
+              <img
+                src={DESKBOT.heroImage}
+                alt="Duko uyanıyor — masaüstü kodlama botu"
+                className="aspect-[16/10] w-full object-cover object-center"
+                width={960}
+                height={600}
+              />
+              <div className="flex flex-col items-center gap-4 border-t border-[rgba(44,24,16,0.06)] px-5 py-5 sm:flex-row sm:justify-between sm:px-6">
+                <div className="flex items-center gap-4">
+                  <DeskbotFace
+                    emotion={emotion}
+                    awake={awake}
+                    className="max-w-[88px]"
+                    screenCaption={awake ? undefined : "Uyanıyorum…"}
+                    label="Duko yüzü"
+                  />
+                  <div>
+                    <p className="text-sm font-bold text-[var(--db-ink)]">
+                      {awake ? "Duko uyandı." : "Uyanıyorum…"}
+                    </p>
+                    <div className="db-wake-bar mt-2 w-40" aria-hidden>
+                      <div className="db-wake-fill" style={{ width: `${wakeProgress}%` }} />
+                    </div>
+                  </div>
+                </div>
+                <img
+                  src={DESKBOT.wordmarkImage}
+                  alt="duko · fennec"
+                  className="h-10 w-auto rounded-lg bg-[#0A0A0A] object-contain px-2 py-1"
+                  width={160}
+                  height={40}
                 />
               </div>
-              <div className="flex justify-center">
-                <DeskbotFace emotion={emotion} awake={awake} />
-              </div>
-              <p className="mt-5 text-center text-sm text-[var(--db-ink-soft)]">
-                Canlı önizleme — turuncu/bej üçgen prizma DeskBot
-              </p>
             </div>
           </div>
         </div>
@@ -212,6 +226,15 @@ export function DeskbotLanding() {
             ))}
           </div>
           <div className="mt-10 grid items-center gap-8 lg:grid-cols-2">
+            <div className="overflow-hidden rounded-[1.5rem] border border-[rgba(44,24,16,0.08)]">
+              <img
+                src={DESKBOT.sceneBlocksImage}
+                alt="Bloklarla kodla — telefon paneli ve Duko"
+                className="aspect-[16/10] w-full object-cover"
+                width={960}
+                height={600}
+              />
+            </div>
             <div className="mx-auto w-full max-w-sm">
               <div className="rounded-[2rem] border-[10px] border-[#1c1917] bg-[#1c1917] p-3 shadow-xl">
                 <div className="rounded-[1.35rem] bg-[var(--db-cream)] px-4 pb-5 pt-4">
@@ -246,18 +269,19 @@ export function DeskbotLanding() {
                   >
                     Duko&apos;ya yükle
                   </button>
+                  <div className="mt-4 flex items-center justify-center gap-3">
+                    <DeskbotFace
+                      emotion={learning ? "merakli" : emotion}
+                      awake
+                      className="max-w-[72px]"
+                      label={learning ? "Öğreniyorum" : "Duko"}
+                    />
+                    <p className="text-sm font-bold text-[var(--db-orange-deep)]">
+                      {learning ? "Öğreniyorum…" : blocksOn.length ? "Hazırım." : "Blok seç."}
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div className="flex flex-col items-center">
-              <DeskbotFace
-                emotion={learning ? "merakli" : emotion}
-                awake
-                label={learning ? "Öğreniyorum" : "Duko ekranı"}
-              />
-              <p className="mt-4 min-h-[1.5rem] text-center text-sm font-bold text-[var(--db-orange-deep)]">
-                {learning ? "Öğreniyorum…" : blocksOn.length ? "Hazırım." : "Blok seç."}
-              </p>
             </div>
           </div>
         </div>
@@ -270,31 +294,42 @@ export function DeskbotLanding() {
           <h2 className="db-title mt-2 max-w-2xl text-3xl sm:text-4xl">
             Duygularını göstermeyi de. 11 duygu, akıcı geçişlerle.
           </h2>
-          <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:items-start">
-            <div className="flex flex-col items-center lg:col-span-5">
-              <DeskbotFace emotion={emotion} awake className="max-w-[240px]" />
-              <p className="mt-3 text-sm font-bold capitalize text-[var(--db-ink)]">
-                {DESKBOT_EMOTIONS.find((x) => x.id === emotion)?.label}
-              </p>
+          <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-start">
+            <div className="overflow-hidden rounded-[1.5rem] border border-[rgba(44,24,16,0.08)] lg:col-span-5">
+              <img
+                src={DESKBOT.sceneEmotionsImage}
+                alt="Duko duygularını gösteriyor"
+                className="aspect-[16/10] w-full object-cover"
+                width={960}
+                height={600}
+              />
             </div>
             <div className="lg:col-span-7">
-              <div className="flex flex-wrap gap-2">
-                {DESKBOT_EMOTIONS.map((em) => (
-                  <button
-                    key={em.id}
-                    type="button"
-                    onClick={() => setEmotion(em.id)}
-                    className={`rounded-full px-3.5 py-2 text-sm font-semibold transition ${
-                      emotion === em.id
-                        ? "bg-[var(--db-orange)] text-white shadow-md"
-                        : "bg-white/70 text-[var(--db-ink-soft)] ring-1 ring-[rgba(44,24,16,0.1)] hover:ring-[rgba(242,125,22,0.4)]"
-                    }`}
-                  >
-                    {em.label}
-                  </button>
-                ))}
+              <div className="db-panel flex flex-col items-center gap-4 p-5 sm:flex-row sm:items-start">
+                <DeskbotFace emotion={emotion} awake className="max-w-[140px] shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-extrabold text-[var(--db-ink)]">
+                    Şu an: {DESKBOT_EMOTIONS.find((x) => x.id === emotion)?.label}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {DESKBOT_EMOTIONS.map((em) => (
+                      <button
+                        key={em.id}
+                        type="button"
+                        onClick={() => setEmotion(em.id)}
+                        className={`rounded-full px-3 py-1.5 text-sm font-semibold transition ${
+                          emotion === em.id
+                            ? "bg-[var(--db-orange)] text-white shadow-md"
+                            : "bg-white/70 text-[var(--db-ink-soft)] ring-1 ring-[rgba(44,24,16,0.1)] hover:ring-[rgba(242,125,22,0.4)]"
+                        }`}
+                      >
+                        {em.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
-              <div className="mt-8 grid gap-4 sm:grid-cols-3">
+              <div className="mt-6 grid gap-4 sm:grid-cols-3">
                 {DESKBOT_FEATURES.map((f) => (
                   <article key={f.title} className="db-panel p-5">
                     <h3 className="text-sm font-extrabold text-[var(--db-ink)]">{f.title}</h3>
@@ -459,7 +494,7 @@ export function DeskbotLanding() {
               controls
               playsInline
               preload="metadata"
-              poster="/videos/deskbot-duko-poster.svg"
+              poster={DESKBOT.videoPoster}
             >
               <source src={DESKBOT.videoSrc} type="video/mp4" />
               Tarayıcınız video etiketini desteklemiyor.

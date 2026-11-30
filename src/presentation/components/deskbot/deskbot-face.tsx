@@ -7,155 +7,163 @@ type Props = {
   awake?: boolean;
   className?: string;
   label?: string;
+  /** Optional status line drawn on the OLED (e.g. Uyanıyorum…) */
+  screenCaption?: string;
 };
 
-/** OLED-style triangular DeskBot face — CSS transitions between emotions. */
+/**
+ * Official Duko look: rounded orange triangle body, black OLED, cream eyes.
+ * Matches Fennec / Birinci Seviye pitch art — not a generic prism mock.
+ */
 export function DeskbotFace({
   emotion,
   awake = true,
   className = "",
   label,
+  screenCaption,
 }: Props) {
   const e = awake ? emotion : "uykulu";
+  const eyes = eyeLayout(e, awake);
 
   return (
     <div
-      className={`deskbot-face relative aspect-[5/6] w-full max-w-[280px] ${className}`}
+      className={`deskbot-face relative aspect-square w-full max-w-[260px] ${className}`}
       role="img"
-      aria-label={label ?? `Duko yüzü: ${awake ? emotion : "uyuyor"}`}
+      aria-label={label ?? `Duko: ${awake ? emotion : "uyuyor"}`}
     >
-      <svg viewBox="0 0 200 240" className="h-full w-full drop-shadow-lg" aria-hidden>
+      <svg viewBox="0 0 200 200" className="h-full w-full" aria-hidden>
         <defs>
-          <linearGradient id="deskbotBody" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#F9E4C8" />
-            <stop offset="45%" stopColor="#F27D16" />
-            <stop offset="100%" stopColor="#C2410C" />
-          </linearGradient>
-          <linearGradient id="deskbotSide" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#9A3412" />
-            <stop offset="100%" stopColor="#EA580C" />
-          </linearGradient>
+          <filter id="dukoSoft" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="8" stdDeviation="6" floodColor="#2C1810" floodOpacity="0.18" />
+          </filter>
         </defs>
-        <polygon points="100,12 188,210 12,210" fill="url(#deskbotBody)" />
-        <polygon
-          points="100,12 188,210 148,210 100,48"
-          fill="url(#deskbotSide)"
-          opacity="0.35"
+
+        {/* Body — rounded equilateral triangle like product art */}
+        <path
+          d="M100 18
+             C108 18 168 148 170 156
+             C172 164 166 172 158 172
+             L42 172
+             C34 172 28 164 30 156
+             C32 148 92 18 100 18Z"
+          fill="#F27D16"
+          filter="url(#dukoSoft)"
         />
-        <rect x="58" y="72" width="84" height="78" rx="10" fill="#1C1917" />
-        <rect x="64" y="78" width="72" height="66" rx="6" fill="#0C0A09" />
-        <g className={`deskbot-eyes deskbot-eyes--${e}`}>
+        {/* Soft right-edge shading */}
+        <path
+          d="M100 28
+             C106 28 156 140 158 154
+             C159 160 156 166 150 166
+             L100 166 Z"
+          fill="#EA580C"
+          opacity="0.28"
+        />
+
+        {/* OLED bezel */}
+        <rect x="58" y="78" width="84" height="52" rx="6" fill="#1C1917" />
+        <rect x="62" y="82" width="76" height="44" rx="3" fill="#0A0A0A" />
+
+        {screenCaption ? (
+          <text
+            x="100"
+            y="94"
+            textAnchor="middle"
+            fill="#F5F0E8"
+            fontSize="7"
+            fontFamily="var(--font-heading), system-ui, sans-serif"
+            fontWeight="700"
+          >
+            {screenCaption}
+          </text>
+        ) : null}
+
+        {/* Eyes */}
+        <g transform={screenCaption ? "translate(0 4)" : undefined}>
           <ellipse
-            className="deskbot-eye deskbot-eye--l"
-            cx="86"
-            cy="102"
-            rx={eyeRx(e, awake)}
-            ry={eyeRy(e, awake)}
-            fill="#F27D16"
+            cx={86 + eyes.offsetX}
+            cy={eyes.cy}
+            rx={eyes.rx}
+            ry={eyes.ry}
+            fill="#F5F0E8"
           />
           <ellipse
-            className="deskbot-eye deskbot-eye--r"
-            cx="114"
-            cy="102"
-            rx={eyeRx(e, awake)}
-            ry={eyeRy(e, awake)}
-            fill="#F27D16"
+            cx={114 + eyes.offsetX}
+            cy={eyes.cy}
+            rx={eyes.rx}
+            ry={eyes.ry}
+            fill="#F5F0E8"
           />
-          {e === "saskin" && awake ? (
+          {eyes.pupils ? (
             <>
-              <circle cx="86" cy="102" r="4" fill="#1C1917" />
-              <circle cx="114" cy="102" r="4" fill="#1C1917" />
+              <circle cx={86 + eyes.offsetX + eyes.pupilDX} cy={eyes.cy + eyes.pupilDY} r={eyes.pupilR} fill="#2C1810" />
+              <circle cx={114 + eyes.offsetX + eyes.pupilDX} cy={eyes.cy + eyes.pupilDY} r={eyes.pupilR} fill="#2C1810" />
+            </>
+          ) : null}
+          {eyes.brows ? (
+            <>
+              <rect x={76} y={eyes.cy - eyes.ry - 7} width={18} height={3.5} rx={1.5} fill="#F5F0E8" transform={`rotate(${eyes.browAngle} 85 ${eyes.cy - eyes.ry - 5})`} />
+              <rect x={106} y={eyes.cy - eyes.ry - 7} width={18} height={3.5} rx={1.5} fill="#F5F0E8" transform={`rotate(${-eyes.browAngle} 115 ${eyes.cy - eyes.ry - 5})`} />
             </>
           ) : null}
         </g>
-        <path
-          d={mouthPath(e, awake)}
-          fill="none"
-          stroke="#F27D16"
-          strokeWidth="3"
-          strokeLinecap="round"
-          className="transition-all duration-500 ease-out"
-        />
-        <circle
-          cx="100"
-          cy="198"
-          r="8"
-          fill="#292524"
-          stroke="#F27D16"
-          strokeWidth="1.5"
-        />
       </svg>
     </div>
   );
 }
 
-function eyeRx(e: DeskbotEmotionId, awake: boolean): number {
-  if (!awake) return 10;
-  switch (e) {
-    case "uykulu":
-    case "yorgun":
-      return 11;
-    case "saskin":
-    case "kafasi_karisik":
-      return 14;
-    case "kizgin":
-      return 10;
-    case "emin_misin":
-      return 9;
-    default:
-      return 11;
-  }
-}
+type EyeLayout = {
+  cy: number;
+  rx: number;
+  ry: number;
+  pupils: boolean;
+  pupilR: number;
+  pupilDX: number;
+  pupilDY: number;
+  offsetX: number;
+  brows: boolean;
+  browAngle: number;
+};
 
-function eyeRy(e: DeskbotEmotionId, awake: boolean): number {
-  if (!awake) return 1.5;
-  switch (e) {
-    case "uykulu":
-    case "yorgun":
-      return 3;
-    case "saskin":
-      return 14;
-    case "mutlu":
-      return 10;
-    case "kizgin":
-      return 6;
-    case "merakli":
-    case "emin_misin":
-      return 12;
-    case "dusunen":
-    case "kafasi_karisik":
-      return 8;
-    case "agliyor":
-      return 7;
-    default:
-      return 9;
-  }
-}
+function eyeLayout(e: DeskbotEmotionId, awake: boolean): EyeLayout {
+  const base: EyeLayout = {
+    cy: 104,
+    rx: 11,
+    ry: 13,
+    pupils: true,
+    pupilR: 4.5,
+    pupilDX: 0,
+    pupilDY: 1,
+    offsetX: 0,
+    brows: false,
+    browAngle: 0,
+  };
 
-function mouthPath(e: DeskbotEmotionId, awake: boolean): string {
-  if (!awake) return "M 88 128 Q 100 124 112 128";
+  if (!awake) {
+    return { ...base, ry: 1.8, pupils: false };
+  }
+
   switch (e) {
     case "mutlu":
-      return "M 84 126 Q 100 142 116 126";
+      return { ...base, ry: 7, pupils: false };
+    case "saskin":
+      return { ...base, rx: 13, ry: 15, pupilR: 5.5 };
+    case "uykulu":
+    case "yorgun":
+      return { ...base, ry: 4, pupils: false };
+    case "kizgin":
+      return { ...base, ry: 9, brows: true, browAngle: -18, pupilDY: 2 };
     case "uzgun":
     case "agliyor":
-      return "M 84 134 Q 100 122 116 134";
-    case "saskin":
-      return "M 96 128 A 6 8 0 1 0 96.1 128";
-    case "uykulu":
-    case "yorgun":
-      return "M 88 130 Q 100 126 112 130";
-    case "kizgin":
-      return "M 86 132 L 114 132";
+      return { ...base, ry: 10, pupilDY: 3, brows: true, browAngle: 16 };
     case "merakli":
-      return "M 90 128 Q 100 136 110 128";
-    case "kafasi_karisik":
-      return "M 88 130 Q 100 128 112 132";
+      return { ...base, offsetX: 3, pupilDX: 2 };
     case "dusunen":
-      return "M 92 128 Q 104 132 112 126";
+      return { ...base, offsetX: -2, pupilDX: -2, pupilDY: -1 };
+    case "kafasi_karisik":
+      return { ...base, brows: true, browAngle: 12, pupilDX: 1 };
     case "emin_misin":
-      return "M 90 130 Q 100 136 110 130";
+      return { ...base, ry: 11, brows: true, browAngle: 8, pupilR: 4 };
     default:
-      return "M 88 128 Q 100 134 112 128";
+      return base;
   }
 }
