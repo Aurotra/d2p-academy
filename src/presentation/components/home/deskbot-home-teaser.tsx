@@ -12,20 +12,20 @@ export function DeskbotHomeTeaser() {
       <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-5 sm:flex-row sm:items-center sm:px-6 lg:px-8">
         <div>
           <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#EA580C]">
-            Yeni program · DeskBot ({DESKBOT.nickname})
+            Yeni program · {DESKBOT.nickname}
           </p>
           <p className="mt-1 text-base font-bold text-[#2C1810] sm:text-lg">
             {DESKBOT.tagline}
           </p>
           <p className="mt-0.5 text-sm text-[#5C4033]">
-            {DESKBOT.scheduleLabel} · {DESKBOT.locationsLabel}
+            {DESKBOT.ageRange} · {DESKBOT.scheduleLabel} · {DESKBOT.locationsLabel}
           </p>
         </div>
         <Link
           href={DESKBOT_PATH}
           className="inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#F27D16] to-[#EA580C] px-5 py-2.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(234,88,12,0.28)] transition hover:brightness-105"
         >
-          DeskBot&apos;u keşfet
+          Duko&apos;yu keşfet
         </Link>
       </div>
     </section>

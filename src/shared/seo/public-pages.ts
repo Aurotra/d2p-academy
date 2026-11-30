@@ -104,18 +104,18 @@ export const institutionRequestPageMetadata = publicPageMetadata({
 });
 
 export const deskbotPageMetadata = publicPageMetadata({
-  title: "DeskBot (Duko) — 8 Saatte Kendi Kodlama Botunu Yap",
+  title: "Duko — 8 Saatte Kendi Kodlama Botunu Yap",
   description:
-    "Fennec Duko Birinci Seviye: 8 saatte kendi kodlama botunu üret, ardından 100 derslik yolculuk. Birden fazla yer ve tarihte · 10–14 yaş.",
+    "Duko (DeskBot) Birinci Seviye: çocuğun 8 saatte kendi kodlama botunu üretir; 100 derslik yolculuk evde sürer. 10–14 yaş · sınırlı kontenjan · yakında birkaç lokasyonda.",
   path: "/deskbot",
   keywords: [
-    "DeskBot",
     "Duko",
-    "masaüstü robot",
-    "çocuk robotik atölyesi",
+    "DeskBot",
+    "çocuk kodlama atölyesi",
+    "3D tasarım robot",
     "blok kodlama",
-    "3D yazıcı robot",
-    "D2P Academy DeskBot",
+    "D2P Academy",
+    "masaüstü robot eğitimi",
   ],
 });
 
