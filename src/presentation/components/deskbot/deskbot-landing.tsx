@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { DeskbotBlocksDemo } from "@/presentation/components/deskbot/deskbot-blocks-demo";
 import { DeskbotFace } from "@/presentation/components/deskbot/deskbot-face";
+import { EventEnrollButton } from "@/presentation/components/events/event-enroll-button";
 import "./deskbot-landing.css";
 import {
   DESKBOT,
@@ -22,10 +23,16 @@ import {
   getDeskbotWhatsAppUrl,
   type DeskbotEmotionId,
 } from "@/shared/constants/deskbot";
+import type { DeskbotEventSummary } from "@/shared/utils/deskbot-events";
+import { formatEventDateLong, eventLocationLabel } from "@/shared/utils/event-format";
 
 type OfflineMode = "saat" | "pomodoro" | "oyun";
 
-export function DeskbotLanding() {
+type Props = {
+  activeEvents?: DeskbotEventSummary[];
+};
+
+export function DeskbotLanding({ activeEvents = [] }: Props) {
   const [emotion, setEmotion] = useState<DeskbotEmotionId>("mutlu");
   const [offlineMode, setOfflineMode] = useState<OfflineMode>("pomodoro");
   const [pomodoro, setPomodoro] = useState(25 * 60);
@@ -46,6 +53,10 @@ export function DeskbotLanding() {
   }, [pomodoroRunning, offlineMode]);
 
   const whatsappHref = getDeskbotWhatsAppUrl();
+  const hasOpenGroups = activeEvents.length > 0;
+  const primaryRegisterHref = hasOpenGroups
+    ? `/etkinlikler/${activeEvents[0].slug}`
+    : "/etkinlikler";
 
   return (
     <div className="deskbot-page">
@@ -67,8 +78,8 @@ export function DeskbotLanding() {
               {DESKBOT.heroSupport}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="db-btn">
-                Yakınındaki grubu sor
+              <a href="#kayit" className="db-btn">
+                {hasOpenGroups ? "Hemen kayıt ol" : "Açık gruplara bak"}
               </a>
               <a href="#video" className="db-btn-ghost">
                 30 sn izle
@@ -78,7 +89,13 @@ export function DeskbotLanding() {
               <span className="db-chip">{DESKBOT.ageRange}</span>
               <span className="db-chip">{DESKBOT.scheduleLabel}</span>
               <span className="db-chip">{DESKBOT.capacityNote}</span>
-              <span className="db-chip">{DESKBOT.locationsLabel}</span>
+              {hasOpenGroups ? (
+                <span className="db-chip">
+                  {activeEvents.length} açık grup · kayıt açık
+                </span>
+              ) : (
+                <span className="db-chip">{DESKBOT.locationsLabel}</span>
+              )}
             </div>
           </div>
 
@@ -185,11 +202,11 @@ export function DeskbotLanding() {
             </video>
           </div>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="db-btn">
-              WhatsApp ile kontenjan sor
+            <a href="#kayit" className="db-btn">
+              {hasOpenGroups ? "Kayıt bölümüne git" : "Açık gruplara bak"}
             </a>
-            <Link href="/etkinlikler" className="db-btn-ghost">
-              Açık gruplara bak
+            <Link href={primaryRegisterHref} className="db-btn-ghost">
+              {hasOpenGroups ? "İlk gruba git" : "Etkinlikler"}
             </Link>
           </div>
         </div>
@@ -444,17 +461,15 @@ export function DeskbotLanding() {
             </article>
 
             <article className="db-panel border-[rgba(242,125,22,0.25)] p-6 sm:p-8">
-              <h3 className="text-lg font-extrabold">Yakındaki grubu kaçırma</h3>
+              <h3 className="text-lg font-extrabold">
+                {hasOpenGroups
+                  ? `${activeEvents.length} açık Duko grubu — kaydı tamamla`
+                  : "Açık gruplar"}
+              </h3>
               <p className="mt-3 text-sm leading-relaxed text-[var(--db-ink-soft)]">
-                {DESKBOT.locationsLabel}. {DESKBOT.capacityNote}. Tarih ve ücret
-                her grup için{" "}
-                <Link
-                  href="/etkinlikler"
-                  className="font-semibold text-[var(--db-orange-deep)] underline-offset-2 hover:underline"
-                >
-                  Etkinlikler
-                </Link>
-                ’de yayınlanır.
+                {hasOpenGroups
+                  ? "Aşağıdan grubunu seçip veli hesabıyla kaydı tamamla. Kontenjan dolmadan yerini ayır."
+                  : `${DESKBOT.locationsLabel}. Yeni gruplar Etkinlikler’de yayınlanır; şimdilik listeyi kontrol et veya bize yaz.`}
               </p>
               <ul className="mt-4 space-y-2 text-sm text-[var(--db-ink-soft)]">
                 <li>
@@ -465,39 +480,97 @@ export function DeskbotLanding() {
                   <strong className="text-[var(--db-ink)]">Ödeme:</strong>{" "}
                   {DESKBOT.paymentNote}
                 </li>
-                <li>
-                  <strong className="text-[var(--db-ink)]">Ücret:</strong>{" "}
-                  {DESKBOT.pricingNote}
-                </li>
               </ul>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="db-btn"
-                >
-                  WhatsApp ile kayıt / bilgi
-                </a>
-                <Link href="/etkinlikler" className="db-btn-ghost">
-                  Etkinliklere git
-                </Link>
-              </div>
-              <p className="mt-5 text-sm text-[var(--db-ink-soft)]">
-                Tel:{" "}
-                <a href={`tel:${DESKBOT.phoneTel}`} className="font-semibold text-[var(--db-ink)]">
-                  {DESKBOT.phoneDisplay}
-                </a>
-                {" · "}
-                <a
-                  href={DESKBOT.instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-[var(--db-orange-deep)]"
-                >
-                  @{DESKBOT.instagramHandle}
-                </a>
-              </p>
+
+              {hasOpenGroups ? (
+                <ul className="mt-6 space-y-4">
+                  {activeEvents.map((event) => {
+                    const startAt = new Date(event.startAtIso);
+                    return (
+                      <li
+                        key={event.id}
+                        className="rounded-2xl bg-white/70 p-4 ring-1 ring-[rgba(44,24,16,0.08)]"
+                      >
+                        <p className="text-sm font-extrabold text-[var(--db-ink)]">
+                          {event.title}
+                        </p>
+                        <p className="mt-1 text-xs text-[var(--db-ink-soft)]">
+                          {formatEventDateLong(startAt)}
+                          {" · "}
+                          {eventLocationLabel({
+                            locationName: event.locationName,
+                            isOnline: false,
+                          })}
+                        </p>
+                        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+                          <div className="min-w-0 flex-1">
+                            <EventEnrollButton
+                              eventId={event.id}
+                              paymentMode={event.paymentMode}
+                              isPaid={event.isPaid}
+                              compact
+                            />
+                          </div>
+                          <Link
+                            href={`/etkinlikler/${event.slug}`}
+                            className="db-btn-ghost !py-2.5 !text-sm"
+                          >
+                            Detay
+                          </Link>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Link href="/etkinlikler" className="db-btn">
+                    Etkinliklere git
+                  </Link>
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="db-btn-ghost"
+                  >
+                    WhatsApp ile sor
+                  </a>
+                </div>
+              )}
+
+              {hasOpenGroups ? (
+                <p className="mt-4 text-xs text-[var(--db-ink-soft)]">
+                  Yardım lazımsa:{" "}
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[var(--db-orange-deep)] underline-offset-2 hover:underline"
+                  >
+                    WhatsApp
+                  </a>
+                  {" · "}
+                  <a href={`tel:${DESKBOT.phoneTel}`} className="font-semibold text-[var(--db-ink)]">
+                    {DESKBOT.phoneDisplay}
+                  </a>
+                </p>
+              ) : (
+                <p className="mt-5 text-sm text-[var(--db-ink-soft)]">
+                  Tel:{" "}
+                  <a href={`tel:${DESKBOT.phoneTel}`} className="font-semibold text-[var(--db-ink)]">
+                    {DESKBOT.phoneDisplay}
+                  </a>
+                  {" · "}
+                  <a
+                    href={DESKBOT.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[var(--db-orange-deep)]"
+                  >
+                    @{DESKBOT.instagramHandle}
+                  </a>
+                </p>
+              )}
             </article>
           </div>
 
