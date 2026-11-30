@@ -526,12 +526,11 @@ export function DeskbotLanding() {
                 </li>
                 <li>
                   <strong className="text-[var(--db-ink)]">Yerler:</strong>{" "}
-                  {DESKBOT.locationsLabel} — güncel gruplar için etkinliklere bakın veya
-                  bize yazın.
+                  {DESKBOT.locationsLabel}
                 </li>
                 <li>
                   <strong className="text-[var(--db-ink)]">Ücret:</strong>{" "}
-                  {DESKBOT.pricingCta}
+                  {DESKBOT.pricingNote}
                 </li>
                 <li>
                   <strong className="text-[var(--db-ink)]">Ödeme:</strong>{" "}
