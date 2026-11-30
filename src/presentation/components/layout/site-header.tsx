@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { AuthPortalLink } from "@/presentation/components/auth/auth-portal-link";
 import { BrandLogo } from "@/presentation/components/layout/brand-logo";
@@ -11,28 +11,16 @@ import { BRAND_SURFACE_HEADER } from "@/shared/constants/brand-surfaces";
 import { PARENT_GUIDE_PATH } from "@/shared/constants/parent-guide";
 import { scrollToHash } from "@/shared/utils/scroll-to-hash";
 
-/**
- * Desktop bar stays sparse: logo = home, 5 primary links, overflow in “Daha fazla”.
- * Full link list remains available in the mobile drawer.
- */
-const primaryNavItems = [
+const navItems = [
+  { href: "/#hero", label: "Ana Sayfa" },
   { href: "/etkinlikler", label: "Etkinlikler" },
   { href: "/magaza", label: "Mağaza" },
-  { href: "/galeri", label: "Galeri" },
   { href: "/hakkimizda", label: "Hakkımızda" },
-  { href: "/iletisim", label: "İletişim" },
-] as const;
-
-const moreNavItems = [
   { href: PARENT_GUIDE_PATH, label: "Veli Rehberi" },
   { href: "/#certificate", label: "Sertifika Doğrula" },
+  { href: "/galeri", label: "Galeri" },
   { href: "/kurumsal-talep", label: "Kurumsal Talep" },
-] as const;
-
-const mobileNavItems = [
-  { href: "/#hero", label: "Ana Sayfa" },
-  ...primaryNavItems,
-  ...moreNavItems,
+  { href: "/iletisim", label: "İletişim" },
 ] as const;
 
 function handleSamePageHashNav(
@@ -76,87 +64,6 @@ function MenuIcon({ open }: { open: boolean }) {
         }`}
       />
     </span>
-  );
-}
-
-function MoreNavMenu({ pathname }: { pathname: string }) {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const menuId = useId();
-
-  useEffect(() => {
-    if (!open) return;
-
-    function onPointerDown(event: MouseEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    }
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setOpen(false);
-      }
-    }
-
-    document.addEventListener("mousedown", onPointerDown);
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
-
-  return (
-    <div ref={rootRef} className="relative">
-      <button
-        type="button"
-        className="inline-flex items-center gap-1.5 whitespace-nowrap text-[0.9375rem] font-medium text-navy-900 transition hover:text-primary"
-        aria-expanded={open}
-        aria-haspopup="menu"
-        aria-controls={menuId}
-        onClick={() => setOpen((value) => !value)}
-      >
-        Daha fazla
-        <svg
-          viewBox="0 0 12 12"
-          className={`h-3 w-3 opacity-70 transition ${open ? "rotate-180" : ""}`}
-          aria-hidden
-        >
-          <path
-            d="M2.5 4.5 6 8l3.5-3.5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </button>
-      {open ? (
-        <ul
-          id={menuId}
-          role="menu"
-          className="absolute right-0 top-[calc(100%+0.65rem)] z-50 min-w-[13rem] rounded-2xl border border-border-surface bg-white p-2 shadow-lg shadow-secondary/15"
-        >
-          {moreNavItems.map((item) => (
-            <li key={item.href} role="none">
-              <Link
-                role="menuitem"
-                href={item.href}
-                className="block rounded-xl px-3.5 py-2.5 text-sm font-medium text-navy-900 transition hover:bg-surface-section hover:text-primary"
-                onClick={(event) => {
-                  handleSamePageHashNav(event, item.href, pathname);
-                  setOpen(false);
-                }}
-              >
-                {item.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </div>
   );
 }
 
@@ -227,101 +134,84 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50">
       <div className={`relative z-50 ${BRAND_SURFACE_HEADER}`}>
-        <div className="mx-auto grid max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-6 px-4 py-3.5 sm:px-6 lg:px-8">
-          <div className="shrink-0">
-            <BrandLogo height={42} />
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-4 sm:gap-4 sm:px-6 lg:gap-6 lg:px-8">
+          <div className="flex shrink-0 items-center">
+            <BrandLogo height={48} />
           </div>
 
-          {/* Desktop nav only from xl — avoids the cramped mid-width mess */}
           <nav
-            className="site-header-nav hidden min-w-0 justify-self-center xl:block"
+            className="site-header-nav hidden min-w-0 flex-1 justify-center xl:flex"
             aria-label="Ana menü"
           >
-            <ul className="flex items-center gap-8">
-              {primaryNavItems.map((item) => (
+            <ul className="mx-auto flex w-max flex-nowrap items-center gap-x-2 2xl:gap-x-5">
+              {navItems.map((item) => (
                 <li key={item.href} className="shrink-0">
                   <Link
                     href={item.href}
-                    className="whitespace-nowrap text-[0.9375rem] font-medium text-navy-900 transition hover:text-primary"
+                    className="whitespace-nowrap text-xs font-medium text-navy-900 transition hover:text-primary 2xl:text-sm"
                     onClick={(event) => handleSamePageHashNav(event, item.href, pathname)}
                   >
                     {item.label}
                   </Link>
                 </li>
               ))}
-              <li className="shrink-0">
-                <MoreNavMenu pathname={pathname} />
-              </li>
             </ul>
           </nav>
 
-          <div className="flex items-center justify-end gap-2.5 justify-self-end">
-            <div className="hidden items-center gap-2.5 xl:flex">
-              {showLoggedInActions ? (
-                <>
-                  {userDisplayName ? (
-                    <span
-                      className="max-w-[9rem] truncate text-sm text-muted"
-                      title={userDisplayName}
-                    >
-                      {userDisplayName}
-                    </span>
-                  ) : null}
-                  <Link
-                    href={panelHref}
-                    className="rounded-xl bg-secondary px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-secondary-hover hover:shadow-glow-secondary"
-                  >
-                    Panelim
-                  </Link>
-                  <button
-                    type="button"
-                    disabled={isLoggingOut}
-                    onClick={() => void handleLogout()}
-                    className="rounded-xl bg-primary px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-primary-hover hover:shadow-glow-primary disabled:opacity-60"
-                  >
-                    {isLoggingOut ? "Çıkış..." : "Çıkış"}
-                  </button>
-                </>
-              ) : null}
-              {showGuestAuthActions ? (
-                <>
-                  <AuthPortalLink
-                    href="/student-login"
-                    kind="student"
-                    className="px-2.5 py-2 text-sm"
-                  >
-                    Öğrenci
-                  </AuthPortalLink>
-                  <AuthPortalLink
-                    href="/login"
-                    kind="parent"
-                    className="px-2.5 py-2 text-sm"
-                  >
-                    Veli
-                  </AuthPortalLink>
-                  <Link
-                    href="/register"
-                    className="rounded-xl bg-secondary px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-secondary-hover hover:shadow-glow-secondary"
-                  >
-                    Hesap Oluştur
-                  </Link>
-                </>
-              ) : null}
-            </div>
-
-            <button
-              type="button"
-              className={`relative z-[60] inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-border-surface bg-white/80 p-2.5 text-navy-900 shadow-sm transition hover:border-primary/30 hover:text-primary xl:hidden ${
-                isMobileMenuOpen ? "border-primary/30 text-primary" : ""
-              }`}
-              aria-label={isMobileMenuOpen ? "Menüyü kapat" : "Menüyü aç"}
-              aria-expanded={isMobileMenuOpen}
-              aria-controls="mobile-main-menu"
-              onClick={() => setIsMobileMenuOpen((open) => !open)}
-            >
-              <MenuIcon open={isMobileMenuOpen} />
-            </button>
+          <div className="hidden min-h-[40px] shrink-0 items-center gap-1.5 xl:flex 2xl:gap-3">
+            {showLoggedInActions ? (
+              <>
+                {userDisplayName ? (
+                  <span className="max-w-[8rem] truncate text-xs font-medium text-muted 2xl:max-w-[14rem] 2xl:text-sm">
+                    {userDisplayName}
+                  </span>
+                ) : null}
+                <Link
+                  href={panelHref}
+                  className="rounded-xl bg-secondary px-3 py-2 text-xs font-semibold text-white transition hover:bg-secondary-hover hover:shadow-glow-secondary 2xl:px-4 2xl:text-sm"
+                >
+                  Panelim
+                </Link>
+                <button
+                  type="button"
+                  disabled={isLoggingOut}
+                  onClick={() => void handleLogout()}
+                  className="rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-white transition hover:bg-primary-hover hover:shadow-glow-primary disabled:opacity-60 2xl:px-4 2xl:text-sm"
+                >
+                  {isLoggingOut ? "Çıkış..." : "Çıkış Yap"}
+                </button>
+              </>
+            ) : null}
+            {showGuestAuthActions ? (
+              <>
+                <AuthPortalLink href="/student-login" kind="student" className="px-3 py-2 text-xs 2xl:px-4 2xl:text-sm">
+                  Öğrenci Girişi
+                </AuthPortalLink>
+                <AuthPortalLink href="/login" kind="parent" className="px-3 py-2 text-xs 2xl:px-4 2xl:text-sm">
+                  Veli Girişi
+                </AuthPortalLink>
+                <Link
+                  href="/register"
+                  className="rounded-xl bg-secondary px-3 py-2 text-xs font-semibold text-white transition hover:bg-secondary-hover hover:shadow-glow-secondary 2xl:px-4 2xl:text-sm"
+                >
+                  Hesap Oluştur
+                </Link>
+              </>
+            ) : null}
           </div>
+
+          <button
+            type="button"
+            className={`relative z-[60] ml-auto inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-border-surface bg-white/80 p-2.5 text-navy-900 shadow-sm transition hover:border-primary/30 hover:text-primary xl:hidden ${
+              isMobileMenuOpen ? "border-primary/30 text-primary" : ""
+            }`}
+            aria-label={isMobileMenuOpen ? "Menüyü kapat" : "Menüyü aç"}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-main-menu"
+            onClick={() => setIsMobileMenuOpen((open) => !open)}
+          >
+            <MenuIcon open={isMobileMenuOpen} />
+          </button>
         </div>
       </div>
 
@@ -340,7 +230,7 @@ export function SiteHeader() {
       <nav
         id="mobile-main-menu"
         inert={!isMobileMenuOpen}
-        className={`mobile-menu-panel fixed inset-x-0 bottom-0 top-[4.25rem] z-50 overflow-y-auto overscroll-contain border-t border-border-surface bg-gradient-to-b from-surface-base to-surface-section px-4 py-5 shadow-lg shadow-secondary/10 transition-all duration-300 ease-out motion-reduce:transition-none xl:hidden sm:px-6 ${
+        className={`mobile-menu-panel fixed inset-x-0 bottom-0 top-20 z-50 overflow-y-auto overscroll-contain border-t border-border-surface bg-gradient-to-b from-surface-base to-surface-section px-4 py-5 shadow-lg shadow-secondary/10 transition-all duration-300 ease-out motion-reduce:transition-none xl:hidden sm:px-6 ${
           isMobileMenuOpen
             ? "pointer-events-auto translate-y-0 opacity-100"
             : "pointer-events-none -translate-y-3 opacity-0"
@@ -349,7 +239,7 @@ export function SiteHeader() {
         aria-hidden={!isMobileMenuOpen}
       >
         <ul className="space-y-1">
-          {mobileNavItems.map((item, index) => (
+          {navItems.map((item, index) => (
             <li
               key={item.href}
               className={`transition-all duration-300 ease-out motion-reduce:transition-none ${
@@ -378,9 +268,7 @@ export function SiteHeader() {
               isMobileMenuOpen ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
             }`}
             style={{
-              transitionDelay: isMobileMenuOpen
-                ? `${mobileNavItems.length * 35}ms`
-                : "0ms",
+              transitionDelay: isMobileMenuOpen ? `${navItems.length * 35}ms` : "0ms",
             }}
           >
             <Link
