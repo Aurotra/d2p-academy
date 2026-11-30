@@ -12,8 +12,8 @@ type Props = {
 };
 
 /**
- * Official Duko look: rounded orange triangle body, black OLED, cream eyes.
- * Matches Fennec / Birinci Seviye pitch art — not a generic prism mock.
+ * Official Duko look: rounded orange triangle, black OLED, cream eye marks.
+ * Happy = closed crescent eyes (matches Fennec tanıtım art).
  */
 export function DeskbotFace({
   emotion,
@@ -23,7 +23,6 @@ export function DeskbotFace({
   screenCaption,
 }: Props) {
   const e = awake ? emotion : "uykulu";
-  const eyes = eyeLayout(e, awake);
 
   return (
     <div
@@ -34,11 +33,16 @@ export function DeskbotFace({
       <svg viewBox="0 0 200 200" className="h-full w-full" aria-hidden>
         <defs>
           <filter id="dukoSoft" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="8" stdDeviation="6" floodColor="#2C1810" floodOpacity="0.18" />
+            <feDropShadow
+              dx="0"
+              dy="8"
+              stdDeviation="6"
+              floodColor="#2C1810"
+              floodOpacity="0.18"
+            />
           </filter>
         </defs>
 
-        {/* Body — rounded equilateral triangle like product art */}
         <path
           d="M100 18
              C108 18 168 148 170 156
@@ -49,7 +53,6 @@ export function DeskbotFace({
           fill="#F27D16"
           filter="url(#dukoSoft)"
         />
-        {/* Soft right-edge shading */}
         <path
           d="M100 28
              C106 28 156 140 158 154
@@ -59,7 +62,6 @@ export function DeskbotFace({
           opacity="0.28"
         />
 
-        {/* OLED bezel */}
         <rect x="58" y="78" width="84" height="52" rx="6" fill="#1C1917" />
         <rect x="62" y="82" width="76" height="44" rx="3" fill="#0A0A0A" />
 
@@ -77,93 +79,163 @@ export function DeskbotFace({
           </text>
         ) : null}
 
-        {/* Eyes */}
-        <g transform={screenCaption ? "translate(0 4)" : undefined}>
-          <ellipse
-            cx={86 + eyes.offsetX}
-            cy={eyes.cy}
-            rx={eyes.rx}
-            ry={eyes.ry}
-            fill="#F5F0E8"
-          />
-          <ellipse
-            cx={114 + eyes.offsetX}
-            cy={eyes.cy}
-            rx={eyes.rx}
-            ry={eyes.ry}
-            fill="#F5F0E8"
-          />
-          {eyes.pupils ? (
-            <>
-              <circle cx={86 + eyes.offsetX + eyes.pupilDX} cy={eyes.cy + eyes.pupilDY} r={eyes.pupilR} fill="#2C1810" />
-              <circle cx={114 + eyes.offsetX + eyes.pupilDX} cy={eyes.cy + eyes.pupilDY} r={eyes.pupilR} fill="#2C1810" />
-            </>
-          ) : null}
-          {eyes.brows ? (
-            <>
-              <rect x={76} y={eyes.cy - eyes.ry - 7} width={18} height={3.5} rx={1.5} fill="#F5F0E8" transform={`rotate(${eyes.browAngle} 85 ${eyes.cy - eyes.ry - 5})`} />
-              <rect x={106} y={eyes.cy - eyes.ry - 7} width={18} height={3.5} rx={1.5} fill="#F5F0E8" transform={`rotate(${-eyes.browAngle} 115 ${eyes.cy - eyes.ry - 5})`} />
-            </>
-          ) : null}
+        <g transform={screenCaption ? "translate(0 6)" : undefined}>
+          <Eyes emotion={e} awake={awake} />
         </g>
       </svg>
     </div>
   );
 }
 
-type EyeLayout = {
-  cy: number;
-  rx: number;
-  ry: number;
-  pupils: boolean;
-  pupilR: number;
-  pupilDX: number;
-  pupilDY: number;
-  offsetX: number;
-  brows: boolean;
-  browAngle: number;
-};
+function Eyes({ emotion, awake }: { emotion: DeskbotEmotionId; awake: boolean }) {
+  const cream = "#F5F0E8";
+  const ink = "#2C1810";
 
-function eyeLayout(e: DeskbotEmotionId, awake: boolean): EyeLayout {
-  const base: EyeLayout = {
-    cy: 104,
-    rx: 11,
-    ry: 13,
-    pupils: true,
-    pupilR: 4.5,
-    pupilDX: 0,
-    pupilDY: 1,
-    offsetX: 0,
-    brows: false,
-    browAngle: 0,
-  };
-
-  if (!awake) {
-    return { ...base, ry: 1.8, pupils: false };
+  if (!awake || emotion === "uykulu" || emotion === "yorgun") {
+    return (
+      <>
+        <line x1="74" y1="104" x2="96" y2="104" stroke={cream} strokeWidth="4" strokeLinecap="round" />
+        <line x1="104" y1="104" x2="126" y2="104" stroke={cream} strokeWidth="4" strokeLinecap="round" />
+      </>
+    );
   }
 
-  switch (e) {
-    case "mutlu":
-      return { ...base, ry: 7, pupils: false };
-    case "saskin":
-      return { ...base, rx: 13, ry: 15, pupilR: 5.5 };
-    case "uykulu":
-    case "yorgun":
-      return { ...base, ry: 4, pupils: false };
-    case "kizgin":
-      return { ...base, ry: 9, brows: true, browAngle: -18, pupilDY: 2 };
-    case "uzgun":
-    case "agliyor":
-      return { ...base, ry: 10, pupilDY: 3, brows: true, browAngle: 16 };
-    case "merakli":
-      return { ...base, offsetX: 3, pupilDX: 2 };
-    case "dusunen":
-      return { ...base, offsetX: -2, pupilDX: -2, pupilDY: -1 };
-    case "kafasi_karisik":
-      return { ...base, brows: true, browAngle: 12, pupilDX: 1 };
-    case "emin_misin":
-      return { ...base, ry: 11, brows: true, browAngle: 8, pupilR: 4 };
-    default:
-      return base;
+  // Official “Mutlu”: closed crescent eyes
+  if (emotion === "mutlu") {
+    return (
+      <>
+        <path
+          d="M74 108 Q86 96 98 108"
+          fill="none"
+          stroke={cream}
+          strokeWidth="5"
+          strokeLinecap="round"
+        />
+        <path
+          d="M102 108 Q114 96 126 108"
+          fill="none"
+          stroke={cream}
+          strokeWidth="5"
+          strokeLinecap="round"
+        />
+      </>
+    );
   }
+
+  if (emotion === "uzgun" || emotion === "agliyor") {
+    return (
+      <>
+        <path
+          d="M74 100 Q86 112 98 100"
+          fill="none"
+          stroke={cream}
+          strokeWidth="5"
+          strokeLinecap="round"
+        />
+        <path
+          d="M102 100 Q114 112 126 100"
+          fill="none"
+          stroke={cream}
+          strokeWidth="5"
+          strokeLinecap="round"
+        />
+        {emotion === "agliyor" ? (
+          <>
+            <circle cx="86" cy="118" r="2.2" fill={cream} opacity="0.85" />
+            <circle cx="114" cy="120" r="2.2" fill={cream} opacity="0.85" />
+          </>
+        ) : null}
+      </>
+    );
+  }
+
+  if (emotion === "kizgin") {
+    return (
+      <>
+        <path d="M72 96 L98 102" stroke={cream} strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M128 96 L102 102" stroke={cream} strokeWidth="3.5" strokeLinecap="round" />
+        <ellipse cx="86" cy="110" rx="9" ry="7" fill={cream} />
+        <ellipse cx="114" cy="110" rx="9" ry="7" fill={cream} />
+        <circle cx="86" cy="111" r="3.5" fill={ink} />
+        <circle cx="114" cy="111" r="3.5" fill={ink} />
+      </>
+    );
+  }
+
+  if (emotion === "saskin") {
+    return (
+      <>
+        <ellipse cx="86" cy="104" rx="12" ry="14" fill={cream} />
+        <ellipse cx="114" cy="104" rx="12" ry="14" fill={cream} />
+        <circle cx="86" cy="104" r="5" fill={ink} />
+        <circle cx="114" cy="104" r="5" fill={ink} />
+      </>
+    );
+  }
+
+  if (emotion === "merakli") {
+    return (
+      <>
+        <ellipse cx="88" cy="104" rx="10" ry="12" fill={cream} />
+        <ellipse cx="118" cy="104" rx="10" ry="12" fill={cream} />
+        <circle cx="91" cy="104" r="4" fill={ink} />
+        <circle cx="121" cy="104" r="4" fill={ink} />
+      </>
+    );
+  }
+
+  if (emotion === "dusunen") {
+    return (
+      <>
+        <ellipse cx="84" cy="104" rx="10" ry="11" fill={cream} />
+        <ellipse cx="112" cy="104" rx="10" ry="11" fill={cream} />
+        <circle cx="81" cy="103" r="4" fill={ink} />
+        <circle cx="109" cy="103" r="4" fill={ink} />
+        <circle cx="132" cy="90" r="2" fill={cream} opacity="0.7" />
+        <circle cx="138" cy="82" r="1.5" fill={cream} opacity="0.55" />
+      </>
+    );
+  }
+
+  if (emotion === "kafasi_karisik") {
+    return (
+      <>
+        <path d="M74 94 L92 98" stroke={cream} strokeWidth="3" strokeLinecap="round" />
+        <path d="M126 92 L108 98" stroke={cream} strokeWidth="3" strokeLinecap="round" />
+        <ellipse cx="86" cy="108" rx="10" ry="10" fill={cream} />
+        <ellipse cx="114" cy="108" rx="10" ry="10" fill={cream} />
+        <circle cx="88" cy="108" r="4" fill={ink} />
+        <circle cx="116" cy="108" r="4" fill={ink} />
+      </>
+    );
+  }
+
+  if (emotion === "emin_misin") {
+    return (
+      <>
+        <ellipse cx="86" cy="104" rx="10" ry="11" fill={cream} />
+        <ellipse cx="114" cy="104" rx="10" ry="11" fill={cream} />
+        <circle cx="86" cy="106" r="3.5" fill={ink} />
+        <circle cx="114" cy="106" r="3.5" fill={ink} />
+        <path
+          d="M92 122 Q100 128 108 122"
+          fill="none"
+          stroke={cream}
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          opacity="0.8"
+        />
+      </>
+    );
+  }
+
+  // default open eyes
+  return (
+    <>
+      <ellipse cx="86" cy="104" rx="10" ry="12" fill={cream} />
+      <ellipse cx="114" cy="104" rx="10" ry="12" fill={cream} />
+      <circle cx="86" cy="105" r="4" fill={ink} />
+      <circle cx="114" cy="105" r="4" fill={ink} />
+    </>
+  );
 }
