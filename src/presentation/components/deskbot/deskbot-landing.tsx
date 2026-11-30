@@ -26,27 +26,11 @@ import {
 type OfflineMode = "saat" | "pomodoro" | "oyun";
 
 export function DeskbotLanding() {
-  const [wakeProgress, setWakeProgress] = useState(0);
-  const [awake, setAwake] = useState(false);
   const [emotion, setEmotion] = useState<DeskbotEmotionId>("mutlu");
   const [offlineMode, setOfflineMode] = useState<OfflineMode>("pomodoro");
   const [pomodoro, setPomodoro] = useState(25 * 60);
   const [pomodoroRunning, setPomodoroRunning] = useState(false);
   const [clock, setClock] = useState(() => formatClock(new Date()));
-
-  useEffect(() => {
-    let frame = 0;
-    const id = window.setInterval(() => {
-      frame += 1;
-      const next = Math.min(100, frame * 2.2);
-      setWakeProgress(next);
-      if (next >= 100) {
-        window.clearInterval(id);
-        window.setTimeout(() => setAwake(true), 280);
-      }
-    }, 48);
-    return () => window.clearInterval(id);
-  }, []);
 
   useEffect(() => {
     const id = window.setInterval(() => setClock(formatClock(new Date())), 1000);
@@ -99,8 +83,7 @@ export function DeskbotLanding() {
           </div>
 
           <div className="relative lg:col-span-6">
-            <div className="overflow-hidden rounded-[1.75rem] border border-[rgba(44,24,16,0.08)] bg-[rgba(255,255,255,0.35)] shadow-[0_20px_50px_rgba(44,24,16,0.08)]">
-              {/* Official tanıtım karesi — Fennec Duko branding */}
+            <figure className="overflow-hidden rounded-[1.75rem] border border-[rgba(44,24,16,0.08)] bg-[rgba(255,255,255,0.35)] shadow-[0_20px_50px_rgba(44,24,16,0.08)]">
               <img
                 src={DESKBOT.heroImage}
                 alt="Duko uyanıyor — masaüstü kodlama botu"
@@ -108,33 +91,7 @@ export function DeskbotLanding() {
                 width={960}
                 height={600}
               />
-              <div className="flex flex-col items-center gap-4 border-t border-[rgba(44,24,16,0.06)] px-5 py-5 sm:flex-row sm:justify-between sm:px-6">
-                <div className="flex items-center gap-4">
-                  <DeskbotFace
-                    emotion={emotion}
-                    awake={awake}
-                    className="max-w-[88px]"
-                    screenCaption={awake ? undefined : "Uyanıyorum…"}
-                    label="Duko yüzü"
-                  />
-                  <div>
-                    <p className="text-sm font-bold text-[var(--db-ink)]">
-                      {awake ? "Duko uyandı." : "Uyanıyorum…"}
-                    </p>
-                    <div className="db-wake-bar mt-2 w-40" aria-hidden>
-                      <div className="db-wake-fill" style={{ width: `${wakeProgress}%` }} />
-                    </div>
-                  </div>
-                </div>
-                <img
-                  src={DESKBOT.wordmarkImage}
-                  alt="duko · fennec"
-                  className="h-10 w-auto rounded-lg bg-[#0A0A0A] object-contain px-2 py-1"
-                  width={160}
-                  height={40}
-                />
-              </div>
-            </div>
+            </figure>
           </div>
         </div>
         <div className="db-wood-rail mt-12 h-3 w-full sm:h-4" aria-hidden />

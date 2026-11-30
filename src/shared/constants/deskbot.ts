@@ -19,8 +19,6 @@ export const DESKBOT = {
   videoSrc: "/videos/deskbot-duko-intro.mp4",
   videoPoster: "/images/deskbot/video-poster.jpg",
   heroImage: "/images/deskbot/hero-wake.jpg",
-  deviceImage: "/images/deskbot/duko-device.png",
-  wordmarkImage: "/images/deskbot/duko-wordmark.png",
   sceneBlocksImage: "/images/deskbot/scene-blocks.jpg",
   sceneEmotionsImage: "/images/deskbot/scene-emotions.jpg",
   phoneDisplay: CONTACT.phoneDisplay,
