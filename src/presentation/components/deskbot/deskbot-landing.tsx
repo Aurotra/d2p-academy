@@ -70,22 +70,6 @@ export function DeskbotLanding() {
 
   const whatsappHref = getDeskbotWhatsAppUrl();
 
-  function toggleBlock(id: string) {
-    setBlocksOn((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    );
-  }
-
-  function uploadToDuko() {
-    setLearning(true);
-    setEmotion("merakli");
-    window.setTimeout(() => {
-      setLearning(false);
-      setEmotion("mutlu");
-      setAwake(true);
-    }, 1600);
-  }
-
   return (
     <div className="deskbot-page">
       {/* ── Hero / Sahne 1 ── */}
@@ -235,54 +219,7 @@ export function DeskbotLanding() {
                 height={600}
               />
             </div>
-            <div className="mx-auto w-full max-w-sm">
-              <div className="rounded-[2rem] border-[10px] border-[#1c1917] bg-[#1c1917] p-3 shadow-xl">
-                <div className="rounded-[1.35rem] bg-[var(--db-cream)] px-4 pb-5 pt-4">
-                  <p className="text-center text-xs font-extrabold tracking-[0.2em] text-[var(--db-ink-soft)]">
-                    BLOKLAR
-                  </p>
-                  <ul className="mt-4 space-y-2">
-                    {BLOCKS.map((b) => {
-                      const on = blocksOn.includes(b.id);
-                      return (
-                        <li key={b.id}>
-                          <button
-                            type="button"
-                            onClick={() => toggleBlock(b.id)}
-                            className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition ${
-                              on
-                                ? "bg-[var(--db-orange)] text-white"
-                                : "bg-white/80 text-[var(--db-ink)] ring-1 ring-[rgba(44,24,16,0.1)]"
-                            }`}
-                          >
-                            {b.label}
-                            <span className="text-xs opacity-80">{on ? "ON" : "OFF"}</span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  <button
-                    type="button"
-                    onClick={uploadToDuko}
-                    className="db-btn mt-4 w-full !rounded-xl"
-                  >
-                    Duko&apos;ya yükle
-                  </button>
-                  <div className="mt-4 flex items-center justify-center gap-3">
-                    <DeskbotFace
-                      emotion={learning ? "merakli" : emotion}
-                      awake
-                      className="max-w-[72px]"
-                      label={learning ? "Öğreniyorum" : "Duko"}
-                    />
-                    <p className="text-sm font-bold text-[var(--db-orange-deep)]">
-                      {learning ? "Öğreniyorum…" : blocksOn.length ? "Hazırım." : "Blok seç."}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <DeskbotBlocksDemo />
           </div>
         </div>
       </section>
