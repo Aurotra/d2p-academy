@@ -160,13 +160,12 @@ export const DESKBOT_JOURNEY = [
   },
 ] as const;
 
-export const DESKBOT_HARDWARE = [
-  { label: "İşlemci", value: "ESP32-C3 (WiFi 2,4 GHz)" },
-  { label: "Ekran", value: '1,3" OLED, 128×64' },
-  { label: "Giriş", value: "Kapasitif tek dokunmatik" },
-  { label: "Pil", value: "LiPo ≈ 250 mAh" },
-  { label: "Şarj", value: "USB-C, 5 V" },
-  { label: "Boyut", value: "50 mm eşkenar üçgen prizma" },
+/** Public-facing product promises only — no BOM / chip / battery secrets. */
+export const DESKBOT_PRODUCT_HIGHLIGHTS = [
+  "Masana sığan, kendi ürettiğin kodlama botu",
+  "Tek dokunuşla uyanır, oynar, odaklanır",
+  "Telefonsuz da saat, pomodoro ve oyunlar",
+  "Sonraki seviyede yeni yeteneklerle büyür",
 ] as const;
 
 export const DESKBOT_PARENT_GUARANTEES = [

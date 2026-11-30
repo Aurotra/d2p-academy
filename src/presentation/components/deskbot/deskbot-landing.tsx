@@ -11,7 +11,7 @@ import {
   DESKBOT_EMOTIONS,
   DESKBOT_FEATURES,
   DESKBOT_GAMES_SAMPLE,
-  DESKBOT_HARDWARE,
+  DESKBOT_PRODUCT_HIGHLIGHTS,
   DESKBOT_JOURNEY,
   DESKBOT_PANEL_TABS,
   DESKBOT_PARENT_GUARANTEES,
@@ -553,22 +553,17 @@ export function DeskbotLanding() {
             </article>
 
             <article className="db-panel p-6 sm:p-8">
-              <h3 className="text-lg font-extrabold">Teknik özellikler</h3>
+              <h3 className="text-lg font-extrabold">Masanda ne kazanır?</h3>
               <ul className="mt-4 space-y-2">
-                {DESKBOT_HARDWARE.map((h) => (
+                {DESKBOT_PRODUCT_HIGHLIGHTS.map((line) => (
                   <li
-                    key={h.label}
-                    className="flex justify-between gap-3 rounded-xl bg-white/60 px-3 py-2 text-sm ring-1 ring-[rgba(44,24,16,0.06)]"
+                    key={line}
+                    className="rounded-xl bg-white/60 px-3 py-2.5 text-sm font-semibold text-[var(--db-ink)] ring-1 ring-[rgba(44,24,16,0.06)]"
                   >
-                    <span className="font-semibold text-[var(--db-ink-soft)]">{h.label}</span>
-                    <span className="text-right font-bold text-[var(--db-ink)]">{h.value}</span>
+                    {line}
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 text-sm text-[var(--db-ink-soft)]">
-                Açma-kapama düğmesi yok — tek dokunmatik alan. Uyandırmak için ~3 sn
-                basılı tut. Sonraki seviyede yeni sensörlerle geliştirme imkânı.
-              </p>
             </article>
 
             <article className="db-panel p-6 sm:p-8">
