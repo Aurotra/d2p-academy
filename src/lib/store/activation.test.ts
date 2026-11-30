@@ -6,6 +6,7 @@ import {
   activateCode,
   curriculumProgressPercent,
   normalizeActivationCode,
+  validateActivationCodeFormat,
 } from "@/lib/store/activation";
 
 describe("store activation", () => {
@@ -23,25 +24,56 @@ describe("store activation", () => {
       },
       dispatchEvent: vi.fn(),
     });
-    store.clear();
   });
 
   it("normalizes and validates code format", () => {
-    expect(normalizeActivationCode("  d2p-demo-2026 ")).toBe("D2P-DEMO-2026");
-    expect(ACTIVATION_CODE_REGEX.test("D2P-DEMO-2026")).toBe(true);
+    expect(normalizeActivationCode("  d2p-demo-stem ")).toBe("D2P-DEMO-STEM");
+    expect(ACTIVATION_CODE_REGEX.test("D2P-DEMO-STEM")).toBe(true);
     expect(ACTIVATION_CODE_REGEX.test("ABC-123")).toBe(false);
   });
 
-  it("returns clear errors for invalid and unknown codes", () => {
-    const badFormat = activateCode("NOT-A-CODE");
-    expect(badFormat.ok).toBe(false);
-    if (badFormat.ok) return;
+  it("returns clear errors for invalid format without calling API", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const badFormat = validateActivationCodeFormat("NOT-A-CODE");
+    expect(badFormat?.ok).toBe(false);
+    if (!badFormat || badFormat.ok) return;
     expect(badFormat.error).toMatch(/Geçersiz kod formatı/);
 
-    const unknown = activateCode("D2P-TEST-9999");
-    expect(unknown.ok).toBe(false);
-    if (unknown.ok) return;
-    expect(unknown.error).toMatch(/sistemde bulunamadı/);
+    const viaActivate = await activateCode("NOT-A-CODE");
+    expect(viaActivate.ok).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("maps API success into local cache", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: {
+            code: "D2P-DEMO-STEM",
+            primarySlug: "d2p-stem-kesif-kiti",
+            unlockedSlugs: ["d2p-stem-kesif-kiti"],
+            alreadyActivated: false,
+            unlockedBundleChildren: false,
+            kits: {
+              "d2p-stem-kesif-kiti": {
+                activatedAt: "2026-01-01T00:00:00.000Z",
+                completedSteps: [],
+              },
+            },
+          },
+        }),
+      }),
+    );
+
+    const result = await activateCode("D2P-DEMO-STEM");
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.primarySlug).toBe("d2p-stem-kesif-kiti");
   });
 
   it("computes curriculum progress", () => {

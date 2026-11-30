@@ -7,6 +7,7 @@ import type { Product } from "@/core/domain/store";
 import {
   activateCode,
   curriculumProgressPercent,
+  fetchRemoteKitProgress,
   getCompletedSteps,
   isKitActivated,
   TEST_ACTIVATION_CODES,
@@ -37,6 +38,8 @@ export function ActivationModal({
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [authRequired, setAuthRequired] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [phase, setPhase] = useState<ModalPhase>("form");
   const [trackedProduct, setTrackedProduct] = useState<Product | null>(null);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
@@ -50,22 +53,34 @@ export function ActivationModal({
     setCode("");
     setError(null);
     setInfo(null);
+    setAuthRequired(false);
     setBundleNotice(false);
+    setBusy(false);
 
-    if (preferredSlug) {
-      const product = getStoreProductBySlug(preferredSlug);
-      if (product?.educationIntegration.hasDigitalCourse && isKitActivated(preferredSlug)) {
-        setTrackedProduct(product);
-        setCompletedSteps(getCompletedSteps(preferredSlug));
-        setPhase("tracker");
-        setInfo("Bu kit daha önce etkinleştirildi, kaldığınız yerden devam edebilirsiniz.");
-        return;
+    let cancelled = false;
+    void (async () => {
+      await fetchRemoteKitProgress();
+      if (cancelled) return;
+
+      if (preferredSlug) {
+        const product = getStoreProductBySlug(preferredSlug);
+        if (product?.educationIntegration.hasDigitalCourse && isKitActivated(preferredSlug)) {
+          setTrackedProduct(product);
+          setCompletedSteps(getCompletedSteps(preferredSlug));
+          setPhase("tracker");
+          setInfo("Bu kit daha önce etkinleştirildi, kaldığınız yerden devam edebilirsiniz.");
+          return;
+        }
       }
-    }
 
-    setPhase("form");
-    setTrackedProduct(null);
-    setCompletedSteps([]);
+      setPhase("form");
+      setTrackedProduct(null);
+      setCompletedSteps([]);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [open, preferredSlug]);
 
   useEffect(() => {
@@ -141,29 +156,39 @@ export function ActivationModal({
     );
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const result = activateCode(code);
-    if (!result.ok) {
-      setError(result.error);
-      setInfo(null);
-      return;
+    if (busy) return;
+    setBusy(true);
+    setAuthRequired(false);
+    try {
+      const result = await activateCode(code);
+      if (!result.ok) {
+        setError(result.error);
+        setAuthRequired(Boolean(result.authRequired));
+        setInfo(null);
+        return;
+      }
+      applySuccess(result);
+    } finally {
+      setBusy(false);
     }
-    applySuccess(result);
   }
 
   function handleToggleStep(step: number) {
-    if (!trackedProduct) {
+    if (!trackedProduct || busy) {
       return;
     }
-    const updated = toggleCurriculumStep(
-      trackedProduct.slug,
-      step,
-      trackedProduct.educationIntegration.curriculumPreview.length,
-    );
-    if (updated) {
-      setCompletedSteps(updated.completedSteps);
-    }
+    void (async () => {
+      const updated = await toggleCurriculumStep(
+        trackedProduct.slug,
+        step,
+        trackedProduct.educationIntegration.curriculumPreview.length,
+      );
+      if (updated) {
+        setCompletedSteps(updated.completedSteps);
+      }
+    })();
   }
 
   const progress = trackedProduct
@@ -244,11 +269,26 @@ export function ActivationModal({
                 {error}
               </p>
             ) : null}
+            {authRequired ? (
+              <p className="text-sm text-muted">
+                <Link href="/login?redirectTo=/magaza" className="font-semibold text-document-primary underline-offset-2 hover:underline">
+                  Veli girişi
+                </Link>
+                {" · "}
+                <Link
+                  href="/student-login?redirectTo=/magaza"
+                  className="font-semibold text-document-primary underline-offset-2 hover:underline"
+                >
+                  Öğrenci girişi
+                </Link>
+              </p>
+            ) : null}
             <button
               type="submit"
-              className="inline-flex w-full items-center justify-center rounded-full bg-primary px-5 py-3 text-sm font-bold text-white transition hover:brightness-105"
+              disabled={busy}
+              className="inline-flex w-full items-center justify-center rounded-full bg-primary px-5 py-3 text-sm font-bold text-white transition hover:brightness-105 disabled:opacity-60"
             >
-              Kodu doğrula
+              {busy ? "Doğrulanıyor..." : "Kodu doğrula"}
             </button>
           </form>
         ) : trackedProduct ? (

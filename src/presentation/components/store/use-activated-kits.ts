@@ -19,6 +19,9 @@ export function useActivatedKits() {
 
   useEffect(() => {
     refresh();
+    void import("@/lib/store/activation").then(({ fetchRemoteKitProgress }) =>
+      fetchRemoteKitProgress().then(() => refresh()),
+    );
 
     function handleStorage(event: StorageEvent) {
       if (event.key === null || event.key === "d2p_activated_kits") {

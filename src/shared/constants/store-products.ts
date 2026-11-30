@@ -175,6 +175,85 @@ export const STORE_PRODUCTS: readonly Product[] = [
       curriculumPreview: [],
     },
   },
+  {
+    id: "prod-d2p-stem-kesif-kiti",
+    slug: "d2p-stem-kesif-kiti",
+    brand: "D2P Academy",
+    title: "D2P STEM Keşif Kiti",
+    subtitle: "Kendin Yap · Dijital müfredat aktivasyonlu",
+    description:
+      "D2P STEM Keşif Kiti; çocukların mekanik montaj, basit elektronik ve yazılım adımlarını sırayla deneyimlediği bir Kendin Yap eğitim setidir. Kutuyu açtıktan sonra karttaki aktivasyon kodunu sitede girerek dijital müfredadı hesabınıza bağlar, adım adım ilerlemeyi takip edersiniz.\n\nAtölye kültürüyle uyumlu: şekil, yapı ve problem çözme odaklı kısa görevler. Veli veya öğrenci hesabıyla kodu etkinleştirdiğinizde ilerleme cihazlar arasında senkron kalır.",
+    highlights: [
+      "Kutu içi aktivasyon kodu ile dijital müfredat",
+      "Hesaba bağlı ilerleme takibi",
+      "Mekanik · elektronik · yazılım adımları",
+      "Veli veya öğrenci paneli ile uyumlu",
+      "Sınıf ve evde bireysel kullanıma uygun",
+    ],
+    price: 1890,
+    currency: "TRY",
+    stockStatus: "pre_order",
+    category: "education-kit",
+    images: [
+      {
+        src: "/images/store/radar-kit.svg",
+        alt: "D2P STEM Keşif Kiti görseli",
+      },
+    ],
+    specs: {
+      difficulty: "Başlangıç",
+      ageGroup: "8–14 yaş",
+      assemblyTime: "4–6 saat (adım adım)",
+      material: "3D baskı parçalar + elektronik modüller",
+      microcontroller: "Eğitim kartı (kit içeriğine göre)",
+    },
+    bomList: {
+      printedParts: ["Gövde ve bağlantı parçaları (3D baskı)", "Montaj vidaları ve ayaklar"],
+      electronicParts: ["Sensör / motor modülleri", "Bağlantı kabloları", "Güç ünitesi"],
+      digitalAccess: [
+        "Aktivasyon kodu kartı (D2P-XXXX-XXXX)",
+        "Dijital müfredat adımları (hesaba bağlı)",
+        "İlerleme takibi",
+      ],
+    },
+    educationIntegration: {
+      hasDigitalCourse: true,
+      demoActivationCode: "D2P-DEMO-STEM",
+      kitVersionStatus: "available",
+      curriculumPreview: [
+        {
+          step: 1,
+          title: "Kutuyu aç, parçaları tanı",
+          duration: "20 dk",
+          type: "mechanical",
+        },
+        {
+          step: 2,
+          title: "Temel gövdeyi birleştir",
+          duration: "45 dk",
+          type: "mechanical",
+        },
+        {
+          step: 3,
+          title: "Elektronik modülleri bağla",
+          duration: "40 dk",
+          type: "electronics",
+        },
+        {
+          step: 4,
+          title: "İlk yazılım / kontrol denemesi",
+          duration: "35 dk",
+          type: "software",
+        },
+        {
+          step: 5,
+          title: "Görevi tamamla ve ilerlemeyi kaydet",
+          duration: "25 dk",
+          type: "software",
+        },
+      ],
+    },
+  },
 ] as const;
 
 export const STORE_CATEGORY_LABELS: Record<ProductCategory, string> = {

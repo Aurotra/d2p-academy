@@ -13,12 +13,10 @@ export interface ActivatedKitProgress {
 
 export type ActivatedKitsMap = Record<string, ActivatedKitProgress>;
 
-/** Exact code → product slug mapping. Add entries when activatable kits ship. */
-export const ACTIVATION_CODE_SLUGS: Record<string, readonly string[]> = {};
-
 export type ActivationCode = string;
 
-export const TEST_ACTIVATION_CODES: readonly ActivationCode[] = [];
+/** Shown in the activation modal as quick-fill helpers (must exist in DB seed). */
+export const TEST_ACTIVATION_CODES: readonly ActivationCode[] = ["D2P-DEMO-STEM"];
 
 export type ActivationResult =
   | {
@@ -32,14 +30,11 @@ export type ActivationResult =
   | {
       ok: false;
       error: string;
+      authRequired?: boolean;
     };
 
 function isBrowser(): boolean {
   return typeof window !== "undefined";
-}
-
-function isActivationCode(value: string): value is ActivationCode {
-  return Object.prototype.hasOwnProperty.call(ACTIVATION_CODE_SLUGS, value);
 }
 
 export function normalizeActivationCode(raw: string): string {
@@ -83,13 +78,37 @@ export function readActivatedKits(): ActivatedKitsMap {
   }
 }
 
-function writeActivatedKits(map: ActivatedKitsMap): void {
+export function writeActivatedKits(map: ActivatedKitsMap): void {
   if (!isBrowser()) {
     return;
   }
 
   window.localStorage.setItem(ACTIVATION_STORAGE_KEY, JSON.stringify(map));
   window.dispatchEvent(new Event(ACTIVATION_UPDATED_EVENT));
+}
+
+export function mergeActivatedKits(remote: ActivatedKitsMap): ActivatedKitsMap {
+  const local = readActivatedKits();
+  const next: ActivatedKitsMap = { ...local };
+
+  for (const [slug, progress] of Object.entries(remote)) {
+    const existing = next[slug];
+    if (!existing) {
+      next[slug] = progress;
+      continue;
+    }
+    const mergedSteps = [...new Set([...existing.completedSteps, ...progress.completedSteps])].sort(
+      (left, right) => left - right,
+    );
+    next[slug] = {
+      activatedAt:
+        existing.activatedAt <= progress.activatedAt ? existing.activatedAt : progress.activatedAt,
+      completedSteps: mergedSteps,
+    };
+  }
+
+  writeActivatedKits(next);
+  return next;
 }
 
 export function isKitActivated(slug: string, map?: ActivatedKitsMap): boolean {
@@ -102,32 +121,12 @@ export function getCompletedSteps(slug: string, map?: ActivatedKitsMap): number[
   return source[slug]?.completedSteps ?? [];
 }
 
-export function activateCode(rawCode: string): ActivationResult {
-  const code = normalizeActivationCode(rawCode);
-
-  if (!ACTIVATION_CODE_REGEX.test(code)) {
-    return {
-      ok: false,
-      error:
-        "Geçersiz kod formatı. Lütfen kutu üzerindeki kodu D2P-XXXX-XXXX formatında (yalnızca büyük harf ve rakam) giriniz.",
-    };
-  }
-
-  if (!isActivationCode(code)) {
-    return {
-      ok: false,
-      error:
-        "Bu aktivasyon kodu sistemde bulunamadı. Lütfen kutu içindeki kartta yer alan kodu kontrol edin.",
-    };
-  }
-
-  // TODO: [PHASE-2 SUPABASE INTEGRATION] Validate code against activation_codes table.
-  const unlockedSlugs = ACTIVATION_CODE_SLUGS[code];
-  const primarySlug = unlockedSlugs[0]!;
+function applyUnlockLocally(
+  unlockedSlugs: readonly string[],
+  alreadyActivated: boolean,
+): ActivatedKitsMap {
   const current = readActivatedKits();
-  const alreadyActivated = Boolean(current[primarySlug]);
   const now = new Date().toISOString();
-
   const next: ActivatedKitsMap = { ...current };
   for (const slug of unlockedSlugs) {
     const existing = next[slug];
@@ -136,22 +135,114 @@ export function activateCode(rawCode: string): ActivationResult {
       completedSteps: existing?.completedSteps ?? [],
     };
   }
-
   writeActivatedKits(next);
-
-  // TODO: [PHASE-2 SUPABASE INTEGRATION] Upsert user_kit_progress rows for unlocked slugs.
-
-  return {
-    ok: true,
-    code,
-    primarySlug,
-    unlockedSlugs,
-    alreadyActivated,
-    unlockedBundleChildren: unlockedSlugs.length > 1,
-  };
+  void alreadyActivated;
+  return next;
 }
 
-export function toggleCurriculumStep(
+/** Client-only format check (server validates against DB). */
+export function validateActivationCodeFormat(rawCode: string): ActivationResult | null {
+  const code = normalizeActivationCode(rawCode);
+  if (!ACTIVATION_CODE_REGEX.test(code)) {
+    return {
+      ok: false,
+      error:
+        "Geçersiz kod formatı. Lütfen kutu üzerindeki kodu D2P-XXXX-XXXX formatında (yalnızca büyük harf ve rakam) giriniz.",
+    };
+  }
+  return null;
+}
+
+/**
+ * Redeem via API (account-bound). Falls back message if offline/unauthenticated.
+ * localStorage is updated as a cache after success.
+ */
+export async function activateCode(rawCode: string): Promise<ActivationResult> {
+  const formatError = validateActivationCodeFormat(rawCode);
+  if (formatError) {
+    return formatError;
+  }
+
+  const code = normalizeActivationCode(rawCode);
+
+  try {
+    const response = await fetch("/api/v1/store/activation", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    });
+    const payload = (await response.json().catch(() => null)) as
+      | {
+          error?: string;
+          code?: string;
+          data?: {
+            code: string;
+            primarySlug: string;
+            unlockedSlugs: string[];
+            alreadyActivated: boolean;
+            unlockedBundleChildren: boolean;
+            kits?: ActivatedKitsMap;
+          };
+        }
+      | null;
+
+    if (response.status === 401) {
+      return {
+        ok: false,
+        authRequired: true,
+        error: payload?.error ?? "Kit aktivasyonu için giriş yapmalısınız.",
+      };
+    }
+
+    if (!response.ok || !payload?.data) {
+      return {
+        ok: false,
+        error: payload?.error ?? "Aktivasyon tamamlanamadı.",
+      };
+    }
+
+    if (payload.data.kits) {
+      mergeActivatedKits(payload.data.kits);
+    } else {
+      applyUnlockLocally(payload.data.unlockedSlugs, payload.data.alreadyActivated);
+    }
+
+    return {
+      ok: true,
+      code: payload.data.code || code,
+      primarySlug: payload.data.primarySlug,
+      unlockedSlugs: payload.data.unlockedSlugs,
+      alreadyActivated: payload.data.alreadyActivated,
+      unlockedBundleChildren: payload.data.unlockedBundleChildren,
+    };
+  } catch {
+    return {
+      ok: false,
+      error: "Bağlantı kurulamadı. İnternetinizi kontrol edip tekrar deneyin.",
+    };
+  }
+}
+
+export async function fetchRemoteKitProgress(): Promise<ActivatedKitsMap | null> {
+  try {
+    const response = await fetch("/api/v1/store/activation", { method: "GET" });
+    if (response.status === 401) {
+      return null;
+    }
+    if (!response.ok) {
+      return null;
+    }
+    const payload = (await response.json()) as { data?: { kits?: ActivatedKitsMap } };
+    if (!payload.data?.kits) {
+      return null;
+    }
+    return mergeActivatedKits(payload.data.kits);
+  } catch {
+    return null;
+  }
+}
+
+export function toggleCurriculumStepLocal(
   slug: string,
   step: number,
   totalSteps: number,
@@ -183,7 +274,49 @@ export function toggleCurriculumStep(
     [slug]: updated,
   });
 
-  // TODO: [PHASE-2 SUPABASE INTEGRATION] Sync completedSteps to user_kit_progress.
+  return updated;
+}
+
+/** Optimistic local toggle + server sync. */
+export async function toggleCurriculumStep(
+  slug: string,
+  step: number,
+  totalSteps: number,
+): Promise<ActivatedKitProgress | null> {
+  const updated = toggleCurriculumStepLocal(slug, step, totalSteps);
+  if (!updated) {
+    return null;
+  }
+
+  try {
+    const response = await fetch("/api/v1/store/activation", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        productSlug: slug,
+        completedSteps: updated.completedSteps,
+      }),
+    });
+
+    if (!response.ok) {
+      return updated;
+    }
+
+    const payload = (await response.json()) as {
+      data?: { progress?: ActivatedKitProgress };
+    };
+    if (payload.data?.progress) {
+      const current = readActivatedKits();
+      writeActivatedKits({
+        ...current,
+        [slug]: payload.data.progress,
+      });
+      return payload.data.progress;
+    }
+  } catch {
+    /* keep optimistic local state */
+  }
+
   return updated;
 }
 
