@@ -1,4 +1,5 @@
 import { CertificateVerificationBar } from "@/presentation/components/home/certificate-verification-bar";
+import { DeskbotHomeTeaser } from "@/presentation/components/home/deskbot-home-teaser";
 import { EventCalendarPreview } from "@/presentation/components/home/event-calendar-preview";
 import { GalleryHomePreview } from "@/presentation/components/home/gallery-home-preview";
 import { HeroSection } from "@/presentation/components/home/hero-section";
@@ -15,6 +16,7 @@ export default function HomePage() {
   return (
     <>
       <HeroSection />
+      <DeskbotHomeTeaser />
       <EventCalendarPreview />
       <LearningValuesSection />
       <CertificateVerificationBar />

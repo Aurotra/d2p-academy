@@ -103,6 +103,23 @@ export const institutionRequestPageMetadata = publicPageMetadata({
   ],
 });
 
+export const deskbotPageMetadata = publicPageMetadata({
+  title: "DeskBot (Duko) — 8 Saatte Kendi Botunu Yap",
+  description:
+    "D2P Academy DeskBot (Duko): 6 Aralık 2026 Honaz Kitap Kafe atölyesinde 3D tasarım, donanım ve blok kodlama ile kendi masaüstü robotunu üret. 10–14 yaş · 100 ders · 4.500₺.",
+  path: "/deskbot",
+  keywords: [
+    "DeskBot",
+    "Duko",
+    "masaüstü robot",
+    "çocuk robotik atölyesi",
+    "blok kodlama",
+    "3D yazıcı robot",
+    "Honaz Kitap Kafe",
+    "D2P Academy DeskBot",
+  ],
+});
+
 export const storePageMetadata = publicPageMetadata({
   title: "Mağaza | D2P Academy - Eğitim Kitleri ve 3D Tasarım Parçaları",
   description:

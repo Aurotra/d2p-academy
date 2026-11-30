@@ -11,6 +11,7 @@ import { SITE_URL } from "@/shared/constants/site";
 const PUBLIC_PATHS = [
   "/",
   "/etkinlikler",
+  "/deskbot",
   "/magaza",
   "/hakkimizda",
   "/galeri",

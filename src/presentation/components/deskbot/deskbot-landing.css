@@ -1,0 +1,142 @@
+.deskbot-page {
+  --db-cream: #f7f1e8;
+  --db-cream-deep: #efe6d8;
+  --db-wood: #8b5e3c;
+  --db-wood-light: #c4a484;
+  --db-orange: #f27d16;
+  --db-orange-deep: #ea580c;
+  --db-ink: #2c1810;
+  --db-ink-soft: #5c4033;
+  --db-screen: #0c0a09;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(242, 125, 22, 0.12), transparent),
+    linear-gradient(180deg, var(--db-cream) 0%, var(--db-cream-deep) 100%);
+  color: var(--db-ink);
+}
+
+.deskbot-page .db-wood-rail {
+  background: linear-gradient(180deg, #c4a484 0%, #8b5e3c 40%, #6b4423 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.deskbot-page .db-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, var(--db-orange), var(--db-orange-deep));
+  color: #fff;
+  font-weight: 700;
+  padding: 0.85rem 1.5rem;
+  box-shadow: 0 10px 28px rgba(234, 88, 12, 0.28);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.deskbot-page .db-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px rgba(234, 88, 12, 0.35);
+}
+
+.deskbot-page .db-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(44, 24, 16, 0.18);
+  background: rgba(255, 255, 255, 0.45);
+  color: var(--db-ink);
+  font-weight: 650;
+  padding: 0.85rem 1.35rem;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.deskbot-page .db-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: rgba(242, 125, 22, 0.45);
+}
+
+.deskbot-page .db-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(44, 24, 16, 0.08);
+  padding: 0.4rem 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: var(--db-ink-soft);
+}
+
+.deskbot-page .db-section {
+  position: relative;
+  padding: 4.5rem 0;
+}
+
+.deskbot-page .db-kicker {
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--db-orange-deep);
+}
+
+.deskbot-page .db-title {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  color: var(--db-ink);
+}
+
+.deskbot-page .db-panel {
+  border-radius: 1.5rem;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(44, 24, 16, 0.08);
+  backdrop-filter: blur(8px);
+}
+
+.deskbot-page .db-wake-bar {
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(44, 24, 16, 0.08);
+  overflow: hidden;
+}
+
+.deskbot-page .db-wake-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--db-orange), var(--db-orange-deep));
+  transition: width 0.08s linear;
+}
+
+@keyframes db-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+
+.deskbot-page .deskbot-eyes--mutlu .deskbot-eye,
+.deskbot-page .deskbot-eyes--heyecanli .deskbot-eye {
+  animation: db-blink 3.2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deskbot-page .deskbot-eyes--mutlu .deskbot-eye,
+  .deskbot-page .deskbot-eyes--heyecanli .deskbot-eye,
+  .deskbot-page .db-btn {
+    animation: none;
+    transition: none;
+  }
+}
