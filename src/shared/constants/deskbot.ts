@@ -19,9 +19,7 @@ export const DESKBOT = {
   paymentNote: "Web sitesi üzerinden kredi kartına 12 taksite varan ödeme",
   videoSrc: "/videos/deskbot-duko-intro.mp4",
   videoPoster: "/images/deskbot/video-poster.jpg",
-  /** Real product photo — preferred for hero / trust */
-  heroImage: "/images/deskbot/duko-product.jpg",
-  productImage: "/images/deskbot/duko-product.jpg",
+  heroImage: "/images/deskbot/hero-wake.jpg",
   sceneBlocksImage: "/images/deskbot/scene-blocks.jpg",
   sceneEmotionsImage: "/images/deskbot/scene-emotions.jpg",
   phoneDisplay: CONTACT.phoneDisplay,

@@ -103,14 +103,14 @@ export function DeskbotLanding({ activeEvents = [] }: Props) {
             <figure className="overflow-hidden rounded-[1.75rem] border border-[rgba(44,24,16,0.08)] bg-[rgba(255,255,255,0.35)] shadow-[0_20px_50px_rgba(44,24,16,0.08)]">
               <img
                 src={DESKBOT.heroImage}
-                alt="Gerçek Duko — 3D tasarlanıp üretilen masaüstü kodlama botu"
-                className="aspect-[4/3] w-full object-cover object-center"
-                width={1600}
-                height={1200}
+                alt="Duko — çocuğun kendi ürettiği masaüstü kodlama botu"
+                className="aspect-[16/10] w-full object-cover object-center"
+                width={960}
+                height={600}
               />
             </figure>
             <p className="mt-3 text-center text-sm text-[var(--db-ink-soft)] sm:text-left">
-              {DESKBOT.nameMeaning} — tasarla, bas, canlandır.
+              {DESKBOT.nameMeaning}
             </p>
           </div>
         </div>
@@ -169,30 +169,14 @@ export function DeskbotLanding({ activeEvents = [] }: Props) {
               </article>
             ))}
           </div>
-          <div className="mt-12 grid items-center gap-8 lg:grid-cols-12">
-            <div className="overflow-hidden rounded-[1.5rem] border border-[rgba(44,24,16,0.08)] lg:col-span-5">
-              <img
-                src={DESKBOT.productImage}
-                alt="Duko ürün fotoğrafı — atölye masasında"
-                className="aspect-[4/3] w-full object-cover"
-                width={1600}
-                height={1200}
-              />
-            </div>
-            <div className="lg:col-span-7">
-              <h3 className="db-title text-2xl">Eve giden paket</h3>
-              <p className="mt-2 text-sm text-[var(--db-ink-soft)]">
-                Masada kalacak gerçek bot — çizimden baskıya, montajdan uyanışa.
-              </p>
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                {DESKBOT_TAKE_HOME.map((item) => (
-                  <article key={item.title} className="db-panel p-5">
-                    <h4 className="text-sm font-extrabold text-[var(--db-ink)]">{item.title}</h4>
-                    <p className="mt-2 text-sm text-[var(--db-ink-soft)]">{item.body}</p>
-                  </article>
-                ))}
-              </div>
-            </div>
+          <h3 className="db-title mt-12 text-2xl">Eve giden paket</h3>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {DESKBOT_TAKE_HOME.map((item) => (
+              <article key={item.title} className="db-panel p-5">
+                <h4 className="text-sm font-extrabold text-[var(--db-ink)]">{item.title}</h4>
+                <p className="mt-2 text-sm text-[var(--db-ink-soft)]">{item.body}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
