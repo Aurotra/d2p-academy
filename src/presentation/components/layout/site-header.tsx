@@ -11,13 +11,15 @@ import { BRAND_SURFACE_HEADER } from "@/shared/constants/brand-surfaces";
 import { PARENT_GUIDE_PATH } from "@/shared/constants/parent-guide";
 import { scrollToHash } from "@/shared/utils/scroll-to-hash";
 
-/** Compact primary bar — secondary links live under “Daha fazla”. */
+/**
+ * Desktop bar stays sparse: logo = home, 5 primary links, overflow in “Daha fazla”.
+ * Full link list remains available in the mobile drawer.
+ */
 const primaryNavItems = [
-  { href: "/#hero", label: "Ana Sayfa" },
   { href: "/etkinlikler", label: "Etkinlikler" },
   { href: "/magaza", label: "Mağaza" },
-  { href: "/hakkimizda", label: "Hakkımızda" },
   { href: "/galeri", label: "Galeri" },
+  { href: "/hakkimizda", label: "Hakkımızda" },
   { href: "/iletisim", label: "İletişim" },
 ] as const;
 
@@ -27,7 +29,11 @@ const moreNavItems = [
   { href: "/kurumsal-talep", label: "Kurumsal Talep" },
 ] as const;
 
-const mobileNavItems = [...primaryNavItems, ...moreNavItems] as const;
+const mobileNavItems = [
+  { href: "/#hero", label: "Ana Sayfa" },
+  ...primaryNavItems,
+  ...moreNavItems,
+] as const;
 
 function handleSamePageHashNav(
   event: React.MouseEvent<HTMLAnchorElement>,
@@ -73,13 +79,7 @@ function MenuIcon({ open }: { open: boolean }) {
   );
 }
 
-function MoreNavMenu({
-  pathname,
-  onNavigate,
-}: {
-  pathname: string;
-  onNavigate?: () => void;
-}) {
+function MoreNavMenu({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
@@ -111,7 +111,7 @@ function MoreNavMenu({
     <div ref={rootRef} className="relative">
       <button
         type="button"
-        className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-1 py-1 text-sm font-medium text-navy-900 transition hover:text-primary"
+        className="inline-flex items-center gap-1.5 whitespace-nowrap text-[0.9375rem] font-medium text-navy-900 transition hover:text-primary"
         aria-expanded={open}
         aria-haspopup="menu"
         aria-controls={menuId}
@@ -120,7 +120,7 @@ function MoreNavMenu({
         Daha fazla
         <svg
           viewBox="0 0 12 12"
-          className={`h-3 w-3 transition ${open ? "rotate-180" : ""}`}
+          className={`h-3 w-3 opacity-70 transition ${open ? "rotate-180" : ""}`}
           aria-hidden
         >
           <path
@@ -137,18 +137,17 @@ function MoreNavMenu({
         <ul
           id={menuId}
           role="menu"
-          className="absolute left-1/2 top-[calc(100%+0.5rem)] z-50 min-w-[12.5rem] -translate-x-1/2 rounded-2xl border border-border-surface bg-white/95 p-2 shadow-lg shadow-secondary/10 backdrop-blur"
+          className="absolute right-0 top-[calc(100%+0.65rem)] z-50 min-w-[13rem] rounded-2xl border border-border-surface bg-white p-2 shadow-lg shadow-secondary/15"
         >
           {moreNavItems.map((item) => (
             <li key={item.href} role="none">
               <Link
                 role="menuitem"
                 href={item.href}
-                className="block rounded-xl px-3 py-2.5 text-sm font-medium text-navy-900 transition hover:bg-surface-section hover:text-primary"
+                className="block rounded-xl px-3.5 py-2.5 text-sm font-medium text-navy-900 transition hover:bg-surface-section hover:text-primary"
                 onClick={(event) => {
                   handleSamePageHashNav(event, item.href, pathname);
                   setOpen(false);
-                  onNavigate?.();
                 }}
               >
                 {item.label}
@@ -228,21 +227,22 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50">
       <div className={`relative z-50 ${BRAND_SURFACE_HEADER}`}>
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
-          <div className="flex shrink-0 items-center">
-            <BrandLogo height={44} />
+        <div className="mx-auto grid max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-6 px-4 py-3.5 sm:px-6 lg:px-8">
+          <div className="shrink-0">
+            <BrandLogo height={42} />
           </div>
 
+          {/* Desktop nav only from xl — avoids the cramped mid-width mess */}
           <nav
-            className="site-header-nav hidden min-w-0 flex-1 items-center justify-center lg:flex"
+            className="site-header-nav hidden min-w-0 justify-self-center xl:block"
             aria-label="Ana menü"
           >
-            <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 xl:gap-x-6">
+            <ul className="flex items-center gap-8">
               {primaryNavItems.map((item) => (
                 <li key={item.href} className="shrink-0">
                   <Link
                     href={item.href}
-                    className="whitespace-nowrap text-sm font-medium text-navy-900 transition hover:text-primary"
+                    className="whitespace-nowrap text-[0.9375rem] font-medium text-navy-900 transition hover:text-primary"
                     onClick={(event) => handleSamePageHashNav(event, item.href, pathname)}
                   >
                     {item.label}
@@ -255,70 +255,79 @@ export function SiteHeader() {
             </ul>
           </nav>
 
-          <div className="hidden shrink-0 items-center gap-2 lg:flex xl:gap-3">
-            {showLoggedInActions ? (
-              <>
-                {userDisplayName ? (
-                  <span className="hidden max-w-[10rem] truncate text-sm font-medium text-muted xl:inline">
-                    {userDisplayName}
-                  </span>
-                ) : null}
-                <Link
-                  href={panelHref}
-                  className="rounded-xl bg-secondary px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-secondary-hover hover:shadow-glow-secondary"
-                >
-                  Panelim
-                </Link>
-                <button
-                  type="button"
-                  disabled={isLoggingOut}
-                  onClick={() => void handleLogout()}
-                  className="rounded-xl bg-primary px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-primary-hover hover:shadow-glow-primary disabled:opacity-60"
-                >
-                  {isLoggingOut ? "Çıkış..." : "Çıkış Yap"}
-                </button>
-              </>
-            ) : null}
-            {showGuestAuthActions ? (
-              <>
-                <AuthPortalLink
-                  href="/student-login"
-                  kind="student"
-                  className="hidden px-3 py-2 text-sm xl:inline-flex"
-                >
-                  Öğrenci Girişi
-                </AuthPortalLink>
-                <AuthPortalLink href="/login" kind="parent" className="px-3 py-2 text-sm">
-                  Veli Girişi
-                </AuthPortalLink>
-                <Link
-                  href="/register"
-                  className="rounded-xl bg-secondary px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-secondary-hover hover:shadow-glow-secondary"
-                >
-                  Hesap Oluştur
-                </Link>
-              </>
-            ) : null}
-          </div>
+          <div className="flex items-center justify-end gap-2.5 justify-self-end">
+            <div className="hidden items-center gap-2.5 xl:flex">
+              {showLoggedInActions ? (
+                <>
+                  {userDisplayName ? (
+                    <span
+                      className="max-w-[9rem] truncate text-sm text-muted"
+                      title={userDisplayName}
+                    >
+                      {userDisplayName}
+                    </span>
+                  ) : null}
+                  <Link
+                    href={panelHref}
+                    className="rounded-xl bg-secondary px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-secondary-hover hover:shadow-glow-secondary"
+                  >
+                    Panelim
+                  </Link>
+                  <button
+                    type="button"
+                    disabled={isLoggingOut}
+                    onClick={() => void handleLogout()}
+                    className="rounded-xl bg-primary px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-primary-hover hover:shadow-glow-primary disabled:opacity-60"
+                  >
+                    {isLoggingOut ? "Çıkış..." : "Çıkış"}
+                  </button>
+                </>
+              ) : null}
+              {showGuestAuthActions ? (
+                <>
+                  <AuthPortalLink
+                    href="/student-login"
+                    kind="student"
+                    className="px-2.5 py-2 text-sm"
+                  >
+                    Öğrenci
+                  </AuthPortalLink>
+                  <AuthPortalLink
+                    href="/login"
+                    kind="parent"
+                    className="px-2.5 py-2 text-sm"
+                  >
+                    Veli
+                  </AuthPortalLink>
+                  <Link
+                    href="/register"
+                    className="rounded-xl bg-secondary px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-secondary-hover hover:shadow-glow-secondary"
+                  >
+                    Hesap Oluştur
+                  </Link>
+                </>
+              ) : null}
+            </div>
 
-          <button
-            type="button"
-            className={`relative z-[60] inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-border-surface bg-white/80 p-2.5 text-navy-900 shadow-sm transition hover:border-primary/30 hover:text-primary lg:hidden ${
-              isMobileMenuOpen ? "border-primary/30 text-primary" : ""
-            }`}
-            aria-label={isMobileMenuOpen ? "Menüyü kapat" : "Menüyü aç"}
-            aria-expanded={isMobileMenuOpen}
-            aria-controls="mobile-main-menu"
-            onClick={() => setIsMobileMenuOpen((open) => !open)}
-          >
-            <MenuIcon open={isMobileMenuOpen} />
-          </button>
+            <button
+              type="button"
+              className={`relative z-[60] inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-border-surface bg-white/80 p-2.5 text-navy-900 shadow-sm transition hover:border-primary/30 hover:text-primary xl:hidden ${
+                isMobileMenuOpen ? "border-primary/30 text-primary" : ""
+              }`}
+              aria-label={isMobileMenuOpen ? "Menüyü kapat" : "Menüyü aç"}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-main-menu"
+              onClick={() => setIsMobileMenuOpen((open) => !open)}
+            >
+              <MenuIcon open={isMobileMenuOpen} />
+            </button>
+          </div>
         </div>
       </div>
 
       <button
         type="button"
-        className={`mobile-menu-backdrop fixed inset-0 z-40 bg-navy-950/20 backdrop-blur-[2px] transition-opacity duration-300 ease-out motion-reduce:transition-none lg:hidden ${
+        className={`mobile-menu-backdrop fixed inset-0 z-40 bg-navy-950/20 backdrop-blur-[2px] transition-opacity duration-300 ease-out motion-reduce:transition-none xl:hidden ${
           isMobileMenuOpen
             ? "pointer-events-auto opacity-100"
             : "pointer-events-none opacity-0"
@@ -331,7 +340,7 @@ export function SiteHeader() {
       <nav
         id="mobile-main-menu"
         inert={!isMobileMenuOpen}
-        className={`mobile-menu-panel fixed inset-x-0 bottom-0 top-[4.25rem] z-50 overflow-y-auto overscroll-contain border-t border-border-surface bg-gradient-to-b from-surface-base to-surface-section px-4 py-5 shadow-lg shadow-secondary/10 transition-all duration-300 ease-out motion-reduce:transition-none lg:hidden sm:px-6 ${
+        className={`mobile-menu-panel fixed inset-x-0 bottom-0 top-[4.25rem] z-50 overflow-y-auto overscroll-contain border-t border-border-surface bg-gradient-to-b from-surface-base to-surface-section px-4 py-5 shadow-lg shadow-secondary/10 transition-all duration-300 ease-out motion-reduce:transition-none xl:hidden sm:px-6 ${
           isMobileMenuOpen
             ? "pointer-events-auto translate-y-0 opacity-100"
             : "pointer-events-none -translate-y-3 opacity-0"
