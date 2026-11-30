@@ -15,10 +15,10 @@ export function DeskbotHomeTeaser() {
             Yeni program · DeskBot ({DESKBOT.nickname})
           </p>
           <p className="mt-1 text-base font-bold text-[#2C1810] sm:text-lg">
-            {DESKBOT.tagline} — {DESKBOT.startDateLabel}
+            {DESKBOT.tagline}
           </p>
           <p className="mt-0.5 text-sm text-[#5C4033]">
-            {DESKBOT.venue} · {DESKBOT.scheduleLabel}
+            {DESKBOT.scheduleLabel} · {DESKBOT.locationsLabel}
           </p>
         </div>
         <Link

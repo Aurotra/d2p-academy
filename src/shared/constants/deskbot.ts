@@ -10,14 +10,14 @@ export const DESKBOT = {
   nameMeaning: "Adı Latincede “yol gösteririm” demek.",
   ageRange: "10–14 yaş",
   workshopAgeNote: "8–14 yaş atölye uygunluğu",
-  startDateLabel: "6 Aralık 2026 Pazar",
   scheduleLabel: "4 Hafta · Toplam 8 Saat",
-  venue: "T.C. Honaz Belediyesi Kitap Kafe",
+  locationsLabel: "Birden fazla yer ve tarihte",
+  formatLabel: "Atölye + 100 derslik yolculuk",
   priceLabel: "4.500₺",
   priceNote:
     "Yaz döneminde 3D Yazıcı Teknolojileri eğitimini tamamlayanlara özel",
   paymentNote: "Nakit veya web sitesi üzerinden kredi kartına 12 taksite varan ödeme",
-  capacityNote: "Sınırlı kontenjan",
+  capacityNote: "Her grupta sınırlı kontenjan",
   videoSrc: "/videos/deskbot-duko-intro.mp4",
   phoneDisplay: CONTACT.phoneDisplay,
   phoneTel: CONTACT.phoneTel,
@@ -26,7 +26,7 @@ export const DESKBOT = {
 } as const;
 
 export const DESKBOT_WHATSAPP_MESSAGE =
-  "Merhaba, DeskBot (Duko) atölyesi (6 Aralık 2026 · Honaz Kitap Kafe) hakkında kayıt ve kontenjan bilgisi almak istiyorum.";
+  "Merhaba, DeskBot (Duko) Birinci Seviye eğitimi hakkında yakındaki gruplar, tarihler ve kayıt bilgisi almak istiyorum.";
 
 export function getDeskbotWhatsAppUrl(): string {
   const phone = CONTACT.phoneTel.replace(/\D/g, "");

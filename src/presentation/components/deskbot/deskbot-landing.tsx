@@ -115,9 +115,9 @@ export function DeskbotLanding() {
               </a>
             </div>
             <div className="mt-8 flex flex-wrap gap-2">
-              <span className="db-chip">{DESKBOT.startDateLabel}</span>
               <span className="db-chip">{DESKBOT.scheduleLabel}</span>
-              <span className="db-chip">{DESKBOT.venue}</span>
+              <span className="db-chip">{DESKBOT.locationsLabel}</span>
+              <span className="db-chip">{DESKBOT.ageRange}</span>
             </div>
           </div>
 
@@ -485,11 +485,14 @@ export function DeskbotLanding() {
               <h3 className="text-lg font-extrabold">Atölye bilgileri</h3>
               <ul className="mt-4 space-y-3 text-sm leading-relaxed text-[var(--db-ink-soft)]">
                 <li>
-                  <strong className="text-[var(--db-ink)]">Başlangıç:</strong>{" "}
-                  {DESKBOT.startDateLabel} (Her Pazar, 4 hafta · toplam 8 saat)
+                  <strong className="text-[var(--db-ink)]">Format:</strong>{" "}
+                  {DESKBOT.scheduleLabel} (tipik program: haftalık oturumlar · toplam 8
+                  saat)
                 </li>
                 <li>
-                  <strong className="text-[var(--db-ink)]">Yer:</strong> {DESKBOT.venue}
+                  <strong className="text-[var(--db-ink)]">Yerler:</strong>{" "}
+                  {DESKBOT.locationsLabel} — güncel gruplar için etkinliklere bakın veya
+                  bize yazın.
                 </li>
                 <li>
                   <strong className="text-[var(--db-ink)]">Ücret:</strong>{" "}
