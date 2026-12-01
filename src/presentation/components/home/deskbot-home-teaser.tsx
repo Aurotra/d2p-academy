@@ -20,7 +20,7 @@ export function DeskbotHomeTeaser() {
               src={DESKBOT.homePromoProductImage}
               alt="Duko DeskBot — masaüstü kodlama botu"
               fill
-              className="object-cover object-[center_35%] transition duration-500 group-hover:scale-[1.03]"
+              className="object-cover object-center transition duration-500 group-hover:scale-[1.03]"
               sizes="(max-width: 768px) 100vw, 50vw"
             />
           </div>
