@@ -57,7 +57,7 @@ export function DeskbotBlocksDemo() {
     if (busy) return;
     if (selectedCount === 0) {
       setStatus("Önce en az bir blok aç.");
-      setEmotion("emin_misin");
+      setEmotion("saskin");
       return;
     }
 
@@ -69,16 +69,16 @@ export function DeskbotBlocksDemo() {
     later(900, () => {
       if (selected.blink) {
         setPhase("blink");
-        setEmotion("uykulu");
+        setEmotion("goz_kirpma");
         setStatus("Göz kırp…");
-        later(450, () => setEmotion("mutlu"));
+        later(450, () => setEmotion("on"));
       }
 
       const afterBlink = selected.blink ? 900 : 0;
       later(afterBlink, () => {
         if (selected.look) {
           setPhase("look");
-          setEmotion("merakli");
+          setEmotion("saga");
           setStatus("Bak: sağa…");
         }
 

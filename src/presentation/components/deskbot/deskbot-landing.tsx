@@ -293,10 +293,11 @@ export function DeskbotLanding({ activeEvents = [] }: Props) {
           <div className="mt-16 grid gap-8 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-5">
               <h3 className="db-title text-2xl sm:text-3xl">
-                11 duygu, akıcı geçişlerle
+                Gerçek OLED gözleri — tıkla, gör
               </h3>
               <p className="mt-2 text-sm text-[var(--db-ink-soft)]">
-                Çocuk Duko’ya duygularını da öğretir — tıklayıp dene.
+                Cihazdaki duygu ve bakış setinin aynısı. Çocuk Duko’ya bunları
+                öğretir.
               </p>
               <div className="mt-6 overflow-hidden rounded-[1.5rem] border border-[rgba(44,24,16,0.08)]">
                 <img

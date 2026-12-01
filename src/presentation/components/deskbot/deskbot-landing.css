@@ -115,28 +115,8 @@
   transition: width 0.08s linear;
 }
 
-@keyframes db-blink {
-  0%,
-  92%,
-  100% {
-    transform: scaleY(1);
-  }
-  96% {
-    transform: scaleY(0.08);
-  }
-}
-
-.deskbot-page .deskbot-eyes--mutlu .deskbot-eye,
-.deskbot-page .deskbot-eyes--heyecanli .deskbot-eye {
-  animation: db-blink 3.2s ease-in-out infinite;
-  transform-origin: center;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .deskbot-page .deskbot-eyes--mutlu .deskbot-eye,
-  .deskbot-page .deskbot-eyes--heyecanli .deskbot-eye,
   .deskbot-page .db-btn {
-    animation: none;
     transition: none;
   }
 }

@@ -100,35 +100,58 @@ export const DESKBOT_TAKE_HOME = [
   },
 ] as const;
 
+/** Official OLED eye sprites under /images/deskbot/eyes/*.png */
 export type DeskbotEmotionId =
+  | "on"
+  | "saga"
+  | "sola"
+  | "yukari"
+  | "asagi"
+  | "sag_ust"
+  | "sasi"
+  | "merakli"
   | "mutlu"
-  | "saskin"
-  | "uykulu"
   | "kizgin"
   | "uzgun"
   | "agliyor"
-  | "yorgun"
+  | "saskin"
   | "kafasi_karisik"
-  | "merakli"
-  | "dusunen"
-  | "emin_misin";
+  | "uykulu"
+  | "yorgun"
+  | "goz_kirpma"
+  | "gozluklu"
+  | "ters_bakis"
+  | "kapali";
 
 export const DESKBOT_EMOTIONS: readonly {
   id: DeskbotEmotionId;
   label: string;
 }[] = [
+  { id: "on", label: "Ön" },
   { id: "mutlu", label: "Mutlu" },
   { id: "saskin", label: "Şaşkın" },
-  { id: "uykulu", label: "Uykulu" },
+  { id: "merakli", label: "Meraklı" },
   { id: "kizgin", label: "Kızgın" },
   { id: "uzgun", label: "Üzgün" },
   { id: "agliyor", label: "Ağlıyor" },
-  { id: "yorgun", label: "Yorgun" },
   { id: "kafasi_karisik", label: "Kafası karışık" },
-  { id: "merakli", label: "Meraklı" },
-  { id: "dusunen", label: "Düşünüyor" },
-  { id: "emin_misin", label: "Emin misin" },
+  { id: "uykulu", label: "Uykulu" },
+  { id: "yorgun", label: "Yorgun" },
+  { id: "goz_kirpma", label: "Göz kırpma" },
+  { id: "gozluklu", label: "Gözlüklü" },
+  { id: "saga", label: "Sağa bakış" },
+  { id: "sola", label: "Sola bakış" },
+  { id: "yukari", label: "Yukarı" },
+  { id: "asagi", label: "Aşağı" },
+  { id: "sag_ust", label: "Sağ üst" },
+  { id: "sasi", label: "Şaşı" },
+  { id: "ters_bakis", label: "Ters bakış" },
+  { id: "kapali", label: "Kapalı" },
 ] as const;
+
+export function deskbotEyeSrc(id: DeskbotEmotionId): string {
+  return `/images/deskbot/eyes/${id}.png`;
+}
 
 export const DESKBOT_FEATURES = [
   {
