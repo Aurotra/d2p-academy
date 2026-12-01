@@ -33,18 +33,18 @@ export function HeroSection() {
 
           <HeroCtaButtons />
 
-          <dl className="mt-10 grid grid-cols-3 gap-4 border-t border-border-surface pt-8">
-            <div>
-              <dt className="text-2xl font-bold text-navy-950">600+</dt>
-              <dd className="text-sm text-muted">Öğrenci</dd>
+          <dl className="mt-10 grid grid-cols-3 gap-3 border-t border-border-surface pt-8 sm:gap-6">
+            <div className="text-center sm:text-left">
+              <dt className="text-2xl font-bold tabular-nums text-navy-950 sm:text-3xl">600+</dt>
+              <dd className="mt-1 text-sm text-muted">Öğrenci</dd>
             </div>
-            <div>
-              <dt className="text-2xl font-bold text-navy-950">10+</dt>
-              <dd className="text-sm text-muted">Etkinlik</dd>
+            <div className="text-center">
+              <dt className="text-2xl font-bold tabular-nums text-navy-950 sm:text-3xl">10+</dt>
+              <dd className="mt-1 text-sm text-muted">Etkinlik</dd>
             </div>
-            <div>
-              <dt className="text-2xl font-bold text-navy-950">10+</dt>
-              <dd className="text-sm text-muted">Kurum İşbirliği</dd>
+            <div className="text-center sm:text-right">
+              <dt className="text-2xl font-bold tabular-nums text-navy-950 sm:text-3xl">10+</dt>
+              <dd className="mt-1 text-sm text-muted">Kurum İşbirliği</dd>
             </div>
           </dl>
         </div>
