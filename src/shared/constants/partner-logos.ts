@@ -37,6 +37,11 @@ export const PARTNER_LOGOS: PartnerLogo[] = [
     url: "https://www.mmo.org.tr",
   },
   {
+    name: "TMMOB Tekstil Mühendisleri Odası",
+    src: "/partners/tmmob-tmo.png",
+    url: "https://tmo.org.tr",
+  },
+  {
     name: "3D teknomarket",
     src: "/partners/3d-teknomarket.png",
     url: "https://www.3dteknomarket.com",
