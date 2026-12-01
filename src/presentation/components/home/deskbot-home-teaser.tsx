@@ -13,15 +13,15 @@ export function DeskbotHomeTeaser() {
       <div className="mx-auto max-w-6xl">
         <Link
           href={DESKBOT_PATH}
-          className="group grid overflow-hidden rounded-3xl border border-border-surface bg-white shadow-lg shadow-secondary/10 outline-none transition hover:border-[#F27D16]/35 hover:shadow-[0_18px_40px_rgba(234,88,12,0.16)] focus-visible:ring-4 focus-visible:ring-[#F27D16]/40 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]"
+          className="group grid overflow-hidden rounded-3xl border border-border-surface bg-white shadow-lg shadow-secondary/10 outline-none transition hover:border-[#F27D16]/35 hover:shadow-[0_18px_40px_rgba(234,88,12,0.16)] focus-visible:ring-4 focus-visible:ring-[#F27D16]/40 md:grid-cols-2"
         >
-          <div className="relative min-h-[220px] bg-[#F7F1E8] md:min-h-[280px]">
+          <div className="relative aspect-[5/4] w-full overflow-hidden bg-[#F7F1E8] md:aspect-auto md:h-full md:min-h-[320px]">
             <Image
               src={DESKBOT.homePromoProductImage}
               alt="Duko DeskBot — masaüstü kodlama botu"
               fill
               className="object-cover object-center transition duration-500 group-hover:scale-[1.03]"
-              sizes="(max-width: 768px) 100vw, 50vw"
+              sizes="(max-width: 768px) 100vw, 576px"
             />
           </div>
 
