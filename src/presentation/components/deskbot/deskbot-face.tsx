@@ -87,10 +87,10 @@ export function DeskbotFace({
         <image
           href={deskbotEyeSrc(eyeId)}
           x="64"
-          y={screenCaption ? 90 : 84}
+          y={screenCaption ? 92 : 86}
           width="72"
-          height={screenCaption ? 34 : 40}
-          preserveAspectRatio="xMidYMid meet"
+          height={screenCaption ? 30 : 36}
+          preserveAspectRatio="xMidYMid slice"
           clipPath="url(#dukoOledClip)"
           style={{ imageRendering: "pixelated" }}
         />
