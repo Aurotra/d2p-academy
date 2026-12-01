@@ -36,7 +36,7 @@ function LogoMark({
     <img
       src={logo.src}
       alt=""
-      className="h-auto max-h-10 w-auto max-w-[8.75rem] object-contain grayscale opacity-60 transition-all duration-300 group-hover:opacity-100 group-hover:grayscale-0 group-focus-visible:opacity-100 group-focus-visible:grayscale-0 sm:max-h-12 sm:max-w-[10.5rem]"
+      className="h-auto max-h-10 w-auto max-w-[8.75rem] object-contain opacity-70 grayscale drop-shadow-[0_1px_1px_rgba(0,0,0,0.18)] transition-all duration-300 group-hover:opacity-100 group-hover:grayscale-0 group-focus-visible:opacity-100 group-focus-visible:grayscale-0 sm:max-h-12 sm:max-w-[10.5rem]"
       draggable={false}
     />
   );
