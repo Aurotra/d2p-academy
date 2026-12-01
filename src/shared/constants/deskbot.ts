@@ -23,6 +23,7 @@ export const DESKBOT = {
   sceneBlocksImage: "/images/deskbot/scene-blocks.jpg",
   sceneEmotionsImage: "/images/deskbot/scene-emotions.jpg",
   homePromoImage: "/images/deskbot/home-promo.jpg",
+  homePromoProductImage: "/images/deskbot/home-promo-product.jpg",
   phoneDisplay: CONTACT.phoneDisplay,
   phoneTel: CONTACT.phoneTel,
   instagramHandle: CONTACT.instagramHandle,

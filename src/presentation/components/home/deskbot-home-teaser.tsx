@@ -3,28 +3,57 @@ import Link from "next/link";
 
 import { DESKBOT, DESKBOT_PATH } from "@/shared/constants/deskbot";
 
-/** Home promo — clickable Duko creative linking to /deskbot. */
+/** Horizontal home band — product visual + copy, whole card links to /deskbot. */
 export function DeskbotHomeTeaser() {
   return (
     <section
       aria-label="DeskBot (Duko) eğitim programı"
-      className="border-y border-[rgba(44,24,16,0.08)] bg-[#F7F1E8]"
+      className="bg-surface-section px-4 py-10 sm:px-6 lg:px-8"
     >
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="mx-auto max-w-6xl">
         <Link
           href={DESKBOT_PATH}
-          className="group relative mx-auto block max-w-md overflow-hidden rounded-2xl shadow-[0_16px_40px_rgba(44,24,16,0.12)] outline-none ring-[#F27D16]/0 transition hover:shadow-[0_20px_48px_rgba(234,88,12,0.22)] focus-visible:ring-4 md:max-w-lg lg:max-w-xl"
+          className="group grid overflow-hidden rounded-3xl border border-border-surface bg-white shadow-lg shadow-secondary/10 outline-none transition hover:border-[#F27D16]/35 hover:shadow-[0_18px_40px_rgba(234,88,12,0.16)] focus-visible:ring-4 focus-visible:ring-[#F27D16]/40 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]"
         >
-          <Image
-            src={DESKBOT.homePromoImage}
-            alt="Kendi Robotunu Kendin Yap — Duko DeskBot ile 8 saatte kodlamaya başla. Detaylı bilgi için tıkla."
-            width={764}
-            height={1024}
-            className="h-auto w-full transition duration-300 group-hover:scale-[1.015]"
-            sizes="(max-width: 768px) 100vw, 576px"
-            priority={false}
-          />
-          <span className="sr-only">Duko DeskBot sayfasına git</span>
+          <div className="relative min-h-[220px] bg-[#F7F1E8] md:min-h-[280px]">
+            <Image
+              src={DESKBOT.homePromoProductImage}
+              alt="Duko DeskBot — masaüstü kodlama botu"
+              fill
+              className="object-cover object-[center_35%] transition duration-500 group-hover:scale-[1.03]"
+              sizes="(max-width: 768px) 100vw, 50vw"
+            />
+          </div>
+
+          <div className="flex flex-col justify-center gap-4 px-6 py-7 sm:px-8 sm:py-9">
+            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#EA580C]">
+              Yeni program · {DESKBOT.nickname}
+            </p>
+            <div>
+              <h2 className="text-2xl font-black leading-tight text-navy-950 sm:text-3xl">
+                Kendi robotunu kendin yap
+              </h2>
+              <p className="mt-2 text-base leading-7 text-[var(--text-on-surface-soft)] sm:text-lg">
+                {DESKBOT.tagline}. {DESKBOT.ageRange} · {DESKBOT.scheduleLabel}.
+              </p>
+            </div>
+            <ul className="space-y-1.5 text-sm text-navy-900">
+              <li className="flex items-start gap-2">
+                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#EA580C]" aria-hidden />
+                Eğlenerek öğrenen çocuklar
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#EA580C]" aria-hidden />
+                İlk mühendislik deneyimi
+              </li>
+            </ul>
+            <span className="mt-1 inline-flex w-fit items-center rounded-full bg-gradient-to-br from-[#F27D16] to-[#EA580C] px-5 py-2.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(234,88,12,0.28)] transition group-hover:brightness-105">
+              Detaylı bilgi
+              <span aria-hidden className="ml-1.5">
+                →
+              </span>
+            </span>
+          </div>
         </Link>
       </div>
     </section>
