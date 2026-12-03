@@ -44,13 +44,14 @@ type PaymentQueryRow = {
   status: string;
   provider_payment_id: string | null;
   provider_conversation_id: string | null;
+  payer_national_id: string | null;
   paid_at: string | null;
   created_at: string;
   stuck_warned_at: string | null;
 };
 
 const PAYMENT_COLUMNS =
-  "id, enrollment_id, event_id, payer_user_id, student_user_id, amount_try_cents, provider, status, provider_payment_id, provider_conversation_id, paid_at, created_at, stuck_warned_at";
+  "id, enrollment_id, event_id, payer_user_id, student_user_id, amount_try_cents, provider, status, provider_payment_id, provider_conversation_id, payer_national_id, paid_at, created_at, stuck_warned_at";
 
 function asStatus(value: string): PaymentStatus {
   if (
@@ -305,6 +306,7 @@ async function hydratePaymentRows(
       parentName: displayName(parent ?? payer, "Veli"),
       parentEmail: parent?.email ?? payer?.email ?? null,
       parentPhone: parent?.parent_phone ?? student?.parent_phone ?? payer?.parent_phone ?? null,
+      payerNationalId: row.payer_national_id,
       eventId: row.event_id,
       eventTitle: event?.title?.trim() || "Etkinlik",
       enrollmentId: row.enrollment_id,
@@ -424,6 +426,7 @@ async function fetchKurumEnrollmentRows(
       parentName: displayName(parent, "Veli"),
       parentEmail: parent?.email ?? null,
       parentPhone: parent?.parent_phone ?? student?.parent_phone ?? null,
+      payerNationalId: null,
       eventId: row.event_id,
       eventTitle: event?.title?.trim() || "Etkinlik",
       enrollmentId: row.id,

@@ -58,6 +58,8 @@ interface StartPaidEnrollmentInput {
   payerEmail: string;
   payerPhone?: string | null;
   payerCity?: string | null;
+  /** 11-digit T.C. kimlik, already validated. Stored for invoicing. */
+  payerNationalId: string;
 }
 
 async function enrollmentHasPaidPayment(
@@ -223,6 +225,7 @@ export async function startPaidEnrollmentCheckout(
       coupon_code: coupon?.code ?? null,
       original_amount_try_cents: coupon?.originalAmountTryCents ?? null,
       discount_try_cents: coupon?.discountTryCents ?? null,
+      payer_national_id: input.payerNationalId,
     })
     .select("id")
     .single();
@@ -289,6 +292,7 @@ export async function startPaidEnrollmentCheckout(
       surname,
       email: input.payerEmail,
       gsmNumber: input.payerPhone,
+      identityNumber: input.payerNationalId,
       ip: buyerIp,
       city: input.payerCity,
     },
@@ -357,6 +361,12 @@ export async function rotatePendingPaytrCheckout(input: {
     .eq("id", payment.payerUserId)
     .maybeSingle();
 
+  const { data: previousPayment } = await serviceClient
+    .from("payments")
+    .select("payer_national_id")
+    .eq("id", payment.id)
+    .maybeSingle();
+
   const { data: nextPayment, error: paymentError } = await serviceClient
     .from("payments")
     .insert({
@@ -372,6 +382,10 @@ export async function rotatePendingPaytrCheckout(input: {
       coupon_code: payment.couponCode ?? null,
       original_amount_try_cents: payment.originalAmountTryCents ?? null,
       discount_try_cents: payment.discountTryCents ?? null,
+      payer_national_id:
+        typeof previousPayment?.payer_national_id === "string"
+          ? previousPayment.payer_national_id
+          : null,
     })
     .select("id")
     .single();

@@ -440,6 +440,7 @@ export function AdminPaymentsManager({
           <thead className="border-b border-border-surface text-xs uppercase tracking-wide text-subtle">
             <tr>
               <th className="px-5 py-3">Öğrenci / veli</th>
+              <th className="px-5 py-3">T.C.</th>
               <th className="px-5 py-3">Kurs</th>
               <th className="px-5 py-3">Tutar</th>
               <th className="px-5 py-3">Yöntem</th>
@@ -452,7 +453,7 @@ export function AdminPaymentsManager({
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={8} className="px-5 py-8 text-sm text-muted">
+                <td colSpan={9} className="px-5 py-8 text-sm text-muted">
                   Bu filtrede kayıt yok.
                 </td>
               </tr>
@@ -480,6 +481,9 @@ export function AdminPaymentsManager({
                         {row.parentEmail ?? "—"}
                         {row.parentPhone ? ` · ${row.parentPhone}` : ""}
                       </p>
+                    </td>
+                    <td className="px-5 py-4 font-mono text-xs text-navy-950">
+                      {row.payerNationalId ?? "—"}
                     </td>
                     <td className="px-5 py-4 font-semibold text-navy-950">{row.eventTitle}</td>
                     <td className="px-5 py-4">

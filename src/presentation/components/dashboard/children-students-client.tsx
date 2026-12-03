@@ -26,6 +26,7 @@ import {
   isChildProfileReadyForEnrollment,
 } from "@/shared/utils/event-enrollment";
 import { PROFILE_INCOMPLETE_SAVE_BLOCKED_MESSAGE } from "@/lib/utils/progress";
+import { isValidTurkishNationalId } from "@/shared/utils/turkish-national-id";
 
 export type ChildProgressPreview = {
   enrollments: Array<{
@@ -839,6 +840,7 @@ function EnrollStudentDialog({
   const [couponInput, setCouponInput] = useState("");
   const [couponApplying, setCouponApplying] = useState(false);
   const [couponError, setCouponError] = useState<string | null>(null);
+  const [nationalId, setNationalId] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<{
     code: string;
     discountRate: number;
@@ -849,6 +851,25 @@ function EnrollStudentDialog({
     finalAmountDisplay: string;
     originalAmountDisplay: string;
   } | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetch("/api/v1/parent/billing-identity")
+      .then(async (response) => {
+        if (!response.ok) return null;
+        return (await response.json()) as { data?: { nationalId?: string | null } };
+      })
+      .then((payload) => {
+        const saved = payload?.data?.nationalId?.replace(/\D/g, "") ?? "";
+        if (!cancelled && saved.length === 11) {
+          setNationalId(saved);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const selectedEvent = events.find((item) => item.id === eventId) ?? null;
   const selectedIsCardPaid = selectedEvent
@@ -956,11 +977,19 @@ function EnrollStudentDialog({
       return;
     }
 
+    if (selectedIsCardPaid && !isValidTurkishNationalId(nationalId)) {
+      setError("Fatura için veliye ait geçerli bir T.C. kimlik numarası girin.");
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const body: { eventId: string; couponCode?: string } = { eventId };
+      const body: { eventId: string; couponCode?: string; nationalId?: string } = { eventId };
       if (appliedCoupon?.code && selectedIsCardPaid) {
         body.couponCode = appliedCoupon.code;
+      }
+      if (selectedIsCardPaid) {
+        body.nationalId = nationalId;
       }
 
       const response = await fetch(`/api/v1/parent/students/${student.id}/enrollments`, {
@@ -1122,6 +1151,27 @@ function EnrollStudentDialog({
               );
             })}
           </fieldset>
+
+          {selectedIsCardPaid ? (
+            <div className="rounded-2xl border border-border-surface bg-white p-4">
+              <Input
+                label="T.C. kimlik numarası"
+                name="national_id"
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={11}
+                value={nationalId}
+                onChange={(event) => setNationalId(event.target.value.replace(/\D/g, "").slice(0, 11))}
+                placeholder="11 hane"
+                disabled={submitting}
+                className="min-h-[44px] tracking-wide"
+              />
+              <p className="mt-2 text-xs leading-5 text-subtle">
+                Kart bilgisi değildir. Kurs faturası kesilebilmesi için veliye ait T.C. kimlik
+                numarası alınır ve bir sonraki ödemede hazır gelir.
+              </p>
+            </div>
+          ) : null}
 
           {selectedIsCardPaid && listPriceTryCents > 0 ? (
             <div className="rounded-2xl border border-border-surface bg-surface-section/40 p-4">

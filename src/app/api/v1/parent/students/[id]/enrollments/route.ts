@@ -23,11 +23,16 @@ import {
   profileProgressOptions,
 } from "@/lib/utils/progress";
 import { getEventEnrollmentBlockReason } from "@/shared/utils/event-enrollment-window";
+import { isValidTurkishNationalId, normalizeTurkishNationalId } from "@/shared/utils/turkish-national-id";
 
 const schema = z.object({
   eventId: z.string().uuid(),
   couponCode: z.string().min(1).max(64).optional(),
+  nationalId: z.string().max(20).optional(),
 });
+
+const NATIONAL_ID_REQUIRED_MESSAGE =
+  "Fatura için veliye ait geçerli bir T.C. kimlik numarası girin.";
 
 async function cancelParentSelfEnrollment(
   serviceClient: ReturnType<typeof createServiceRoleClient>,
@@ -94,6 +99,9 @@ export async function POST(
 
   const eventId = parsed.data.eventId;
   const couponCodeRaw = parsed.data.couponCode?.trim() || null;
+  const payerNationalId = parsed.data.nationalId
+    ? normalizeTurkishNationalId(parsed.data.nationalId)
+    : null;
 
   const { data: child, error: lookupError } = await supabase
     .from("profiles")
@@ -216,6 +224,15 @@ export async function POST(
 
     const payerEmail = payer?.email?.trim() || auth.user.email || "veli@d2p.com.tr";
 
+    if (!payerNationalId || !isValidTurkishNationalId(payerNationalId)) {
+      return NextResponse.json({ error: NATIONAL_ID_REQUIRED_MESSAGE }, { status: 400 });
+    }
+
+    await serviceClient
+      .from("profiles")
+      .update({ billing_national_id: payerNationalId })
+      .eq("id", auth.user.id);
+
     // 100% coupon: register without card gateway; increment used_count now (payment confirmed).
     if (chargedTryCents === 0 && couponSnapshot) {
       try {
@@ -254,6 +271,7 @@ export async function POST(
             coupon_code: couponSnapshot.code,
             original_amount_try_cents: couponSnapshot.originalAmountTryCents,
             discount_try_cents: couponSnapshot.discountTryCents,
+            payer_national_id: payerNationalId,
           })
           .select("id")
           .single();
@@ -333,6 +351,7 @@ export async function POST(
         payerEmail,
         payerPhone: payer?.parent_phone ?? child.parent_phone,
         payerCity: payer?.city_district,
+        payerNationalId,
       });
 
       await cancelParentSelfEnrollment(serviceClient, auth.user.id, eventId);

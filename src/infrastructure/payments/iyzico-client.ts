@@ -10,6 +10,7 @@ export interface IyzicoBuyerInput {
   name: string;
   surname: string;
   email: string;
+  identityNumber: string;
   gsmNumber?: string | null;
   ip: string;
   city?: string | null;
@@ -134,7 +135,7 @@ export async function initializeIyzicoCheckout(
       surname: input.buyer.surname || surname,
       gsmNumber: input.buyer.gsmNumber?.trim() || "+905555555555",
       email: input.buyer.email,
-      identityNumber: "11111111111",
+      identityNumber: input.buyer.identityNumber,
       registrationAddress: "Denizli",
       ip: input.buyer.ip || "85.34.78.112",
       city: input.buyer.city?.trim() || "Denizli",

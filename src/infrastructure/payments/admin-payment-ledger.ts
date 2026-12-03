@@ -24,6 +24,7 @@ export type AdminPaymentLedgerRow = {
   parentName: string;
   parentEmail: string | null;
   parentPhone: string | null;
+  payerNationalId: string | null;
   eventId: string;
   eventTitle: string;
   enrollmentId: string;
