@@ -56,45 +56,22 @@ export async function notifyAdminOfParentEnrollment(
       return;
     }
 
-    const enrollmentSelectWithFlag = `
-        id,
-        status,
-        enrollment_source,
-        user_id,
-        event_id,
-        admin_notified_at,
-        events ( id, title ),
-        profiles ( id, full_name, email, parent_id, parent_phone, username )
-      `;
-    const enrollmentSelectBase = `
-        id,
-        status,
-        enrollment_source,
-        user_id,
-        event_id,
-        events ( id, title ),
-        profiles ( id, full_name, email, parent_id, parent_phone, username )
-      `;
-
-    let enrollmentQuery = await client
+    // Keep select free of admin_notified_at so missing migration cannot block mail.
+    const { data: enrollment, error: enrollmentError } = await client
       .from("enrollments")
-      .select(enrollmentSelectWithFlag)
+      .select(
+        `
+        id,
+        status,
+        enrollment_source,
+        user_id,
+        event_id,
+        events ( id, title ),
+        profiles ( id, full_name, email, parent_id, parent_phone, username )
+      `,
+      )
       .eq("id", input.enrollmentId)
       .maybeSingle();
-
-    // Migration may not be applied yet — still send mail without idempotency flag.
-    if (
-      enrollmentQuery.error &&
-      /admin_notified_at/i.test(enrollmentQuery.error.message)
-    ) {
-      enrollmentQuery = await client
-        .from("enrollments")
-        .select(enrollmentSelectBase)
-        .eq("id", input.enrollmentId)
-        .maybeSingle();
-    }
-
-    const { data: enrollment, error: enrollmentError } = enrollmentQuery;
 
     if (enrollmentError || !enrollment) {
       console.error(
@@ -104,9 +81,15 @@ export async function notifyAdminOfParentEnrollment(
       return;
     }
 
+    const notifiedProbe = await client
+      .from("enrollments")
+      .select("admin_notified_at")
+      .eq("id", input.enrollmentId)
+      .maybeSingle();
     if (
-      "admin_notified_at" in enrollment &&
-      (enrollment as { admin_notified_at?: string | null }).admin_notified_at
+      !notifiedProbe.error &&
+      typeof notifiedProbe.data?.admin_notified_at === "string" &&
+      notifiedProbe.data.admin_notified_at
     ) {
       return;
     }
@@ -195,10 +178,13 @@ export async function notifyAdminOfParentEnrollment(
       const { error: markError } = await client
         .from("enrollments")
         .update({ admin_notified_at: new Date().toISOString() })
-        .eq("id", input.enrollmentId)
-        .is("admin_notified_at", null);
-      if (markError) {
+        .eq("id", input.enrollmentId);
+      if (markError && !/admin_notified_at/i.test(markError.message)) {
         console.error("[admin enrollment notify] mark notified failed", markError.message);
+      } else if (markError) {
+        console.warn(
+          "[admin enrollment notify] admin_notified_at column missing; mail sent without mark",
+        );
       }
       console.info("[admin enrollment notify] sent", {
         enrollmentId: input.enrollmentId,
