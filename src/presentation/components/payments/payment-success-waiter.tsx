@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { parentEnrollmentFormsPath } from "@/shared/utils/parent-enrollment-forms-path";
@@ -14,7 +13,6 @@ const MAX_ATTEMPTS = 45; // ~90s at 2s interval
 const POLL_MS = 2000;
 
 export function PaymentSuccessWaiter({ paymentId }: PaymentSuccessWaiterProps) {
-  const router = useRouter();
   const [message, setMessage] = useState(
     "Ödemeniz doğrulanıyor, ardından formlara geçeceksiniz…",
   );
@@ -48,11 +46,11 @@ export function PaymentSuccessWaiter({ paymentId }: PaymentSuccessWaiterProps) {
 
         if (status === "paid") {
           setMessage("Ödemeniz alındı. Formlara yönlendiriliyorsunuz…");
-          router.replace(parentEnrollmentFormsPath(studentId, enrollmentId));
+          window.location.replace(parentEnrollmentFormsPath(studentId, enrollmentId));
           return;
         }
         if (status === "failed" || status === "cancelled") {
-          router.replace(`/odeme/basarisiz?paymentId=${encodeURIComponent(paymentId)}`);
+          window.location.replace(`/odeme/basarisiz?paymentId=${encodeURIComponent(paymentId)}`);
           return;
         }
       } catch {
@@ -79,7 +77,7 @@ export function PaymentSuccessWaiter({ paymentId }: PaymentSuccessWaiterProps) {
         window.clearTimeout(timer);
       }
     };
-  }, [paymentId, router]);
+  }, [paymentId]);
 
   return (
     <div className="mt-3 space-y-4">

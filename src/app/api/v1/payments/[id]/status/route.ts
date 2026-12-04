@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { confirmPaytrPaymentIfSucceeded } from "@/infrastructure/payments/confirm-paytr-payment";
 import { createServiceRoleClient } from "@/infrastructure/supabase/create-service-role-client";
 import { createSupabaseServerClient } from "@/infrastructure/supabase/create-server-client";
 
@@ -28,7 +29,7 @@ export async function GET(
 
   const { data: payment } = await serviceClient
     .from("payments")
-    .select("id, status, enrollment_id, student_user_id, payer_user_id")
+    .select("id, status, provider, provider_conversation_id, enrollment_id, student_user_id, payer_user_id")
     .eq("id", paymentId)
     .maybeSingle();
 
@@ -36,11 +37,13 @@ export async function GET(
     return NextResponse.json({ error: "Ödeme bulunamadı." }, { status: 404 });
   }
 
+  const confirmed = await confirmPaytrPaymentIfSucceeded(serviceClient, payment);
+
   return NextResponse.json({
     data: {
-      status: payment.status,
-      enrollmentId: payment.enrollment_id,
-      studentId: payment.student_user_id,
+      status: confirmed.status,
+      enrollmentId: confirmed.enrollment_id,
+      studentId: confirmed.student_user_id,
     },
   });
 }

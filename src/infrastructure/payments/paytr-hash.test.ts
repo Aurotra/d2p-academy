@@ -5,6 +5,7 @@ import {
   buildPaytrInstallmentTableScriptUrl,
   buildPaytrInstallmentTableToken,
   buildPaytrNotificationHash,
+  buildPaytrStatusQueryToken,
   encodePaytrBasket,
   formatPaytrInstallmentAmount,
   merchantOidFromPaymentId,
@@ -57,6 +58,31 @@ describe("paytr-hash", () => {
       }),
     );
     expect(hash.length).toBeGreaterThan(20);
+  });
+
+  it("builds the status-query token from merchant id, oid and salt", () => {
+    const token = buildPaytrStatusQueryToken({
+      merchantId: "737306",
+      merchantOid: "abc123",
+      merchantSalt: "salt",
+      merchantKey: "key",
+    });
+    expect(token).toBe(
+      buildPaytrStatusQueryToken({
+        merchantId: "737306",
+        merchantOid: "abc123",
+        merchantSalt: "salt",
+        merchantKey: "key",
+      }),
+    );
+    expect(token).not.toBe(
+      buildPaytrStatusQueryToken({
+        merchantId: "737306",
+        merchantOid: "other",
+        merchantSalt: "salt",
+        merchantKey: "key",
+      }),
+    );
   });
 
   it("verifies notification hash with timing-safe compare", () => {

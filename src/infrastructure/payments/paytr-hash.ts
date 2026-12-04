@@ -45,6 +45,18 @@ export function buildPaytrGetTokenHash(input: {
     .digest("base64");
 }
 
+/** Durum sorgu: base64(HMAC-SHA256(merchant_key, merchant_id + merchant_oid + merchant_salt)). */
+export function buildPaytrStatusQueryToken(input: {
+  merchantId: string;
+  merchantOid: string;
+  merchantSalt: string;
+  merchantKey: string;
+}): string {
+  return createHmac("sha256", input.merchantKey)
+    .update(input.merchantId + input.merchantOid + input.merchantSalt)
+    .digest("base64");
+}
+
 export function buildPaytrNotificationHash(input: {
   merchantOid: string;
   merchantSalt: string;

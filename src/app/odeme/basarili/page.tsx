@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { confirmPaytrPaymentIfSucceeded } from "@/infrastructure/payments/confirm-paytr-payment";
 import { PaymentSuccessWaiter } from "@/presentation/components/payments/payment-success-waiter";
 import { BRAND_SURFACE_GRADIENT } from "@/shared/constants/brand-surfaces";
 import { createServiceRoleClient } from "@/infrastructure/supabase/create-service-role-client";
@@ -26,19 +27,31 @@ export default async function PaymentSuccessPage({
 
     try {
       const serviceClient = createServiceRoleClient();
-      const { data: payment } = await serviceClient
+      const { data: loaded } = await serviceClient
         .from("payments")
-        .select("status, enrollment_id, student_user_id, payer_user_id")
+        .select(
+          "id, status, provider, provider_conversation_id, enrollment_id, student_user_id, payer_user_id",
+        )
         .eq("id", paymentId)
         .maybeSingle();
+
+      const payment =
+        loaded && loaded.payer_user_id === auth.user.id
+          ? await confirmPaytrPaymentIfSucceeded(serviceClient, {
+              ...loaded,
+              id: paymentId,
+              provider: loaded.provider ?? "",
+              provider_conversation_id: loaded.provider_conversation_id,
+            })
+          : null;
 
       if (payment?.payer_user_id === auth.user.id) {
         if (payment.status === "failed" || payment.status === "cancelled") {
           redirect(`/odeme/basarisiz?paymentId=${encodeURIComponent(paymentId)}`);
         }
         if (payment.status === "paid") {
-          enrollmentId = payment.enrollment_id;
-          studentId = payment.student_user_id;
+          enrollmentId = payment.enrollment_id ?? "";
+          studentId = payment.student_user_id ?? "";
         } else {
           waitingForNotification = true;
         }

@@ -6,6 +6,7 @@ import { SITE_URL } from "@/shared/constants/site";
 import {
   buildPaytrGetTokenHash,
   buildPaytrNotificationHash,
+  buildPaytrStatusQueryToken,
   encodePaytrBasket,
   merchantOidFromPaymentId,
   paytrHashesMatch,
@@ -192,6 +193,55 @@ export function parsePaytrNotification(form: URLSearchParams): PaytrNotification
     failedReasonCode: form.get("failed_reason_code")?.trim() || undefined,
     failedReasonMsg: form.get("failed_reason_msg")?.trim() || undefined,
     raw,
+  };
+}
+
+const PAYTR_STATUS_URL = "https://www.paytr.com/odeme/durum-sorgu";
+
+/**
+ * PayTR only returns status "success" when that merchant_oid has a completed payment.
+ * "merchant_oid ile basarili odeme bulunamadi" comes back as status "error".
+ */
+export async function queryPaytrSuccessfulPayment(merchantOid: string): Promise<{
+  paid: boolean;
+  raw: Record<string, unknown>;
+}> {
+  if (!isPaytrConfigured() || !merchantOid.trim()) {
+    return { paid: false, raw: {} };
+  }
+
+  const merchantId = requireEnv("PAYTR_MERCHANT_ID");
+  const merchantKey = requireEnv("PAYTR_MERCHANT_KEY");
+  const merchantSalt = requireEnv("PAYTR_MERCHANT_SALT");
+  const paytrToken = buildPaytrStatusQueryToken({
+    merchantId,
+    merchantOid,
+    merchantSalt,
+    merchantKey,
+  });
+
+  const response = await fetch(PAYTR_STATUS_URL, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      merchant_id: merchantId,
+      merchant_oid: merchantOid,
+      paytr_token: paytrToken,
+    }),
+    signal: AbortSignal.timeout(8000),
+  });
+
+  const rawText = await response.text();
+  let parsed: Record<string, unknown> = {};
+  try {
+    parsed = JSON.parse(rawText) as Record<string, unknown>;
+  } catch {
+    return { paid: false, raw: { unparsed: rawText.slice(0, 500) } };
+  }
+
+  return {
+    paid: parsed.status === "success",
+    raw: parsed,
   };
 }
 
