@@ -6,6 +6,7 @@ import type { PresentationWithAssignments } from "@/core/domain/presentation";
 import { Button } from "@/presentation/components/ui/button";
 import { Input } from "@/presentation/components/ui/input";
 import { Textarea } from "@/presentation/components/ui/textarea";
+import { presentationTitleFromFileName } from "@/shared/utils/presentation-title";
 
 type InstructorOption = { id: string; fullName: string; email: string };
 
@@ -31,6 +32,7 @@ export function AdminPresentationsManager() {
   const [editDescription, setEditDescription] = useState("");
   const [editCategory, setEditCategory] = useState("");
   const [editInstructorIds, setEditInstructorIds] = useState<string[]>([]);
+  const [chosenNames, setChosenNames] = useState<string[]>([]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -79,43 +81,78 @@ export function AdminPresentationsManager() {
 
     const form = event.currentTarget;
     const formData = new FormData(form);
-    const rawFile = formData.get("file");
+    const fileInput = form.elements.namedItem("file");
+    const files =
+      fileInput instanceof HTMLInputElement && fileInput.files
+        ? Array.from(fileInput.files)
+        : [];
+
+    if (files.length === 0) {
+      setSaving(false);
+      setError("En az bir PowerPoint veya PDF dosyası seçin.");
+      return;
+    }
+
+    const category = String(formData.get("category") ?? "");
+    const description = String(formData.get("description") ?? "");
+    const failures: string[] = [];
+    let uploaded = 0;
 
     try {
-      formData.set("instructorIds", selectedInstructors.join(","));
+      for (let index = 0; index < files.length; index += 1) {
+        const file = files[index]!;
+        const title = presentationTitleFromFileName(file.name);
+        setProgress(`${index + 1}/${files.length} yükleniyor: ${title}`);
 
-      if (rawFile instanceof File && rawFile.size > 0) {
-        const lower = rawFile.name.toLowerCase();
-        const isPptx =
-          lower.endsWith(".pptx") ||
-          lower.endsWith(".ppt") ||
-          rawFile.type.includes("presentation") ||
-          rawFile.type.includes("powerpoint");
+        const body = new FormData();
+        body.set("title", title);
+        body.set("category", category);
+        body.set("description", description);
+        body.set("instructorIds", selectedInstructors.join(","));
+        body.set("file", file);
+        body.set("originalFileName", file.name);
 
-        if (isPptx) {
-          formData.set("originalFileName", rawFile.name);
+        try {
+          const response = await fetch("/api/v1/admin/presentations", {
+            method: "POST",
+            body,
+          });
+          const json = (await response.json()) as { error?: string };
+          if (!response.ok) {
+            failures.push(`${file.name}: ${json.error ?? "Yükleme başarısız."}`);
+            continue;
+          }
+          uploaded += 1;
+          setProgress(`${uploaded}/${files.length} yüklendi`);
+        } catch {
+          failures.push(`${file.name}: Bağlantı hatası.`);
         }
-        setProgress("Sunum kaydediliyor…");
       }
 
-      const response = await fetch("/api/v1/admin/presentations", {
-        method: "POST",
-        body: formData,
-      });
-      const json = (await response.json()) as {
-        error?: string;
-        meta?: { message?: string };
-      };
-      if (!response.ok) {
-        throw new Error(json.error ?? "Yükleme başarısız.");
+      if (uploaded > 0) {
+        if (fileInput instanceof HTMLInputElement) {
+          fileInput.value = "";
+        }
+        setChosenNames([]);
+        if (failures.length === 0) {
+          form.reset();
+          setSelectedInstructors([]);
+        }
+        setSuccess(
+          uploaded === 1
+            ? "1 sunum yüklendi. Başlık dosya adından kaydedildi; listeden düzenleyebilirsiniz."
+            : `${uploaded} sunum yüklendi. Başlıklar dosya adından kaydedildi; listeden düzenleyebilirsiniz.`,
+        );
+        await load();
       }
 
-      form.reset();
-      setSelectedInstructors([]);
-      setSuccess(json.meta?.message ?? "Sunum yüklendi.");
-      await load();
-    } catch (createError) {
-      setError(createError instanceof Error ? createError.message : "Yükleme hatası");
+      if (failures.length > 0) {
+        setError(
+          failures.length === 1
+            ? `1 dosya yüklenemedi. ${failures[0]}`
+            : `${failures.length} dosya yüklenemedi. ${failures.join(" · ")}`,
+        );
+      }
     } finally {
       setProgress(null);
       setSaving(false);
@@ -209,25 +246,39 @@ export function AdminPresentationsManager() {
         </p>
         <h2 className="mt-2 text-2xl font-bold text-navy-950">PowerPoint sunum yükle</h2>
         <p className="mt-2 text-sm text-muted">
-          .pptx yükleyin. Eğitmen siteye girip indirmeden tarayıcıda tam ekran sunar. İsterseniz
-          hazır PDF de yükleyebilirsiniz.
+          Bir veya birden fazla .pptx ya da PDF seçin. Her dosya kendi adıyla kaydedilir
+          (Robotik_Modul_3.pptx → Robotik Modul 3). Kategori, açıklama ve eğitmenler hepsine
+          uygulanır; başlığı sonra listeden değiştirebilirsiniz.
         </p>
 
         <form onSubmit={handleCreate} className="mt-6 grid gap-4">
-          <Input name="title" placeholder="Sunum başlığı" required />
           <Input name="category" placeholder="Kategori / ders (ör. 3D Yazıcı)" />
-          <Textarea name="description" placeholder="Kısa açıklama" rows={3} />
+          <Textarea name="description" placeholder="Kısa açıklama (seçilen tüm dosyalara yazılır)" rows={3} />
           <div>
             <label className="mb-2 block text-sm font-semibold text-navy-950">
-              PowerPoint dosyası (.pptx)
+              PowerPoint veya PDF dosyaları
             </label>
             <input
               name="file"
               type="file"
+              multiple
               accept=".pptx,.ppt,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/pdf,.pdf"
               required
+              onChange={(event) =>
+                setChosenNames(Array.from(event.target.files ?? []).map((file) => file.name))
+              }
               className="block w-full text-sm text-muted file:mr-4 file:rounded-xl file:border-0 file:bg-document-primary file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white"
             />
+            {chosenNames.length > 0 ? (
+              <ul className="mt-3 space-y-1 text-sm text-navy-950">
+                {chosenNames.map((name, index) => (
+                  <li key={`${name}-${index}`}>
+                    <span className="font-medium">{presentationTitleFromFileName(name)}</span>
+                    <span className="text-subtle"> · {name}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
           <div>
             <p className="mb-2 text-sm font-semibold text-navy-950">Erişim verilecek eğitmenler</p>
@@ -258,7 +309,11 @@ export function AdminPresentationsManager() {
             </div>
           </div>
           <Button type="submit" disabled={saving}>
-            {saving ? progress || "Yükleniyor…" : "Sunumu Kaydet"}
+            {saving
+              ? progress || "Yükleniyor…"
+              : chosenNames.length > 1
+                ? `${chosenNames.length} sunumu kaydet`
+                : "Sunumu kaydet"}
           </Button>
           {progress ? <p className="text-sm font-medium text-document-primary">{progress}</p> : null}
         </form>

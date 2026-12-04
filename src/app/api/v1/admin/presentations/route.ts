@@ -8,6 +8,7 @@ import {
 } from "@/infrastructure/presentations/convert-office-to-pdf";
 import { SupabasePresentationRepository } from "@/infrastructure/repositories/supabase-presentation-repository";
 import { createServiceRoleClient } from "@/infrastructure/supabase/create-service-role-client";
+import { presentationTitleFromFileName } from "@/shared/utils/presentation-title";
 
 export const maxDuration = 60;
 
@@ -45,7 +46,6 @@ export async function POST(request: Request) {
 
   try {
     const form = await request.formData();
-    const title = String(form.get("title") ?? "").trim();
     const description = String(form.get("description") ?? "").trim();
     const category = String(form.get("category") ?? "").trim();
     const instructorIdsRaw = String(form.get("instructorIds") ?? "");
@@ -56,9 +56,6 @@ export async function POST(request: Request) {
     const originalFileName = String(form.get("originalFileName") ?? "").trim();
     const file = form.get("file");
 
-    if (!title) {
-      return NextResponse.json({ error: "Sunum başlığı zorunludur." }, { status: 400 });
-    }
     if (!(file instanceof File) || file.size === 0) {
       return NextResponse.json(
         { error: "PowerPoint (.pptx) veya PDF dosyası zorunludur." },
@@ -70,6 +67,7 @@ export async function POST(request: Request) {
     }
 
     const displayName = originalFileName || file.name;
+    const title = String(form.get("title") ?? "").trim() || presentationTitleFromFileName(displayName);
     const incomingMime = file.type || "application/octet-stream";
     const isPptx = isPptxUpload(file.name, incomingMime) || isPptxUpload(displayName, "");
     const isPdf = isPdfUpload(file.name, incomingMime);
@@ -109,7 +107,8 @@ export async function POST(request: Request) {
     }
 
     const baseName = sanitizeFileName(displayName).replace(/\.[^.]+$/, "") || "presentation";
-    const storagePath = `${user?.id ?? "admin"}/${Date.now()}-${baseName}${viewerExt}`;
+    const uniqueStamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const storagePath = `${user?.id ?? "admin"}/${uniqueStamp}-${baseName}${viewerExt}`;
 
     const { error: uploadError } = await service.storage
       .from("presentations")
