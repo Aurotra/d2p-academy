@@ -3,35 +3,22 @@ import { describe, expect, it } from "vitest";
 import { shouldRotatePaytrCheckout } from "@/infrastructure/payments/paytr-session";
 
 describe("shouldRotatePaytrCheckout", () => {
-  it("keeps a fresh pending PayTR iframe", () => {
+  it("keeps a pending PayTR iframe inside the token window", () => {
     expect(
       shouldRotatePaytrCheckout({
         status: "pending",
         provider: "paytr",
         createdAt: new Date().toISOString(),
-        isFreshLoad: true,
       }),
     ).toBe(false);
   });
 
-  it("rotates when the same pending URL is opened again", () => {
-    expect(
-      shouldRotatePaytrCheckout({
-        status: "pending",
-        provider: "paytr",
-        createdAt: new Date().toISOString(),
-        isFreshLoad: false,
-      }),
-    ).toBe(true);
-  });
-
-  it("rotates a stale token even on a fresh load", () => {
+  it("rotates a stale token", () => {
     expect(
       shouldRotatePaytrCheckout({
         status: "pending",
         provider: "paytr",
         createdAt: new Date(Date.now() - 3 * 60 * 1000).toISOString(),
-        isFreshLoad: true,
       }),
     ).toBe(true);
   });
@@ -41,8 +28,7 @@ describe("shouldRotatePaytrCheckout", () => {
       shouldRotatePaytrCheckout({
         status: "paid",
         provider: "paytr",
-        createdAt: new Date().toISOString(),
-        isFreshLoad: false,
+        createdAt: new Date(Date.now() - 3 * 60 * 1000).toISOString(),
       }),
     ).toBe(false);
   });

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Script from "next/script";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
 
 import { buttonLinkClasses } from "@/presentation/components/ui/button";
 
@@ -27,16 +27,6 @@ export function PaytrCheckoutFrame({ iframeUrl, nonce, enrollHref }: PaytrChecko
     }
     startedRef.current = true;
     window.iFrameResize({}, "#paytriframe");
-  }, []);
-
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    if (!url.searchParams.has("fresh")) {
-      return;
-    }
-    url.searchParams.delete("fresh");
-    const search = url.searchParams.toString();
-    window.history.replaceState(null, "", `${url.pathname}${search ? `?${search}` : ""}`);
   }, []);
 
   return (

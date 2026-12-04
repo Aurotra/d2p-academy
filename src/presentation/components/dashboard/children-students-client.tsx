@@ -1039,7 +1039,6 @@ function EnrollStudentDialog({
 
       if (payload.data?.requiresPayment && paymentPageUrl) {
         setRedirecting(true);
-        onEnrolled(title, alreadyEnrolled);
         window.location.assign(paymentPageUrl);
         return;
       }

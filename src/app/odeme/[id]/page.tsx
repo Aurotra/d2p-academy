@@ -55,9 +55,14 @@ export default async function PaymentEmbedPage({
     redirect(`/odeme/basarili?paymentId=${encodeURIComponent(paymentId)}`);
   }
 
-  const enrollHref = payment.event_id
-    ? `/dashboard/children?enroll=1&eventId=${encodeURIComponent(payment.event_id)}`
-    : "/dashboard/children?enroll=1";
+  const enrollParams = new URLSearchParams({ enroll: "1" });
+  if (payment.event_id) {
+    enrollParams.set("eventId", payment.event_id);
+  }
+  if (payment.student_user_id) {
+    enrollParams.set("studentId", payment.student_user_id);
+  }
+  const enrollHref = `/dashboard/children?${enrollParams.toString()}`;
 
   if (payment.status === "failed" || payment.status === "cancelled") {
     redirect(enrollHref);
@@ -68,7 +73,6 @@ export default async function PaymentEmbedPage({
       status: payment.status,
       provider: payment.provider,
       createdAt: payment.created_at,
-      isFreshLoad: query.fresh === "1",
     })
   ) {
     let rotated: { paymentPageUrl: string };
