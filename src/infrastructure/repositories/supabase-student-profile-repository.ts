@@ -84,7 +84,7 @@ export class SupabaseStudentProfileRepository {
       .select(PROFILE_SELECT)
       .eq("role", "student")
       .eq("is_active", true)
-      .order("full_name", { ascending: true });
+      .order("created_at", { ascending: false });
 
     if (error) {
       throw new Error(`Öğrenciler alınamadı: ${error.message}`);
