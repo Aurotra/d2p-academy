@@ -1,18 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { AuthShell } from "@/presentation/components/auth/auth-shell";
 import { Button } from "@/presentation/components/ui/button";
 import { Input } from "@/presentation/components/ui/input";
 import { WhatsAppSupportLink } from "@/presentation/components/layout/whatsapp-support-widget";
+import { mapAuthQueryErrorToTurkish } from "@/shared/utils/auth-errors";
 
 export function ForgotPasswordForm() {
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    const queryError = searchParams.get("error");
+    if (queryError) {
+      setError(
+        mapAuthQueryErrorToTurkish(queryError) ??
+          "Sıfırlama bağlantısı geçersiz veya süresi dolmuş. Yeni mail isteyin.",
+      );
+    }
+  }, [searchParams]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

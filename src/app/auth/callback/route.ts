@@ -91,16 +91,47 @@ export async function GET(request: Request) {
     return authCallbackHashFallbackResponse();
   }
 
+  // Password recovery must never land on the signup "E-posta Onayı" screen.
+  const recoveryNext =
+    type === "recovery" || next.startsWith("/sifre-yenile") ? "/sifre-yenile" : next;
+
+  if (tokenHash && type === "recovery") {
+    const cookieStore = await cookies();
+    const redirectResponse = redirectTo(request, "/sifre-yenile");
+    const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll();
+        },
+        setAll(cookiesToSet: Parameters<SetAllCookies>[0]) {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            cookieStore.set(name, value, options);
+            redirectResponse.cookies.set(name, value, options);
+          });
+        },
+      },
+    });
+
+    const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
+    if (error) {
+      console.error("[auth/callback] recovery verifyOtp", error.message);
+      const queryCode = mapVerifyOtpErrorToQueryCode(error.message);
+      return redirectTo(request, `/sifremi-unuttum?error=${queryCode}`);
+    }
+
+    return redirectResponse;
+  }
+
   if (tokenHash && type) {
     const confirmUrl = new URL("/auth/confirm", getRedirectOrigin(request));
     confirmUrl.searchParams.set("token_hash", tokenHash);
     confirmUrl.searchParams.set("type", type);
-    confirmUrl.searchParams.set("next", next);
+    confirmUrl.searchParams.set("next", recoveryNext);
     return NextResponse.redirect(confirmUrl);
   }
 
   const cookieStore = await cookies();
-  const redirectResponse = redirectTo(request, next);
+  const redirectResponse = redirectTo(request, recoveryNext);
 
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
@@ -121,7 +152,12 @@ export async function GET(request: Request) {
     if (error) {
       console.error("[auth/callback] exchangeCodeForSession", error.message);
       const queryCode = mapVerifyOtpErrorToQueryCode(error.message);
-      return redirectTo(request, `/login?error=${queryCode}`);
+      return redirectTo(
+        request,
+        recoveryNext === "/sifre-yenile"
+          ? `/sifremi-unuttum?error=${queryCode}`
+          : `/login?error=${queryCode}`,
+      );
     }
   }
 

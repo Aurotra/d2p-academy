@@ -29,9 +29,48 @@ function parseHashParams(): URLSearchParams | null {
   return new URLSearchParams(raw);
 }
 
+function isRecoveryTarget(input: {
+  hashType: string | null;
+  nextPath: string | null;
+  pathname: string;
+}): boolean {
+  if (input.hashType === "recovery") {
+    return true;
+  }
+  if (input.nextPath?.startsWith("/sifre-yenile")) {
+    return true;
+  }
+  if (input.pathname === "/sifre-yenile" || input.pathname === "/sifremi-unuttum") {
+    return true;
+  }
+  return false;
+}
+
 export function AuthHashHandler() {
   const router = useRouter();
   const pathname = usePathname();
+
+  useEffect(() => {
+    const client = createSupabaseBrowserClient();
+    if (!client) {
+      return;
+    }
+
+    const {
+      data: { subscription },
+    } = client.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
+        if (pathname !== "/sifre-yenile") {
+          router.replace("/sifre-yenile");
+        }
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, [pathname, router]);
 
   useEffect(() => {
     const hashParams = parseHashParams();
@@ -54,7 +93,7 @@ export function AuthHashHandler() {
       cleanUrlHash();
       window.dispatchEvent(new Event(AUTH_HASH_ERROR_EVENT));
 
-      if (pathname === "/login" || pathname === "/register") {
+      if (pathname === "/login" || pathname === "/register" || pathname === "/sifremi-unuttum") {
         router.refresh();
       }
 
@@ -82,19 +121,23 @@ export function AuthHashHandler() {
 
       const url = new URL(window.location.href);
       const hashType = hashParams.get("type");
-      const nextPath =
-        hashType === "recovery"
-          ? "/sifre-yenile"
-          : sanitizeRedirectPath(url.searchParams.get("next"));
+      const queryNext = url.searchParams.get("next");
+      const recovery = isRecoveryTarget({
+        hashType,
+        nextPath: queryNext,
+        pathname,
+      });
+      const nextPath = recovery ? "/sifre-yenile" : sanitizeRedirectPath(queryNext);
       cleanUrlHash();
       window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
 
       if (
-        hashType === "recovery" ||
+        recovery ||
         pathname === "/login" ||
         pathname === "/register" ||
         pathname === "/" ||
-        pathname === "/sifremi-unuttum"
+        pathname === "/sifremi-unuttum" ||
+        pathname === "/auth/callback"
       ) {
         router.replace(nextPath);
       } else {

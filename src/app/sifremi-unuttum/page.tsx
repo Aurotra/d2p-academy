@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { ForgotPasswordForm } from "@/presentation/components/auth/forgot-password-form";
 import { NO_INDEX_METADATA } from "@/shared/seo/metadata";
@@ -10,5 +11,9 @@ export const metadata: Metadata = {
 };
 
 export default function ForgotPasswordPage() {
-  return <ForgotPasswordForm />;
+  return (
+    <Suspense fallback={<div className="py-20 text-center text-muted">Yükleniyor...</div>}>
+      <ForgotPasswordForm />
+    </Suspense>
+  );
 }

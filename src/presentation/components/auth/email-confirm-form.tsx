@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { AuthShell } from "@/presentation/components/auth/auth-shell";
 import { GuestOnly } from "@/presentation/components/auth/guest-only";
@@ -29,7 +29,10 @@ export function EmailConfirmForm() {
   const { isAuthResolved, isLoggedIn, panelHref } = useSiteAuth();
   const tokenHash = searchParams.get("token_hash")?.trim() ?? "";
   const type = searchParams.get("type")?.trim() ?? "";
-  const nextPath = sanitizeParentAuthNextPath(searchParams.get("next"));
+  const nextPath =
+    type === "recovery"
+      ? "/sifre-yenile"
+      : sanitizeParentAuthNextPath(searchParams.get("next"));
   const loginHref = `/login?redirectTo=${encodeURIComponent(nextPath)}`;
 
   const [error, setError] = useState<string | null>(null);
@@ -38,6 +41,17 @@ export function EmailConfirmForm() {
 
   const hasValidParams = Boolean(tokenHash && type);
   const showLoggedInState = isAuthResolved && isLoggedIn;
+
+  const recoveryStarted = useRef(false);
+  // Legacy recovery links that still land here should jump to password reset.
+  useEffect(() => {
+    if (type !== "recovery" || !tokenHash || recoveryStarted.current) {
+      return;
+    }
+    recoveryStarted.current = true;
+    void handleConfirm();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot recovery bridge
+  }, [type, tokenHash]);
 
   async function handleConfirm() {
     if (!hasValidParams) {
