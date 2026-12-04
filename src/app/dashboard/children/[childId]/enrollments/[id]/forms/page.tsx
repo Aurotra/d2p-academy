@@ -58,9 +58,13 @@ export default async function ParentChildEnrollmentFormsPage({ params }: PagePro
   }
 
   if (enrollment.status === "pending_payment") {
-    redirect(
-      `/dashboard/children?enroll=1&eventId=${encodeURIComponent(enrollment.event_id)}`,
-    );
+    const params = new URLSearchParams({
+      enroll: "1",
+      eventId: enrollment.event_id,
+      studentId: childId,
+      paymentRequired: "1",
+    });
+    redirect(`/dashboard/children?${params.toString()}`);
   }
 
   const eventTitleRaw = enrollment.events as

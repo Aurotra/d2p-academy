@@ -6,6 +6,7 @@ import { isProfileComplete, profileProgressOptions } from "@/lib/utils/progress"
 
 export interface ParentOnboardingContext {
   childrenCount: number;
+  /** Confirmed seats only (excludes pending_payment). */
   childEnrollmentCount: number;
   upcomingEventsCount: number;
   firstChildId: string | null;
@@ -13,6 +14,12 @@ export interface ParentOnboardingContext {
   pendingFormsEnrollment: {
     childId: string;
     enrollmentId: string;
+  } | null;
+  /** Unpaid card checkout that must finish before forms open. */
+  pendingPaymentEnrollment: {
+    childId: string;
+    enrollmentId: string;
+    eventId: string;
   } | null;
 }
 
@@ -66,16 +73,31 @@ export async function fetchParentOnboardingContext(
     childIds.length > 0
       ? client
           .from("enrollments")
-          .select("id, user_id, intake_form_completed_at", { count: "exact" })
+          .select("id, user_id, event_id, status, intake_form_completed_at")
           .in("user_id", childIds)
           .neq("status", "cancelled")
-      : Promise.resolve({ data: [], count: 0 }),
+      : Promise.resolve({ data: [] as Array<{
+          id: string;
+          user_id: string;
+          event_id: string;
+          status: string;
+          intake_form_completed_at: string | null;
+        }> }),
   ]);
 
   const enrollments = enrollmentResult.data ?? [];
-  const childEnrollmentCount = enrollmentResult.count ?? enrollments.length;
+  const confirmedEnrollments = enrollments.filter(
+    (enrollment) => enrollment.status !== "pending_payment",
+  );
+  const childEnrollmentCount = confirmedEnrollments.length;
 
-  const pendingEnrollment = enrollments.find(
+  const pendingPayment = enrollments.find(
+    (enrollment) =>
+      enrollment.status === "pending_payment" && childIds.includes(enrollment.user_id),
+  );
+
+  // Forms only after payment succeeds — never point parents at forms for unpaid seats.
+  const pendingEnrollment = confirmedEnrollments.find(
     (enrollment) =>
       enrollment.intake_form_completed_at == null && childIds.includes(enrollment.user_id),
   );
@@ -92,10 +114,21 @@ export async function fetchParentOnboardingContext(
           enrollmentId: pendingEnrollment.id,
         }
       : null,
+    pendingPaymentEnrollment: pendingPayment
+      ? {
+          childId: pendingPayment.user_id,
+          enrollmentId: pendingPayment.id,
+          eventId: pendingPayment.event_id,
+        }
+      : null,
   };
 }
 
 export function shouldShowParentOnboarding(context: ParentOnboardingContext): boolean {
+  if (context.pendingPaymentEnrollment !== null) {
+    return true;
+  }
+
   if (context.childEnrollmentCount === 0) {
     return true;
   }

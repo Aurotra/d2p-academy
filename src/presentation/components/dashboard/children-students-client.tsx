@@ -157,13 +157,14 @@ export function ChildrenStudentsClient({
   const [addOpen, setAddOpen] = useState(false);
   const [resetTarget, setResetTarget] = useState<ChildStudent | null>(null);
   const [enrollTarget, setEnrollTarget] = useState<ChildStudent | null>(null);
+  const [enrollEventIdOverride, setEnrollEventIdOverride] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   function openEnrollForStudent(student: ChildStudent) {
     if (!isChildProfileReadyForEnrollment(student.profileProgress)) {
       router.push(
         buildChildProfileForEnrollPath(student.id, {
-          eventId: pendingEventId || undefined,
+          eventId: enrollEventIdOverride || pendingEventId || undefined,
         }),
       );
       return;
@@ -364,10 +365,25 @@ export function ChildrenStudentsClient({
                                     </>
                                   ) : null}
                                   {item.status === "pending_payment" ? (
-                                    <p className="mt-1 text-xs font-medium text-amber-900">
-                                      Ödeme tamamlanmalı. Kaydı yeniden deneyerek ödemeye
-                                      dönebilirsiniz.
-                                    </p>
+                                    <div className="mt-2 space-y-2">
+                                      <p className="text-xs font-medium text-amber-900">
+                                        Ödeme tamamlanmalı. Formlar ödeme sonrası açılır.
+                                      </p>
+                                      <Button
+                                        type="button"
+                                        variant="outline"
+                                        className="h-8 px-3 text-xs"
+                                        onClick={() => {
+                                          const matchedEvent = upcomingEvents.find(
+                                            (event) => event.title === item.title,
+                                          );
+                                          setEnrollEventIdOverride(matchedEvent?.id ?? null);
+                                          openEnrollForStudent(student);
+                                        }}
+                                      >
+                                        Ödemeyi tamamla
+                                      </Button>
+                                    </div>
                                   ) : null}
                                   {item.status !== "cancelled" &&
                                   item.status !== "pending_payment" &&
@@ -545,9 +561,13 @@ export function ChildrenStudentsClient({
         <EnrollStudentDialog
           student={enrollTarget}
           events={upcomingEvents}
-          initialEventId={pendingEventId || undefined}
-          onClose={() => setEnrollTarget(null)}
+          initialEventId={enrollEventIdOverride || pendingEventId || undefined}
+          onClose={() => {
+            setEnrollTarget(null);
+            setEnrollEventIdOverride(null);
+          }}
           onEnrolled={(eventTitle, alreadyEnrolled) => {
+            setEnrollEventIdOverride(null);
             if (!alreadyEnrolled) {
               setStudents((prev) =>
                 prev.map((item) => {

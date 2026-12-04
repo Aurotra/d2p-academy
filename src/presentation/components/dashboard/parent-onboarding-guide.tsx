@@ -18,10 +18,25 @@ interface OnboardingStep {
   actionLabel?: string;
 }
 
+function buildPaymentResumeHref(context: ParentOnboardingContext): string {
+  const pending = context.pendingPaymentEnrollment;
+  if (!pending) {
+    return "/dashboard/children?enroll=1";
+  }
+
+  const params = new URLSearchParams({
+    enroll: "1",
+    eventId: pending.eventId,
+    studentId: pending.childId,
+  });
+  return `/dashboard/children?${params.toString()}`;
+}
+
 function resolveSteps(context: ParentOnboardingContext): OnboardingStep[] {
   const hasChild = context.childrenCount > 0;
   const profileComplete = !hasChild || context.firstChildProfileComplete;
-  const hasEnrollment = context.childEnrollmentCount > 0;
+  const hasConfirmedEnrollment = context.childEnrollmentCount > 0;
+  const paymentPending = context.pendingPaymentEnrollment !== null;
   const formsPending = context.pendingFormsEnrollment !== null;
   const hasEvents = context.upcomingEventsCount > 0;
 
@@ -33,19 +48,29 @@ function resolveSteps(context: ParentOnboardingContext): OnboardingStep[] {
       : "current";
   const eventsStatus: StepStatus = !profileComplete
     ? "upcoming"
-    : hasEnrollment
+    : hasConfirmedEnrollment || paymentPending
       ? "done"
       : "current";
-  const enrollStatus: StepStatus = !profileComplete
-    ? "upcoming"
-    : hasEnrollment
-      ? "done"
-      : "upcoming";
-  const formsStatus: StepStatus = !hasEnrollment
-    ? "upcoming"
-    : formsPending
-      ? "current"
-      : "done";
+
+  let enrollStatus: StepStatus;
+  if (!profileComplete) {
+    enrollStatus = "upcoming";
+  } else if (paymentPending) {
+    enrollStatus = "current";
+  } else if (hasConfirmedEnrollment) {
+    enrollStatus = "done";
+  } else {
+    enrollStatus = "upcoming";
+  }
+
+  let formsStatus: StepStatus;
+  if (!hasConfirmedEnrollment || paymentPending) {
+    formsStatus = "upcoming";
+  } else if (formsPending) {
+    formsStatus = "current";
+  } else {
+    formsStatus = "done";
+  }
 
   const profileHref = context.firstChildId
     ? `/dashboard/children/${context.firstChildId}/profile`
@@ -82,12 +107,13 @@ function resolveSteps(context: ParentOnboardingContext): OnboardingStep[] {
     },
     {
       id: "enroll",
-      title: "Çocuğu etkinliğe kaydedin",
-      description:
-        "Çocuk hesapları sayfasında «Etkinliğe kaydet» ile program seçin. Kayıt sonrası katılımcı formları açılır.",
+      title: paymentPending ? "Ödemeyi tamamlayın" : "Çocuğu etkinliğe kaydedin",
+      description: paymentPending
+        ? "Kayıt başlatıldı ancak ödeme henüz tamamlanmadı. Formlar ödeme sonrası açılır; buradan güvenli ödeme adımına devam edin."
+        : "Çocuk hesapları sayfasında «Etkinliğe kaydet» ile program seçin. Kartla ödemeli etkinliklerde önce ödeme, ardından katılımcı formları açılır.",
       status: enrollStatus,
-      href: "/dashboard/children?enroll=1",
-      actionLabel: "Etkinliğe kaydet",
+      href: paymentPending ? buildPaymentResumeHref(context) : "/dashboard/children?enroll=1",
+      actionLabel: paymentPending ? "Ödemeye dön" : "Etkinliğe kaydet",
     },
     {
       id: "forms",
@@ -133,6 +159,7 @@ export function ParentOnboardingGuide({ context }: ParentOnboardingGuideProps) {
   const steps = resolveSteps(context);
   const currentStep = steps.find((step) => step.status === "current") ?? steps[0];
   const completedCount = steps.filter((step) => step.status === "done").length;
+  const paymentPending = context.pendingPaymentEnrollment !== null;
 
   return (
     <div className="rounded-[2rem] border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-surface-section p-6 shadow-sm sm:p-8">
@@ -144,9 +171,11 @@ export function ParentOnboardingGuide({ context }: ParentOnboardingGuideProps) {
           <h2 className="mt-2 text-2xl font-bold text-navy-950">
             {context.childrenCount === 0
               ? "Önce çocuk hesabı ekleyelim"
-              : context.childEnrollmentCount === 0
-                ? "Çocuğunuzu etkinliğe kaydetmeye hazırlanalım"
-                : "Kayıt tamam — formları bitirmeniz gerekiyor"}
+              : paymentPending
+                ? "Ödeme tamamlanmalı — formlar sonra açılır"
+                : context.childEnrollmentCount === 0
+                  ? "Çocuğunuzu etkinliğe kaydetmeye hazırlanalım"
+                  : "Kayıt tamam — formları bitirmeniz gerekiyor"}
           </h2>
           <p className="mt-2 text-sm leading-6 text-muted">
             Veli hesabı yalnızca panel erişimi içindir. Etkinlik kaydı ve formlar çocuğunuzun

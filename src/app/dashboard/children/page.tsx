@@ -30,10 +30,17 @@ import { buildPendingFormsReminders } from "@/shared/utils/pending-forms-reminde
 export default async function DashboardChildrenPage({
   searchParams,
 }: {
-  searchParams: Promise<{ enroll?: string; eventId?: string }>;
+  searchParams: Promise<{
+    enroll?: string;
+    eventId?: string;
+    studentId?: string;
+    paymentRequired?: string;
+  }>;
 }) {
   const query = await searchParams;
   const pendingEventId = query.eventId?.trim() ?? "";
+  const pendingStudentId = query.studentId?.trim() ?? "";
+  const paymentRequiredNotice = query.paymentRequired === "1";
   const enrollIntent = query.enroll === "1";
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
@@ -196,13 +203,20 @@ export default async function DashboardChildrenPage({
     }),
   );
 
+  const requestedStudent =
+    enrollIntent && pendingStudentId
+      ? students.find((student) => student.id === pendingStudentId)
+      : undefined;
+
   const autoEnrollStudentId =
     enrollIntent && students.length > 0
-      ? (students.filter((student) => isChildProfileReadyForEnrollment(student.profileProgress))
-          .length === 1
+      ? requestedStudent && isChildProfileReadyForEnrollment(requestedStudent.profileProgress)
+        ? requestedStudent.id
+        : students.filter((student) => isChildProfileReadyForEnrollment(student.profileProgress))
+              .length === 1
           ? students.find((student) => isChildProfileReadyForEnrollment(student.profileProgress))
               ?.id
-          : undefined)
+          : undefined
       : undefined;
 
   const pendingForms = buildPendingFormsReminders(
@@ -260,6 +274,19 @@ export default async function DashboardChildrenPage({
             .
           </p>
         </div>
+
+        {paymentRequiredNotice ? (
+          <div
+            className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-950"
+            role="status"
+          >
+            <p className="font-semibold">Önce ödemeyi tamamlayın</p>
+            <p className="mt-1 text-amber-900/90">
+              Katılımcı formları ödeme onayından sonra açılır. Aşağıdaki kayıt penceresinden veya
+              başlangıç rehberindeki «Ödemeye dön» ile güvenli ödeme adımına devam edin.
+            </p>
+          </div>
+        ) : null}
 
         {showOnboarding ? (
           <div className="mt-8">
