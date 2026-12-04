@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -140,6 +141,12 @@ export function InstructorLoginForm() {
           placeholder="••••••••"
           required
         />
+
+        <p className="text-right text-sm">
+          <Link href="/sifremi-unuttum" className="font-semibold text-secondary hover:text-secondary-hover">
+            Şifremi unuttum
+          </Link>
+        </p>
 
         {error ? (
           <div

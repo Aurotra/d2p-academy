@@ -30,6 +30,8 @@ export const WHATSAPP_SUPPORT_MESSAGES = {
   register:
     "Merhaba, D2P Academy veli kaydı sırasında yardıma ihtiyacım var. Sorunumu paylaşmak istiyorum.",
   login: "Merhaba, D2P Academy giriş işlemi sırasında yardıma ihtiyacım var.",
+  "forgot-password":
+    "Merhaba, D2P Academy şifremi unuttum / sıfırlama maili konusunda yardıma ihtiyacım var.",
   confirm: "Merhaba, D2P Academy e-posta onayı konusunda yardıma ihtiyacım var.",
 } as const;
 

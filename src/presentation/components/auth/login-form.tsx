@@ -24,9 +24,14 @@ export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
+    if (searchParams.get("reset") === "1") {
+      setNotice("Şifreniz güncellendi. Yeni şifrenizle giriş yapabilirsiniz.");
+    }
+
     const queryError = searchParams.get("error");
     if (queryError) {
       setError(mapAuthQueryErrorToTurkish(queryError) ?? AUTH_CALLBACK_ERROR_NOTICE);
@@ -119,6 +124,21 @@ export function LoginForm() {
           placeholder="••••••••"
           required
         />
+
+        <p className="text-right text-sm">
+          <Link href="/sifremi-unuttum" className="font-semibold text-secondary hover:text-secondary-hover">
+            Şifremi unuttum
+          </Link>
+        </p>
+
+        {notice ? (
+          <div
+            className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 px-5 py-4 text-sm leading-6 text-emerald-950"
+            role="status"
+          >
+            {notice}
+          </div>
+        ) : null}
 
         {error ? (
           <div

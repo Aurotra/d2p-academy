@@ -81,11 +81,21 @@ export function AuthHashHandler() {
       }
 
       const url = new URL(window.location.href);
-      const nextPath = sanitizeRedirectPath(url.searchParams.get("next"));
+      const hashType = hashParams.get("type");
+      const nextPath =
+        hashType === "recovery"
+          ? "/sifre-yenile"
+          : sanitizeRedirectPath(url.searchParams.get("next"));
       cleanUrlHash();
       window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
 
-      if (pathname === "/login" || pathname === "/register" || pathname === "/") {
+      if (
+        hashType === "recovery" ||
+        pathname === "/login" ||
+        pathname === "/register" ||
+        pathname === "/" ||
+        pathname === "/sifremi-unuttum"
+      ) {
         router.replace(nextPath);
       } else {
         router.refresh();

@@ -44,6 +44,11 @@ function authCallbackHashFallbackResponse(): NextResponse {
       var params = new URLSearchParams(hash.replace(/^#/, ""));
 
       if (params.get("access_token")) {
+        var type = params.get("type") || "";
+        if (type === "recovery") {
+          window.location.replace("/sifre-yenile" + hash);
+          return;
+        }
         window.location.replace("/login" + (window.location.search || "") + hash);
         return;
       }
