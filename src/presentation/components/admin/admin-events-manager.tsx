@@ -418,6 +418,9 @@ function EventActionBar({
           </Button>
         ) : null}
         <AdminActionLink href={`/admin/enrollments?event_id=${event.id}`}>Kayıtlar / Çıkar</AdminActionLink>
+        <AdminActionLink href={`/admin/katilimci-listesi?event_id=${event.id}`}>
+          Katılımcı listesi
+        </AdminActionLink>
         <AdminActionLink href={`/admin/events/${event.id}/attendance`}>Yoklama</AdminActionLink>
         {event.instructorIds.length > 0 ? (
           <Button

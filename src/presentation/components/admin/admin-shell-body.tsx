@@ -26,6 +26,7 @@ const navItems: NavItem[] = [
   { href: "/admin/events", label: "Etkinlikler" },
   { href: "/admin/instructors", label: "Eğitmenler" },
   { href: "/admin/enrollments", label: "Etkinlik Kayıtları" },
+  { href: "/admin/katilimci-listesi", label: "Katılımcı Listesi" },
   { href: "/admin/payments", label: "Ödemeler", countKey: "stuckCardPayments" },
   { href: "/admin/store-orders", label: "Mağaza Siparişleri", countKey: "storeOrdersPaid" },
   { href: "/admin/reports", label: "Raporlar" },

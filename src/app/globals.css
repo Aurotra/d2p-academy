@@ -464,6 +464,32 @@ body {
     line-height: 1.3 !important;
   }
 
+  .roster-print-root {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .roster-print-root table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 9pt !important;
+  }
+
+  .roster-print-root th,
+  .roster-print-root td {
+    border: 1px solid #cbd5e1 !important;
+    padding: 2.5mm 2mm !important;
+    vertical-align: top !important;
+  }
+
+  .roster-print-root a {
+    color: #0f172a !important;
+    text-decoration: none !important;
+  }
+
   * {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;

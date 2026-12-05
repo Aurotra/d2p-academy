@@ -274,6 +274,21 @@ export default async function AdminEnrollmentsPage({ searchParams }: AdminEnroll
             </Link>
           ) : null}
           {eventId ? (
+            <Link
+              href={`/admin/katilimci-listesi?event_id=${encodeURIComponent(eventId)}`}
+              className="text-sm font-semibold text-document-primary hover:underline"
+            >
+              Katılımcı / acil durum listesi →
+            </Link>
+          ) : (
+            <Link
+              href="/admin/katilimci-listesi"
+              className="text-sm font-semibold text-document-primary hover:underline"
+            >
+              Katılımcı / acil durum listesi →
+            </Link>
+          )}
+          {eventId ? (
             <Link href="/admin/enrollments" className="text-sm font-semibold text-muted hover:underline">
               Tüm kayıtları göster
             </Link>

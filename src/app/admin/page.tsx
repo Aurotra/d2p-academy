@@ -45,6 +45,14 @@ const categories: AdminCategory[] = [
         badge: "bg-teal-200/70 text-teal-800",
       },
       {
+        href: "/admin/katilimci-listesi",
+        title: "Katılımcı Listesi",
+        description:
+          "Eğitime giderken basılacak acil durum listesi: çocuk, cinsiyet, veli adı ve telefon.",
+        tone: "border-cyan-200 bg-cyan-100 text-cyan-950 hover:bg-cyan-50",
+        badge: "bg-cyan-200/70 text-cyan-900",
+      },
+      {
         href: "/admin/forms",
         title: "Formlar",
         description: "Tanışma, onaylar ve test formlarını görüntüleyin; PDF çıktısı alın.",
