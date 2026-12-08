@@ -19,12 +19,14 @@ interface CertificatePdfSourceRow {
   events:
     | {
         title: string;
+        program_code: string | null;
         location_name: string | null;
         is_online: boolean;
         event_instructors: InstructorAssignmentRow[] | null;
       }
     | {
         title: string;
+        program_code: string | null;
         location_name: string | null;
         is_online: boolean;
         event_instructors: InstructorAssignmentRow[] | null;
@@ -72,21 +74,37 @@ function buildTemplateData(row: CertificatePdfSourceRow): CertificateTemplateDat
   const profile = pickOne(row.profiles);
   const event = pickOne(row.events);
   const eventTitle = event?.title ?? "Eğitim Programı";
-  const isDiscovery = eventTitle.toLowerCase().includes("discovery");
+  const programCode = (event?.program_code ?? "").trim().toUpperCase();
+  const isFnk = programCode === "FNK";
+  const isDiscovery = !isFnk && eventTitle.toLowerCase().includes("discovery");
 
   return {
     certificateCode: row.certificate_code,
     studentName: profile?.full_name ?? "Öğrenci",
-    programName: isDiscovery ? "Discovery Camp" : eventTitle,
-    workshopName: isDiscovery ? "Discovery Camp Workshop" : eventTitle,
-    durationHours: "6",
-    programSubtitle: isDiscovery ? "Explorer" : "Program",
-    badgeName: isDiscovery ? "Discovery Explorer" : "Katılım Rozeti",
+    programName: isFnk
+      ? "Fennec Duko Hibrit Atölye"
+      : isDiscovery
+        ? "Discovery Camp"
+        : eventTitle,
+    workshopName: isFnk
+      ? "Fennec Duko Workshop"
+      : isDiscovery
+        ? "Discovery Camp Workshop"
+        : eventTitle,
+    durationHours: isFnk ? "8" : "6",
+    programSubtitle: isFnk ? "Maker" : isDiscovery ? "Explorer" : "Program",
+    badgeName: isFnk
+      ? "Fennec Maker"
+      : isDiscovery
+        ? "Discovery Explorer"
+        : "Katılım Rozeti",
     issueDate: formatIssueDate(row.issued_at),
     locationName: resolveLocationLabel(event),
     instructorName: resolveInstructorNames(event?.event_instructors),
     instructorTitle: "ATH Mühendislik - D2P Academy",
-    badgeImageUrl: `${SITE_URL}/badges/discovery-explorer.png`,
+    badgeImageUrl: isFnk
+      ? `${SITE_URL}/badges/fennec-maker.png`
+      : `${SITE_URL}/badges/discovery-explorer.png`,
     verificationUrl: `${SITE_URL}/dogrula/${encodeURIComponent(row.certificate_code)}`,
   };
 }
@@ -105,6 +123,7 @@ export async function issueCertificatePdf(
       profiles ( full_name ),
       events (
         title,
+        program_code,
         location_name,
         is_online,
         event_instructors (

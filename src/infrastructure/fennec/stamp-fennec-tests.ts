@@ -62,9 +62,27 @@ export async function stampFennecPostTestIfNeeded(params: {
   }
 
   try {
-    await params.serviceClient.rpc("try_auto_issue_fnk_certificate", {
-      p_student_id: params.studentId,
-    });
+    const { data: certificate, error: issueError } = await params.serviceClient.rpc(
+      "try_auto_issue_fnk_certificate",
+      { p_student_id: params.studentId },
+    );
+
+    if (issueError) {
+      console.error("[stamp fennec certificate]", issueError.message);
+      return;
+    }
+
+    const certificateId =
+      certificate && typeof certificate === "object" && "id" in certificate
+        ? String((certificate as { id?: string }).id ?? "")
+        : "";
+
+    if (certificateId) {
+      const { issueCertificatePdf } = await import(
+        "@/infrastructure/certificates/issue-certificate-pdf"
+      );
+      await issueCertificatePdf(params.serviceClient, certificateId);
+    }
   } catch (issueError) {
     console.error("[stamp fennec certificate]", issueError);
   }

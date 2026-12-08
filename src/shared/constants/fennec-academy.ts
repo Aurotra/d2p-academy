@@ -38,3 +38,7 @@ export const FENNEC_PRODUCT = {
     "Tamamlayınca D2P-FNK sertifikası",
   ],
 } as const;
+
+/** Display titles for FNK surveys (reuse existing survey_responses dimensions). */
+export const FENNEC_PRE_TEST_TITLE = "Fennec Duko Başlangıç Değerlendirmesi";
+export const FENNEC_POST_TEST_TITLE = "Fennec Duko Bitirme Değerlendirmesi";
