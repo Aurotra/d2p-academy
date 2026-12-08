@@ -10,6 +10,10 @@ import {
   markPaymentFailed,
 } from "@/infrastructure/payments/start-paid-enrollment-checkout";
 import {
+  finalizeFennecOrderPaid,
+  markFennecOrderFailed,
+} from "@/infrastructure/fennec/finalize-fennec-order";
+import {
   finalizeStoreOrderPaid,
   markStoreOrderFailed,
 } from "@/infrastructure/store/finalize-store-order";
@@ -119,6 +123,48 @@ export async function POST(request: Request) {
       });
     } catch (error) {
       console.error("[paytr callback mark failed]", error);
+    }
+
+    return ok();
+  }
+
+  const { data: fennecOrder } = await serviceClient
+    .from("fennec_kit_orders")
+    .select("id, payment_status, access_granted")
+    .eq("provider", "paytr")
+    .eq("provider_conversation_id", notification.merchantOid)
+    .maybeSingle();
+
+  if (fennecOrder) {
+    if (fennecOrder.payment_status === "paid" && fennecOrder.access_granted) {
+      return ok();
+    }
+
+    if (notification.status === "success") {
+      try {
+        await finalizeFennecOrderPaid({
+          serviceClient,
+          orderId: fennecOrder.id,
+          providerPaymentId: notification.merchantOid,
+          raw: notification.raw,
+          paymentAmountRaw: notification.raw.payment_amount,
+          totalAmountRaw: notification.totalAmount,
+        });
+      } catch (error) {
+        console.error("[paytr callback fennec finalize]", error);
+        return fail("fennec finalize failed", 500);
+      }
+      return ok();
+    }
+
+    try {
+      await markFennecOrderFailed({
+        serviceClient,
+        orderId: fennecOrder.id,
+        raw: notification.raw,
+      });
+    } catch (error) {
+      console.error("[paytr callback fennec mark failed]", error);
     }
 
     return ok();

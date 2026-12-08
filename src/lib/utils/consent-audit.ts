@@ -27,3 +27,15 @@ export function mapConsentToColumns(
     [`${prefix}_version`]: audit.version,
   };
 }
+
+/** Fennec kit order consent columns all use `{prefix}_accepted_at`. */
+export function mapFennecConsentToColumns(
+  prefix: "distance_sales" | "pre_information" | "kvkk",
+  audit: ConsentAuditFields,
+): Record<string, string | null> {
+  return {
+    [`${prefix}_accepted_at`]: audit.accepted_at,
+    [`${prefix}_ip`]: audit.ip,
+    [`${prefix}_version`]: audit.version,
+  };
+}

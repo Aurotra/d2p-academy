@@ -3,6 +3,8 @@ export const FENNEC_SHADOW_EVENT_ID = "f01ec001-d00a-4f00-a001-000000000001";
 export const FENNEC_COURSE_ID = "f01ec001-c0a0-4f00-a001-000000000001";
 export const FENNEC_COURSE_SLUG = "fennec-duko-atolyesi";
 export const FENNEC_PROGRAM_CODE = "FNK";
+export const FENNEC_PRODUCT_SLUG = "fennec-duko-kiti";
+export const FENNEC_PRODUCT_PATH = `/urunler/${FENNEC_PRODUCT_SLUG}`;
 
 export const FENNEC_KIT_VARIANTS = {
   standard: {
@@ -22,3 +24,17 @@ export type FennecKitVariantId = keyof typeof FENNEC_KIT_VARIANTS;
 export function fennecKitAmountTryCents(variant: FennecKitVariantId): number {
   return FENNEC_KIT_VARIANTS[variant].amountTryCents;
 }
+
+export const FENNEC_PRODUCT = {
+  slug: FENNEC_PRODUCT_SLUG,
+  title: "Fennec Duko Kiti",
+  subtitle: "Hibrit STEM Atölyesi",
+  description:
+    "Evde kurulan Fennec Duko kiti ve 4 haftalık online STEM atölyesi. Ön test, haftalık videolar, kontrol listeleri ve bitirme değerlendirmesiyle tamamlanır; başarıda D2P-FNK sertifikası üretilir.",
+  highlights: [
+    "Fennec Duko fiziksel kit + kargo",
+    "4 haftalık sıralı online atölye",
+    "Ön Test ve Son Test zorunlu",
+    "Tamamlayınca D2P-FNK sertifikası",
+  ],
+} as const;
