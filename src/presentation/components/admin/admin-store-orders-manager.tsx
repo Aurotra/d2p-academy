@@ -17,6 +17,7 @@ const STATUS_FILTERS: Array<{ value: "" | StoreOrderStatus; label: string }> = [
   { value: "completed", label: "Tamamlandı" },
   { value: "pending_payment", label: "Ödeme bekliyor" },
   { value: "failed", label: "Başarısız" },
+  { value: "admin_review", label: "Admin inceleme" },
   { value: "cancelled", label: "İptal" },
   { value: "refunded", label: "İade" },
 ];

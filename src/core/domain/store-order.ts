@@ -6,7 +6,8 @@ export type StoreOrderStatus =
   | "completed"
   | "failed"
   | "cancelled"
-  | "refunded";
+  | "refunded"
+  | "admin_review";
 
 export const STORE_ORDER_STATUS_LABELS: Record<StoreOrderStatus, string> = {
   pending_payment: "Ödeme bekleniyor",
@@ -17,6 +18,7 @@ export const STORE_ORDER_STATUS_LABELS: Record<StoreOrderStatus, string> = {
   failed: "Ödeme başarısız",
   cancelled: "İptal",
   refunded: "İade edildi",
+  admin_review: "Admin inceleme",
 };
 
 export const STORE_ORDER_FULFILLMENT_STATUSES: readonly StoreOrderStatus[] = [

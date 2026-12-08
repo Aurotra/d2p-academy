@@ -190,6 +190,8 @@ export async function POST(request: Request) {
     return ok();
   }
 
+  // admin_review still accepts a corrected success callback re-check via finalize.
+
   if (notification.status === "success") {
     try {
       await finalizeStoreOrderPaid({
@@ -197,6 +199,8 @@ export async function POST(request: Request) {
         orderId: storeOrder.id,
         providerPaymentId: notification.merchantOid,
         raw: notification.raw,
+        paymentAmountRaw: notification.raw.payment_amount,
+        totalAmountRaw: notification.totalAmount,
       });
     } catch (error) {
       console.error("[paytr callback store finalize]", error);
