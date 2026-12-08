@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildContentSecurityPolicy,
   isCardCheckoutPath,
+  isFennecAcademyPath,
   isSekilDedektifiAppPath,
   isTasarimAppPath,
   isWorkshopAppPath,
@@ -40,6 +41,14 @@ describe("isWorkshopAppPath", () => {
     expect(isWorkshopAppPath("/tasarim")).toBe(true);
     expect(isWorkshopAppPath("/sekil-dedektifi/")).toBe(true);
     expect(isWorkshopAppPath("/dashboard")).toBe(false);
+  });
+});
+
+describe("isFennecAcademyPath", () => {
+  it("matches akademi routes", () => {
+    expect(isFennecAcademyPath("/akademi")).toBe(true);
+    expect(isFennecAcademyPath("/akademi/fennec-duko-atolyesi")).toBe(true);
+    expect(isFennecAcademyPath("/urunler/fennec-duko-kiti")).toBe(false);
   });
 });
 
@@ -81,5 +90,14 @@ describe("buildContentSecurityPolicy", () => {
     expect(csp).toContain("script-src 'self' 'unsafe-inline'");
     expect(csp).not.toContain("'strict-dynamic'");
     expect(csp).not.toContain("nonce-testnonce");
+  });
+
+  it("allows YouTube nocookie embeds on Fennec academy paths", () => {
+    const csp = buildContentSecurityPolicy("testnonce", {
+      pathname: "/akademi/fennec-duko-atolyesi",
+    });
+
+    expect(csp).toContain("https://www.youtube-nocookie.com");
+    expect(csp).toContain("https://www.youtube.com");
   });
 });

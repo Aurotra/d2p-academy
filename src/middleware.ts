@@ -12,6 +12,7 @@ import {
 import { profileHasInstructorCapability } from "@/infrastructure/auth/instructor-capability";
 import {
   buildContentSecurityPolicy,
+  isFennecAcademyPath,
   isWorkshopAppPath,
 } from "@/shared/config/security-headers";
 import { createCspNonce, CSP_NONCE_HEADER } from "@/shared/config/csp-nonce";
@@ -59,6 +60,7 @@ function isAuthProtectedPath(pathname: string): boolean {
     pathname.startsWith("/instructor") ||
     pathname.startsWith("/student-dashboard") ||
     isWorkshopAppPath(pathname) ||
+    isFennecAcademyPath(pathname) ||
     pathname === "/login" ||
     pathname === "/register" ||
     pathname === "/instructor-login"
@@ -71,8 +73,8 @@ async function handleAuthMiddleware(
 ): Promise<NextResponse> {
   const pathname = request.nextUrl.pathname;
 
-  // Workshop apps (Tasarım, Şekil Dedektifi): veli (Supabase) veya öğrenci (JWT)
-  if (isWorkshopAppPath(pathname)) {
+  // Workshop apps + Fennec academy: veli (Supabase) veya öğrenci (JWT)
+  if (isWorkshopAppPath(pathname) || isFennecAcademyPath(pathname)) {
     const token = request.cookies.get(STUDENT_SESSION_COOKIE)?.value;
     const studentPayload = token ? await verifyStudentSession(token) : null;
     const studentOk = studentPayload
@@ -104,9 +106,11 @@ async function handleAuthMiddleware(
     }
 
     const from = request.nextUrl.searchParams.get("from");
-    const appPath = pathname.startsWith("/sekil-dedektifi")
-      ? "/sekil-dedektifi"
-      : "/tasarim";
+    const appPath = isFennecAcademyPath(pathname)
+      ? pathname
+      : pathname.startsWith("/sekil-dedektifi")
+        ? "/sekil-dedektifi"
+        : "/tasarim";
     const loginUrl = request.nextUrl.clone();
     if (from === "student") {
       loginUrl.pathname = "/student-login";
@@ -115,7 +119,7 @@ async function handleAuthMiddleware(
       loginUrl.pathname = "/instructor-login";
       loginUrl.searchParams.set("redirectTo", `${appPath}?from=instructor`);
     } else {
-      loginUrl.pathname = "/login";
+      loginUrl.pathname = from === "student" ? "/student-login" : "/login";
       loginUrl.searchParams.set(
         "redirectTo",
         from ? `${appPath}?from=${from}` : appPath,

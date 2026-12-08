@@ -27,6 +27,7 @@ import {
 } from "@/shared/utils/enrollment-attendance";
 import { normalizeTotalLessonCount } from "@/shared/utils/event-lesson-schedule";
 import { assignEnrollmentStudentCodeWithFallback } from "@/infrastructure/certificates/assign-enrollment-student-code";
+import { FENNEC_COURSE_ID, FENNEC_PROGRAM_CODE } from "@/shared/constants/fennec-academy";
 
 function asRecord(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
@@ -91,8 +92,31 @@ interface EnrollmentOwnerRow {
     | null;
 }
 
+function enrollmentProgramCode(enrollment: EnrollmentOwnerRow): string {
+  const event = Array.isArray(enrollment.events) ? enrollment.events[0] : enrollment.events;
+  return (event?.program_code ?? "").trim().toUpperCase();
+}
+
+function isFnkEnrollmentRow(enrollment: EnrollmentOwnerRow): boolean {
+  return enrollmentProgramCode(enrollment) === FENNEC_PROGRAM_CODE;
+}
+
 export class SupabaseParticipantFormsRepository {
   constructor(private readonly client: SupabaseClient) {}
+
+  private async areFnkWeeksComplete(studentId: string): Promise<boolean> {
+    const flags = await Promise.all(
+      [1, 2, 3, 4].map(async (week) => {
+        const { data } = await this.client.rpc("is_fennec_week_complete", {
+          p_student_id: studentId,
+          p_course_id: FENNEC_COURSE_ID,
+          p_week_number: week,
+        });
+        return Boolean(data);
+      }),
+    );
+    return flags.every(Boolean);
+  }
 
   private async countPresentSessions(enrollmentId: string): Promise<number> {
     const { data, error } = await this.client.rpc("count_enrollment_present_sessions", {
@@ -226,10 +250,16 @@ export class SupabaseParticipantFormsRepository {
       ]);
 
     const event = Array.isArray(enrollment.events) ? enrollment.events[0] : enrollment.events;
-    const postTestUnlocked = isPostTestUnlocked({
+    const fnk = isFnkEnrollmentRow(enrollment);
+    let postTestUnlocked = isPostTestUnlocked({
       postTestUnlockedAt: enrollment.post_test_unlocked_at,
       postTestDeadlineAt: enrollment.post_test_deadline_at,
     });
+    if (fnk) {
+      postTestUnlocked =
+        Boolean(enrollment.post_test_unlocked_at) ||
+        (await this.areFnkWeeksComplete(userId));
+    }
     const gradeLevel = profile.grade_level ?? "";
     const [presentCount, sessionCount] = await Promise.all([
       this.countPresentSessions(enrollmentId),
@@ -275,8 +305,8 @@ export class SupabaseParticipantFormsRepository {
       preTestCompletedAt: enrollment.pre_test_completed_at,
       postTestCompletedAt: enrollment.post_test_completed_at,
       gradeLevel,
-      requiresPreTest: requiresPreTest(gradeLevel),
-      requiresSurveys: requiresD2pTpsSurveys(gradeLevel),
+      requiresPreTest: fnk ? true : requiresPreTest(gradeLevel),
+      requiresSurveys: fnk ? true : requiresD2pTpsSurveys(gradeLevel),
       profilePrefill: {
         fullName: profile.full_name ?? "",
         gender: profile.gender ?? "",
@@ -338,6 +368,8 @@ export class SupabaseParticipantFormsRepository {
       ? enrollment.profiles[0]
       : enrollment.profiles;
     const gradeLevel = profile?.grade_level ?? "";
+    const fnk =
+      (event?.program_code ?? "").trim().toUpperCase() === FENNEC_PROGRAM_CODE;
 
     const [
       { data: consents },
@@ -414,8 +446,8 @@ export class SupabaseParticipantFormsRepository {
       studentEmail: profile?.email ?? "—",
       studentCode: enrollment.student_code,
       gradeLevel,
-      requiresPreTest: requiresPreTest(gradeLevel),
-      requiresSurveys: requiresD2pTpsSurveys(gradeLevel),
+      requiresPreTest: fnk ? true : requiresPreTest(gradeLevel),
+      requiresSurveys: fnk ? true : requiresD2pTpsSurveys(gradeLevel),
       intakeFormCompletedAt: enrollment.intake_form_completed_at,
       preTestCompletedAt: enrollment.pre_test_completed_at,
       postTestCompletedAt: enrollment.post_test_completed_at,
@@ -580,7 +612,8 @@ export class SupabaseParticipantFormsRepository {
     userId: string,
     input: SurveyDimensionsInput | null,
   ): Promise<{ skippedSurvey: boolean }> {
-    await this.requireOwnedEnrollment(enrollmentId, userId);
+    const enrollment = await this.requireOwnedEnrollment(enrollmentId, userId);
+    const fnk = isFnkEnrollmentRow(enrollment);
 
     const { data: profile, error: profileError } = await this.client
       .from("profiles")
@@ -592,7 +625,7 @@ export class SupabaseParticipantFormsRepository {
       throw new Error("Sınıf bilgisi okunamadı.");
     }
 
-    const requiresSurvey = requiresPreTest(profile.grade_level);
+    const requiresSurvey = fnk ? true : requiresPreTest(profile.grade_level);
     const skippedSurvey = !requiresSurvey;
 
     if (requiresSurvey) {
@@ -642,15 +675,22 @@ export class SupabaseParticipantFormsRepository {
     input: SubmitPostTestInput,
   ): Promise<{ ok: true }> {
     const enrollment = await this.requireOwnedEnrollment(enrollmentId, userId);
+    const fnk = isFnkEnrollmentRow(enrollment);
 
-    const postTestUnlocked = isPostTestUnlocked({
+    let postTestUnlocked = isPostTestUnlocked({
       postTestUnlockedAt: enrollment.post_test_unlocked_at,
       postTestDeadlineAt: enrollment.post_test_deadline_at,
     });
+    if (fnk) {
+      postTestUnlocked =
+        Boolean(enrollment.post_test_unlocked_at) || (await this.areFnkWeeksComplete(userId));
+    }
 
     if (!postTestUnlocked) {
       throw new Error(
-        "Son test henüz açılmadı. Eğitmen zorunlu ders yoklamasını tamamladığında bu adım açılır.",
+        fnk
+          ? "Son test henüz açılmadı. Dört haftalık atölyeyi tamamladığınızda bu adım açılır."
+          : "Son test henüz açılmadı. Eğitmen zorunlu ders yoklamasını tamamladığında bu adım açılır.",
       );
     }
 
@@ -660,7 +700,7 @@ export class SupabaseParticipantFormsRepository {
       .eq("id", userId)
       .single();
 
-    if (!requiresD2pTpsSurveys(profile?.grade_level)) {
+    if (!fnk && !requiresD2pTpsSurveys(profile?.grade_level)) {
       throw new Error("Bu sınıf düzeyi için son test gerekmez.");
     }
 

@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 
 import type { SurveyDimensionsInput } from "@/core/domain/participant-forms";
 import { resolveEnrollmentActorForEnrollment } from "@/infrastructure/auth/resolve-enrollment-actor";
+import { stampFennecPreTestIfNeeded } from "@/infrastructure/fennec/stamp-fennec-tests";
 import { SupabaseParticipantFormsRepository } from "@/infrastructure/repositories/supabase-participant-forms-repository";
+import { createServiceRoleClient } from "@/infrastructure/supabase/create-service-role-client";
 import { apiCatchResponse } from "@/shared/utils/api-error";
 
 export async function POST(
@@ -27,6 +29,16 @@ export async function POST(
       actor.actorId,
       body.skip ? null : (body.survey ?? null),
     );
+
+    try {
+      await stampFennecPreTestIfNeeded({
+        serviceClient: createServiceRoleClient(),
+        enrollmentId,
+        studentId: actor.actorId,
+      });
+    } catch (stampError) {
+      console.error("[enrollments/pre-test] fennec stamp", stampError);
+    }
 
     return NextResponse.json({ data });
   } catch (error) {

@@ -44,6 +44,11 @@ export function isWorkshopAppPath(pathname: string): boolean {
   return isTasarimAppPath(pathname) || isSekilDedektifiAppPath(pathname);
 }
 
+/** Fennec hybrid academy — YouTube nocookie embeds for week lessons. */
+export function isFennecAcademyPath(pathname: string): boolean {
+  return pathname === "/akademi" || pathname.startsWith("/akademi/");
+}
+
 /**
  * Instructor app may client-navigate into the PPTX player without a full reload,
  * so Office Online must be allowed on the whole /instructor shell CSP — not only
@@ -64,6 +69,7 @@ export function buildContentSecurityPolicy(
   const allowBankAcsFrames = isCardCheckoutPath(pathname);
   const isWorkshop = isWorkshopAppPath(pathname);
   const allowOfficeFrames = isInstructorAppShellPath(pathname);
+  const allowYoutubeFrames = isFennecAcademyPath(pathname);
 
   // Static workshop HTML uses inline scripts / modules without React nonces.
   const scriptSrc = isWorkshop
@@ -78,11 +84,15 @@ export function buildContentSecurityPolicy(
   // 3-D Secure ACS hosts are per-bank and cannot be allowlisted. Relax frames
   // only on /odeme so SMS/OTP challenge pages can load inside the PayTR iframe.
   // Instructor PPTX player embeds Microsoft Office Online.
+  const baseFrames =
+    "frame-src 'self' https://www.paytr.com https://*.paytr.com https://www.google.com https://maps.google.com https://www.google.com.tr";
   const frameSrc = allowBankAcsFrames
     ? "frame-src 'self' https:"
     : allowOfficeFrames
-      ? "frame-src 'self' https://view.officeapps.live.com https://*.officeapps.live.com https://*.office.com https://www.paytr.com https://*.paytr.com https://www.google.com https://maps.google.com https://www.google.com.tr"
-      : "frame-src 'self' https://www.paytr.com https://*.paytr.com https://www.google.com https://maps.google.com https://www.google.com.tr";
+      ? `${baseFrames} https://view.officeapps.live.com https://*.officeapps.live.com https://*.office.com`
+      : allowYoutubeFrames
+        ? `${baseFrames} https://www.youtube-nocookie.com https://www.youtube.com`
+        : baseFrames;
   const formAction = allowBankAcsFrames ? "form-action 'self' https:" : "form-action 'self'";
 
   const directives = [
