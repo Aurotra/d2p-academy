@@ -329,6 +329,16 @@ body {
     background: #fff !important;
   }
 
+  .cargo-label-print-root {
+    display: block !important;
+    box-sizing: border-box;
+    max-width: 100mm;
+    margin: 0;
+    padding: 8mm;
+    color: #000 !important;
+    background: #fff !important;
+  }
+
   .forms-print-document,
   .enrollment-forms-print-root {
     box-sizing: border-box;
