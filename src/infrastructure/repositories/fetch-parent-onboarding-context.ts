@@ -69,6 +69,7 @@ export async function fetchParentOnboardingContext(
       .from("events")
       .select("id", { count: "exact", head: true })
       .eq("status", "published")
+      .eq("is_hybrid_kit_shadow", false)
       .gte("end_at", new Date().toISOString()),
     childIds.length > 0
       ? client

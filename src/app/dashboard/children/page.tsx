@@ -92,6 +92,7 @@ export default async function DashboardChildrenPage({
       "id, title, slug, event_type, start_at, end_at, location_name, is_online, is_paid, payment_mode, price_try_cents, display_price_try_cents, event_categories ( name, color )",
     )
     .eq("status", "published")
+    .eq("is_hybrid_kit_shadow", false)
     .gte("end_at", new Date().toISOString())
     .order("start_at", { ascending: true })
     .limit(40);

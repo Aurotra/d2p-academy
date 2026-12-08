@@ -253,6 +253,7 @@ export class SupabaseAdminEventRepository implements AdminEventRepository {
     const { data, error } = await this.client
       .from("events")
       .select(EVENT_SELECT)
+      .eq("is_hybrid_kit_shadow", false)
       .order("start_at", { ascending: false });
 
     if (error) {

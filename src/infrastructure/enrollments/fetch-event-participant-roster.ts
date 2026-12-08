@@ -69,6 +69,7 @@ export async function listRosterEventOptions(
     .from("events")
     .select("id, title, start_at")
     .in("status", [...ADMIN_ENROLLMENT_VISIBLE_EVENT_STATUSES])
+    .eq("is_hybrid_kit_shadow", false)
     .order("start_at", { ascending: false })
     .limit(80);
 

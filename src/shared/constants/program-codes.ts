@@ -14,6 +14,7 @@ export const PROGRAM_CODE_OPTIONS: ProgramCodeOption[] = [
   { code: "ADV", label: "İleri 3D (ADV)" },
   { code: "3DTY", label: "3D Tasarım (3DTY)" },
   { code: "3DMO", label: "3D Yazıcı Teknolojileri (3DMO)" },
+  { code: "FNK", label: "Fennec Duko Hibrit Atölye (FNK)" },
 ];
 
 export function getProgramCodeLabel(code: string): string {

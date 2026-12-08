@@ -157,12 +157,19 @@ export async function POST(
 
   const { data: event, error: eventError } = await serviceClient
     .from("events")
-    .select("id, title, status, end_at, is_paid, payment_mode, price_try_cents")
+    .select("id, title, status, end_at, is_paid, payment_mode, price_try_cents, is_hybrid_kit_shadow")
     .eq("id", eventId)
     .maybeSingle();
 
   if (eventError || !event) {
     return NextResponse.json({ error: "Etkinlik bulunamadı." }, { status: 404 });
+  }
+
+  if (event.is_hybrid_kit_shadow) {
+    return NextResponse.json(
+      { error: "Bu etkinliğe doğrudan kayıt açılamaz." },
+      { status: 400 },
+    );
   }
 
   const enrollmentBlock = getEventEnrollmentBlockReason(event);

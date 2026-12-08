@@ -1,0 +1,24 @@
+/** Fixed IDs from migration 097 — Fennec hybrid kit academy. */
+export const FENNEC_SHADOW_EVENT_ID = "f01ec001-d00a-4f00-a001-000000000001";
+export const FENNEC_COURSE_ID = "f01ec001-c0a0-4f00-a001-000000000001";
+export const FENNEC_COURSE_SLUG = "fennec-duko-atolyesi";
+export const FENNEC_PROGRAM_CODE = "FNK";
+
+export const FENNEC_KIT_VARIANTS = {
+  standard: {
+    id: "standard",
+    label: "Standart Kit",
+    amountTryCents: 800_000,
+  },
+  pro_3d_pen: {
+    id: "pro_3d_pen",
+    label: "3D Kalemli Pro Kit",
+    amountTryCents: 1_000_000,
+  },
+} as const;
+
+export type FennecKitVariantId = keyof typeof FENNEC_KIT_VARIANTS;
+
+export function fennecKitAmountTryCents(variant: FennecKitVariantId): number {
+  return FENNEC_KIT_VARIANTS[variant].amountTryCents;
+}

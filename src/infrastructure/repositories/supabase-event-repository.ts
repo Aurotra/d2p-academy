@@ -100,6 +100,7 @@ export class SupabaseEventRepository implements EventRepository {
       .from("events")
       .select(EVENT_SELECT)
       .eq("status", "published")
+      .eq("is_hybrid_kit_shadow", false)
       .gte("end_at", new Date().toISOString())
       .order("start_at", { ascending: true })
       .limit(limit);
@@ -120,6 +121,7 @@ export class SupabaseEventRepository implements EventRepository {
       .from("events")
       .select(EVENT_SELECT)
       .eq("status", "published")
+      .eq("is_hybrid_kit_shadow", false)
       .eq("slug", slug)
       .maybeSingle();
 
@@ -139,6 +141,7 @@ export class SupabaseEventRepository implements EventRepository {
       .from("events")
       .select("slug, updated_at")
       .eq("status", "published")
+      .eq("is_hybrid_kit_shadow", false)
       .order("start_at", { ascending: false });
 
     if (error) {
