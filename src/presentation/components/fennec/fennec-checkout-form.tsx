@@ -12,6 +12,7 @@ import {
 } from "@/shared/constants/fennec-academy";
 import { GRADE_LEVEL_OPTIONS } from "@/shared/constants/profile-options";
 import { formatTryCentsDisplay } from "@/core/domain/payment";
+import { isValidTurkishNationalId } from "@/shared/utils/turkish-national-id";
 
 interface StudentOption {
   id: string;
@@ -53,7 +54,7 @@ export function FennecCheckoutForm({ buyerName, loginHref }: FennecCheckoutFormP
   const [shippingPostalCode, setShippingPostalCode] = useState("");
   const [billingFullName, setBillingFullName] = useState(buyerName);
   const [billingAddress, setBillingAddress] = useState("");
-  const [billingTcNo, setBillingTcNo] = useState("11111111111");
+  const [billingTcNo, setBillingTcNo] = useState("");
   const [distanceSalesAccepted, setDistanceSalesAccepted] = useState(false);
   const [preInformationAccepted, setPreInformationAccepted] = useState(false);
   const [kvkkAccepted, setKvkkAccepted] = useState(false);
@@ -153,6 +154,10 @@ export function FennecCheckoutForm({ buyerName, loginHref }: FennecCheckoutFormP
     }
     if (!selectedStudentId) {
       setError("Öğrenci seçin veya yeni çocuk hesabı oluşturun.");
+      return;
+    }
+    if (!isValidTurkishNationalId(billingTcNo)) {
+      setError("Fatura için geçerli bir T.C. kimlik numarası girin.");
       return;
     }
 
@@ -392,7 +397,7 @@ export function FennecCheckoutForm({ buyerName, loginHref }: FennecCheckoutFormP
           <div>
             <h2 className="text-xl font-black text-navy-950">Fatura</h2>
             <p className="mt-1 text-sm text-muted">
-              T.C. kimlik için varsayılan <span className="font-mono">11111111111</span> kullanılabilir.
+              Fatura kesimi için geçerli T.C. kimlik numarası zorunludur.
             </p>
           </div>
           <div className="grid gap-4">
@@ -418,9 +423,16 @@ export function FennecCheckoutForm({ buyerName, loginHref }: FennecCheckoutFormP
             <label className="block text-sm font-semibold text-navy-950">
               T.C. kimlik no
               <input
+                required
                 value={billingTcNo}
-                onChange={(event) => setBillingTcNo(event.target.value)}
+                onChange={(event) =>
+                  setBillingTcNo(event.target.value.replace(/\D/g, "").slice(0, 11))
+                }
                 inputMode="numeric"
+                minLength={11}
+                maxLength={11}
+                pattern="[1-9][0-9]{10}"
+                placeholder="11 haneli T.C. kimlik no"
                 className="mt-1.5 w-full rounded-xl border border-border-surface bg-surface-base px-4 py-3 text-sm outline-none ring-secondary/30 focus:ring-2"
               />
             </label>

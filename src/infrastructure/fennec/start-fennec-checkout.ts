@@ -28,8 +28,6 @@ import {
   normalizeTurkishNationalId,
 } from "@/shared/utils/turkish-national-id";
 
-const PLACEHOLDER_BILLING_TC = "11111111111";
-
 function siteBase(): string {
   return SITE_URL.replace(/\/$/, "");
 }
@@ -97,13 +95,9 @@ export async function startFennecCheckout(input: StartFennecCheckoutInput): Prom
     throw new Error("Fatura bilgileri zorunludur.");
   }
 
-  const rawTc = (input.billingTcNo ?? "").trim() || PLACEHOLDER_BILLING_TC;
-  const normalizedTc =
-    rawTc === PLACEHOLDER_BILLING_TC
-      ? PLACEHOLDER_BILLING_TC
-      : normalizeTurkishNationalId(rawTc);
-  if (!normalizedTc || (normalizedTc !== PLACEHOLDER_BILLING_TC && !isValidTurkishNationalId(normalizedTc))) {
-    throw new Error("Geçerli bir T.C. kimlik numarası girin veya varsayılanı kullanın.");
+  const normalizedTc = normalizeTurkishNationalId(input.billingTcNo ?? "");
+  if (!normalizedTc || !isValidTurkishNationalId(normalizedTc)) {
+    throw new Error("Fatura için geçerli bir T.C. kimlik numarası zorunludur.");
   }
 
   const { data: student, error: studentError } = await input.serviceClient
