@@ -423,6 +423,7 @@ function EventActionBar({
         </AdminActionLink>
         <AdminActionLink href={`/admin/events/${event.id}/attendance`}>Yoklama</AdminActionLink>
         <AdminActionLink href="/admin/akademi">Akademi</AdminActionLink>
+        <AdminActionLink href="/admin/akademi">Akademi</AdminActionLink>
         {event.instructorIds.length > 0 ? (
           <Button
             type="button"
