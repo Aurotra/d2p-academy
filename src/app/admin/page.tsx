@@ -85,6 +85,14 @@ const categories: AdminCategory[] = [
         pendingKey: "storeOrdersPaid",
       },
       {
+        href: "/admin/akademi",
+        title: "Akademi",
+        description:
+          "Fennec Duko kit siparişleri, kargo etiketleri, erişim iptali ve atölye ders/video yönetimi.",
+        tone: "border-amber-200 bg-amber-100 text-amber-950 hover:bg-amber-50",
+        badge: "bg-amber-200/70 text-amber-900",
+      },
+      {
         href: "/admin/refund-followups",
         title: "Bekleyen İadeler",
         description:
