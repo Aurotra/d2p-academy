@@ -134,16 +134,16 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50">
       <div className={`relative z-50 ${BRAND_SURFACE_HEADER}`}>
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-4 sm:gap-4 sm:px-6 lg:gap-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-[100rem] items-center gap-3 px-4 py-4 sm:gap-4 sm:px-6 lg:gap-5 lg:px-8">
           <div className="flex shrink-0 items-center">
             <BrandLogo height={48} />
           </div>
 
           <nav
-            className="site-header-nav hidden min-w-0 flex-1 justify-center xl:flex"
+            className="site-header-nav hidden min-w-0 flex-1 xl:flex"
             aria-label="Ana menü"
           >
-            <ul className="mx-auto flex w-max flex-nowrap items-center gap-x-2 2xl:gap-x-5">
+            <ul className="flex w-max flex-nowrap items-center gap-x-3 2xl:gap-x-5">
               {navItems.map((item) => (
                 <li key={item.href} className="shrink-0">
                   <Link

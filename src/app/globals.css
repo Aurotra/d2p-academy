@@ -280,10 +280,11 @@ body {
   }
 
   /*
-   * Chromium flex overflow: allow centered nav to scroll instead of overlapping
-   * logo/auth actions when the viewport is narrower than the link row.
+   * Keep the link row centered when it fits. safe center stops Chromium from
+   * clipping the first and last labels when the row is wider than the bar.
    */
   .site-header-nav {
+    justify-content: safe center;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
