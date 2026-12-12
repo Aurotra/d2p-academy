@@ -16,6 +16,11 @@ const links = [
     match: (path: string) => path.startsWith("/tasarim"),
   },
   {
+    href: "/instructor/challenge",
+    label: "Challenge",
+    match: (path: string) => path.startsWith("/instructor/challenge"),
+  },
+  {
     href: "/sekil-dedektifi?from=instructor",
     label: "Şekil Dedektifi",
     match: (path: string) => path.startsWith("/sekil-dedektifi"),
