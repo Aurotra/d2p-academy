@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-import { SITE_LOGO_SRC, SITE_NAME } from "@/shared/constants/site";
+const WORDMARK_SRC = "/d2p-wordmark.svg";
 
 export function LogoBoard() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -33,7 +33,14 @@ export function LogoBoard() {
     <div ref={rootRef} className="fixed inset-0 z-50 flex flex-col bg-white">
       {isFullscreen ? null : (
         <div className="flex items-center justify-between px-4 py-3 sm:px-6">
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-navy-900/70">D2P logo</p>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-navy-900/70">
+              Fotoğraf arka planı
+            </p>
+            <p className="mt-1 text-sm text-navy-900/70">
+              Tam ekranda yalnızca d2p logosu kalır. Çıkmak için Esc.
+            </p>
+          </div>
           <Link
             href="/instructor"
             className="rounded-full border border-navy-900/20 px-3 py-1.5 text-xs font-semibold text-navy-900 hover:bg-navy-950/5"
@@ -43,30 +50,25 @@ export function LogoBoard() {
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={() => void toggleFullscreen()}
-        className="flex flex-1 items-center justify-center px-6"
-        aria-label={isFullscreen ? "Tam ekrandan çık" : "Logoyu tam ekran yap"}
-      >
+      <div className="flex flex-1 items-center justify-center px-4">
         <img
-          src={SITE_LOGO_SRC}
-          alt={`${SITE_NAME} logosu`}
+          src={WORDMARK_SRC}
+          alt="d2p logosu"
           className={
             isFullscreen
-              ? "max-h-screen w-auto max-w-screen object-contain"
-              : "max-h-[78vh] w-auto max-w-[92vw] object-contain"
+              ? "h-auto w-[min(96vw,168vh)] max-w-none object-contain"
+              : "h-auto w-[min(92vw,150vh)] max-w-none object-contain"
           }
           decoding="async"
         />
-      </button>
+      </div>
 
       {isFullscreen ? null : (
-        <div className="flex justify-center pb-5">
+        <div className="flex justify-center pb-6">
           <button
             type="button"
             onClick={() => void toggleFullscreen()}
-            className="min-h-12 rounded-full bg-navy-950 px-6 text-sm font-bold text-white"
+            className="min-h-12 rounded-full bg-navy-950 px-8 text-sm font-bold text-white"
           >
             Tam ekran
           </button>
