@@ -38,6 +38,7 @@ const navItems: NavItem[] = [
   { href: "/admin/gallery", label: "Galeri" },
   { href: "/admin/presentations", label: "Sunumlar" },
   { href: "/admin/documents", label: "Dökümanlar" },
+  { href: "/admin/faturalar", label: "Eğitim Faturaları" },
   {
     href: "/admin/institution-requests",
     label: "Kurumsal Talepler",

@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   output: "standalone",
-  serverExternalPackages: ["@sparticuz/chromium-min", "puppeteer-core"],
+  serverExternalPackages: ["@sparticuz/chromium-min", "puppeteer-core", "pdfjs-dist"],
   outputFileTracingIncludes: {
     "/api/v1/admin/certificates": ["./src/lib/certificates/**/*"],
   },

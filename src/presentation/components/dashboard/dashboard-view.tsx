@@ -164,6 +164,11 @@ export function DashboardView({
                   variant="outline"
                 />
                 <DashboardActionLink
+                  href="/dashboard/faturalar"
+                  label="Faturalarım"
+                  variant="outline"
+                />
+                <DashboardActionLink
                   href="/dashboard/children"
                   label="Çocuk hesapları"
                   variant="outline"

@@ -171,6 +171,14 @@ const categories: AdminCategory[] = [
         tone: "border-indigo-200 bg-indigo-100 text-indigo-950 hover:bg-indigo-50",
         badge: "bg-indigo-200/70 text-indigo-800",
       },
+      {
+        href: "/admin/faturalar",
+        title: "Eğitim Faturaları",
+        description:
+          "Toplu PDF yükleyin, isme göre veliye bağlayın ve eğitim sonunda mail gönderin.",
+        tone: "border-emerald-200 bg-emerald-100 text-emerald-950 hover:bg-emerald-50",
+        badge: "bg-emerald-200/70 text-emerald-800",
+      },
     ],
   },
   {

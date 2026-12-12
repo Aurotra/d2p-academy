@@ -23,6 +23,7 @@ export async function postResendEmail(input: {
   to: string;
   subject: string;
   html: string;
+  attachments?: Array<{ filename: string; content: string }>;
 }): Promise<ResendSendResult> {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -36,6 +37,7 @@ export async function postResendEmail(input: {
       subject: input.subject,
       html: input.html,
       reply_to: EMAIL_REPLY_TO,
+      ...(input.attachments?.length ? { attachments: input.attachments } : {}),
     }),
   });
 
