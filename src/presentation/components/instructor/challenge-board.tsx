@@ -40,9 +40,29 @@ function playDoneChime() {
   }, 900);
 }
 
-function Hourglass({ ratio }: { ratio: number }) {
+const PRESET_TONES: Record<
+  PresetMinutes,
+  { idle: string; active: string }
+> = {
+  3: {
+    idle: "border-2 border-brand-yellow bg-brand-yellow/20 text-brand-yellow hover:bg-brand-yellow/35",
+    active: "border-2 border-brand-yellow bg-brand-yellow text-navy-950 shadow-glow-accent",
+  },
+  5: {
+    idle: "border-2 border-brand-green bg-brand-green/20 text-white hover:bg-brand-green/35",
+    active: "border-2 border-brand-green bg-brand-green text-white shadow-glow-secondary",
+  },
+  10: {
+    idle: "border-2 border-brand-red bg-brand-red/25 text-white hover:bg-brand-red/40",
+    active: "border-2 border-brand-red bg-brand-red text-white shadow-glow-primary",
+  },
+};
+
+function Hourglass({ ratio, alarm }: { ratio: number; alarm: boolean }) {
   const top = Math.max(0, Math.min(1, ratio));
   const bottom = 1 - top;
+  const falling = alarm ? "bg-brand-red" : "bg-brand-yellow";
+  const collected = alarm ? "bg-primary-hover" : "bg-brand-green";
 
   return (
     <div className="relative h-[34vh] w-[18vh] min-w-16 shrink-0" aria-hidden>
@@ -55,11 +75,11 @@ function Hourglass({ ratio }: { ratio: number }) {
         style={{ clipPath: "polygon(8% 0, 92% 0, 50% 100%)" }}
       >
         <div
-          className="absolute inset-x-[18%] bottom-0 bg-[#f4c56d]"
+          className={`absolute inset-x-[18%] bottom-0 transition-[height] duration-200 ${falling}`}
           style={{ height: `${top * 100}%` }}
         />
       </div>
-      <div className="absolute left-1/2 top-[44%] h-[12%] w-[6%] -translate-x-1/2 rounded-full bg-[#f4c56d]" />
+      <div className={`absolute left-1/2 top-[44%] h-[12%] w-[6%] -translate-x-1/2 rounded-full ${falling}`} />
       <div
         className="absolute inset-x-0 bottom-0 h-[46%] bg-white/10"
         style={{ clipPath: "polygon(50% 0, 8% 100%, 92% 100%)" }}
@@ -69,7 +89,7 @@ function Hourglass({ ratio }: { ratio: number }) {
         style={{ clipPath: "polygon(50% 0, 8% 100%, 92% 100%)" }}
       >
         <div
-          className="absolute inset-x-[18%] bottom-0 bg-[#e8a23a]"
+          className={`absolute inset-x-[18%] bottom-0 transition-[height] duration-200 ${collected}`}
           style={{ height: `${bottom * 100}%` }}
         />
       </div>
@@ -179,38 +199,55 @@ export function ChallengeBoard() {
       ? formatClock(remainingMs)
       : "Süreyi seç";
 
+  const alarm = done || urgent;
+
   return (
     <div
       ref={rootRef}
-      className="fixed inset-0 z-50 flex flex-col bg-[#07111f] text-white"
+      className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-navy-950 text-white"
     >
-      <div className="flex items-center justify-between px-4 py-3 sm:px-6">
-        <p className="text-xs font-bold uppercase tracking-[0.28em] text-[#f4c56d]">Challenge</p>
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="absolute -left-24 -top-20 h-80 w-80 rounded-full bg-brand-red/40 blur-3xl" />
+        <div className="absolute -right-16 top-8 h-72 w-72 rounded-full bg-brand-yellow/35 blur-3xl" />
+        <div className="absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-brand-green/35 blur-3xl" />
+      </div>
+
+      <div className="relative flex items-center justify-between px-4 py-3 sm:px-6">
+        <p className="text-xs font-bold uppercase tracking-[0.28em] text-brand-yellow">Challenge</p>
         <Link
           href="/instructor"
-          className="rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white/80 hover:bg-white/10"
+          className="rounded-full border border-white/25 px-3 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10"
         >
           Panele dön
         </Link>
       </div>
 
-      <div className="flex flex-1 flex-col items-center justify-center gap-6 px-4 sm:flex-row sm:gap-12">
-        <Hourglass ratio={selected ? ratio : 1} />
+      <div className="relative flex flex-1 flex-col items-center justify-center gap-6 px-4 sm:flex-row sm:gap-12">
+        <Hourglass ratio={selected ? ratio : 1} alarm={alarm} />
         <div className="text-center">
           <p
             className={`font-black tabular-nums leading-none tracking-tight ${
               done
-                ? "text-[12vw] text-[#fb7185] motion-safe:animate-pulse"
+                ? "text-[12vw] text-brand-red motion-safe:animate-pulse"
                 : urgent
-                  ? "text-[18vw] text-[#fb7185]"
-                  : "text-[18vw] text-white"
+                  ? "text-[18vw] text-brand-red"
+                  : running
+                    ? "text-[18vw] text-brand-yellow"
+                    : "text-[18vw] text-white"
             }`}
+            style={
+              alarm
+                ? { textShadow: "0 0 42px rgb(230 57 70 / 0.7)" }
+                : running
+                  ? { textShadow: "0 0 36px rgb(255 183 3 / 0.55)" }
+                  : undefined
+            }
             aria-live="polite"
           >
             {done ? "SÜRE DOLDU" : clockLabel}
           </p>
           {selected && !done ? (
-            <p className="mt-3 text-lg font-semibold text-white/70 sm:text-2xl">
+            <p className="mt-3 text-lg font-semibold text-brand-green sm:text-2xl">
               {selected} dakika
               {running ? "" : remainingMs > 0 ? " · duraklatıldı" : ""}
             </p>
@@ -218,19 +255,18 @@ export function ChallengeBoard() {
         </div>
       </div>
 
-      <div className="space-y-3 px-4 pb-5 sm:px-8">
+      <div className="relative space-y-3 px-4 pb-5 sm:px-8">
         <div className="mx-auto grid max-w-3xl grid-cols-3 gap-3">
           {PRESETS.map((minutes) => {
             const active = selected === minutes;
+            const tone = PRESET_TONES[minutes];
             return (
               <button
                 key={minutes}
                 type="button"
                 onClick={() => startPreset(minutes)}
-                className={`min-h-16 rounded-2xl text-xl font-black sm:min-h-20 sm:text-2xl ${
-                  active
-                    ? "bg-[#f4c56d] text-[#07111f]"
-                    : "border border-white/20 bg-white/5 text-white hover:bg-white/10"
+                className={`min-h-16 rounded-2xl text-xl font-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-20 sm:text-2xl ${
+                  active ? tone.active : tone.idle
                 }`}
               >
                 {minutes} dk
@@ -243,7 +279,7 @@ export function ChallengeBoard() {
             <button
               type="button"
               onClick={pause}
-              className="min-h-12 rounded-full bg-white px-6 text-sm font-bold text-[#07111f]"
+              className="min-h-12 rounded-full bg-white px-6 text-sm font-bold text-navy-950"
             >
               Duraklat
             </button>
@@ -252,7 +288,7 @@ export function ChallengeBoard() {
               type="button"
               onClick={resume}
               disabled={selected == null || done || remainingMs <= 0}
-              className="min-h-12 rounded-full bg-white px-6 text-sm font-bold text-[#07111f] disabled:opacity-40"
+              className="min-h-12 rounded-full bg-brand-yellow px-6 text-sm font-bold text-navy-950 disabled:opacity-40"
             >
               Devam
             </button>
@@ -260,14 +296,14 @@ export function ChallengeBoard() {
           <button
             type="button"
             onClick={reset}
-            className="min-h-12 rounded-full border border-white/25 px-6 text-sm font-bold text-white"
+            className="min-h-12 rounded-full border border-white/30 px-6 text-sm font-bold text-white"
           >
             Sıfırla
           </button>
           <button
             type="button"
             onClick={() => void toggleFullscreen()}
-            className="min-h-12 rounded-full border border-[#f4c56d]/60 px-6 text-sm font-bold text-[#f4c56d]"
+            className="min-h-12 rounded-full border border-brand-yellow px-6 text-sm font-bold text-brand-yellow"
           >
             {isFullscreen ? "Tam ekrandan çık" : "Tam ekran"}
           </button>
