@@ -50,15 +50,11 @@ export function LogoBoard() {
         </div>
       )}
 
-      <div className="flex flex-1 items-center justify-center px-4">
+      <div className="flex min-h-0 flex-1 items-center justify-center px-6 py-4">
         <img
           src={WORDMARK_SRC}
           alt="d2p logosu"
-          className={
-            isFullscreen
-              ? "h-auto w-[min(96vw,168vh)] max-w-none object-contain"
-              : "h-auto w-[min(92vw,150vh)] max-w-none object-contain"
-          }
+          className="h-full max-h-full w-full object-contain"
           decoding="async"
         />
       </div>
