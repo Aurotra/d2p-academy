@@ -3,7 +3,11 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { productPriceToTryCents } from "@/core/domain/store-order";
-import { getStoreProductBySlug } from "@/shared/constants/store-products";
+import {
+  getStoreProductBySlug,
+  getStoreProductVariant,
+  storeProductOrderTitle,
+} from "@/shared/constants/store-products";
 import { SITE_URL } from "@/shared/constants/site";
 import {
   initializePaytrCheckout,
@@ -23,6 +27,7 @@ function siteBase(): string {
 export interface StartStoreCheckoutInput {
   serviceClient: SupabaseClient;
   productSlug: string;
+  variantId?: string | null;
   quantity?: number;
   customerUserId?: string | null;
   customerName: string;
@@ -60,6 +65,11 @@ export async function startStoreCheckout(input: StartStoreCheckoutInput): Promis
     throw new Error(
       "Dijital eğitimli kitler için giriş yaparak satın alın. Böylece kutu kodu aynı hesaba bağlanır.",
     );
+  }
+
+  const variant = getStoreProductVariant(product, input.variantId);
+  if (product.variants?.length && !variant) {
+    throw new Error("Filament serisi seçilmedi.");
   }
 
   const quantity = Math.min(20, Math.max(1, Math.floor(input.quantity ?? 1)));
@@ -101,7 +111,7 @@ export async function startStoreCheckout(input: StartStoreCheckoutInput): Promis
       status: "pending_payment",
       product_id: product.id,
       product_slug: product.slug,
-      product_title: product.title,
+      product_title: storeProductOrderTitle(product, variant),
       quantity,
       unit_price_try_cents: unitPriceTryCents,
       amount_try_cents: amountTryCents,

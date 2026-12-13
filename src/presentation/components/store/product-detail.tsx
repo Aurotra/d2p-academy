@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import type { Product } from "@/core/domain/store";
 import {
@@ -83,6 +83,29 @@ export function ProductDetail({ product }: ProductDetailProps) {
     { id: "specs", label: "Teknik Özellikler" },
   ];
   const highlights = product.highlights ?? [];
+  const variants = product.variants ?? [];
+  const [variantId, setVariantId] = useState<string | null>(null);
+  const selectedVariant = variants.find((variant) => variant.id === variantId) ?? null;
+  const saving =
+    product.compareAtPrice && product.compareAtPrice > product.price
+      ? product.compareAtPrice - product.price
+      : 0;
+  const buyHref = selectedVariant
+    ? `/magaza/${product.slug}/satin-al?varyant=${encodeURIComponent(selectedVariant.id)}`
+    : `/magaza/${product.slug}/satin-al`;
+
+  useEffect(() => {
+    const src = selectedVariant?.image?.src;
+    if (!src) {
+      return;
+    }
+    const index = gallery.findIndex((item) => item.src === src);
+    if (index >= 0) {
+      setActiveImageIndex(index);
+    }
+    // gallery is derived from the product and only changes with the product.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedVariant]);
 
   return (
     <div>
@@ -172,6 +195,11 @@ export function ProductDetail({ product }: ProductDetailProps) {
                 DIY Eğitim Kiti yakında
               </span>
             ) : null}
+            {product.badge ? (
+              <span className="rounded-full border border-accent-dark/30 bg-accent px-3 py-1 text-xs font-bold text-navy-950">
+                {product.badge}
+              </span>
+            ) : null}
           </div>
 
           <h1 className="mt-3 text-3xl font-black tracking-tight text-navy-950 sm:text-4xl">
@@ -182,9 +210,17 @@ export function ProductDetail({ product }: ProductDetailProps) {
           </p>
 
           <div className="mt-5 flex flex-wrap items-end gap-3 border-y border-border-surface py-4">
+            {product.compareAtPrice && !productComingSoon ? (
+              <p className="pb-1 text-xl font-semibold text-muted line-through">
+                {formatTryPrice(product.compareAtPrice)}
+              </p>
+            ) : null}
             <p className="text-3xl font-black text-navy-950 sm:text-4xl">
               {productComingSoon ? "Yakında" : formatTryPrice(product.price)}
             </p>
+            {saving > 0 && !productComingSoon ? (
+              <p className="pb-1 text-sm font-bold text-secondary">{formatTryPrice(saving)} avantaj</p>
+            ) : null}
             <p className="pb-1 text-sm text-muted">
               {productComingSoon
                 ? "Satışa çıktığında buradan sipariş verebileceksiniz"
@@ -192,18 +228,68 @@ export function ProductDetail({ product }: ProductDetailProps) {
             </p>
           </div>
 
+          {variants.length > 0 ? (
+            <fieldset className="mt-5">
+              <legend className="text-sm font-bold text-navy-950">Filament serisi</legend>
+              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                {variants.map((variant) => {
+                  const selected = variantId === variant.id;
+                  return (
+                    <label
+                      key={variant.id}
+                      className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold ${
+                        selected
+                          ? "border-secondary bg-secondary/10 text-navy-950"
+                          : "border-border-surface bg-white text-navy-900"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="filament-series"
+                        checked={selected}
+                        onChange={() => setVariantId(variant.id)}
+                      />
+                      {variant.label}
+                    </label>
+                  );
+                })}
+              </div>
+              {selectedVariant ? null : (
+                <p className="mt-2 text-sm text-primary">Devam etmek için bir seri seçin.</p>
+              )}
+            </fieldset>
+          ) : null}
+
+          {product.upsell ? (
+            <div className="mt-5 rounded-2xl border border-accent-dark/30 bg-accent/20 p-4">
+              <p className="text-sm font-semibold leading-6 text-navy-950">{product.upsell.message}</p>
+              <Link
+                href={product.upsell.href}
+                className="mt-3 inline-flex min-h-11 items-center justify-center rounded-full bg-navy-950 px-4 py-2.5 text-sm font-bold text-white"
+              >
+                {product.upsell.cta}
+              </Link>
+            </div>
+          ) : null}
+
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
             {productComingSoon ? (
               <span className="inline-flex min-h-[48px] flex-1 items-center justify-center rounded-full border border-accent-dark/30 bg-accent/20 px-6 py-3 text-sm font-bold text-accent-dark">
                 Yakında satışa çıkacak
               </span>
             ) : (
+              variants.length > 0 && !selectedVariant ? (
+                <span className="inline-flex min-h-[48px] flex-1 items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-bold text-white opacity-50">
+                  Seri seçin
+                </span>
+              ) : (
               <Link
-                href={`/magaza/${product.slug}/satin-al`}
+                href={buyHref}
                 className="inline-flex min-h-[48px] flex-1 items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-bold text-white transition hover:brightness-105"
               >
                 Satın Al
               </Link>
+              )
             )}
             <Link
               href="/magaza"

@@ -26,6 +26,11 @@ export function ProductCard({ product, isActivated }: ProductCardProps) {
   const kitComingSoon = product.educationIntegration.kitVersionStatus === "coming_soon";
   const productComingSoon = product.stockStatus === "coming_soon";
   const detailHref = `/magaza/${product.slug}`;
+  const needsVariant = (product.variants?.length ?? 0) > 0;
+  const saving =
+    product.compareAtPrice && product.compareAtPrice > product.price
+      ? product.compareAtPrice - product.price
+      : 0;
 
   return (
     <article
@@ -116,6 +121,11 @@ export function ProductCard({ product, isActivated }: ProductCardProps) {
               DIY kiti yakında
             </span>
           ) : null}
+          {product.badge ? (
+            <span className="rounded-full border border-accent-dark/30 bg-accent px-2.5 py-1 text-[11px] font-bold text-navy-950">
+              {product.badge}
+            </span>
+          ) : null}
         </div>
 
         <div className="mt-3">
@@ -135,8 +145,18 @@ export function ProductCard({ product, isActivated }: ProductCardProps) {
           Kurulum: {product.specs.assemblyTime}
         </p>
 
-        <p className="mt-auto pt-5 text-2xl font-black leading-none text-navy-950">
-          {productComingSoon ? "Yakında" : formatTryPrice(product.price)}
+        <p className="mt-auto flex flex-wrap items-end gap-2 pt-5 leading-none">
+          {product.compareAtPrice && !productComingSoon ? (
+            <span className="text-base font-semibold text-muted line-through">
+              {formatTryPrice(product.compareAtPrice)}
+            </span>
+          ) : null}
+          <span className="text-2xl font-black text-navy-950">
+            {productComingSoon ? "Yakında" : formatTryPrice(product.price)}
+          </span>
+          {saving > 0 && !productComingSoon ? (
+            <span className="pb-0.5 text-xs font-bold text-secondary">{formatTryPrice(saving)} avantaj</span>
+          ) : null}
         </p>
       </Link>
 
@@ -147,10 +167,10 @@ export function ProductCard({ product, isActivated }: ProductCardProps) {
           </span>
         ) : (
           <Link
-            href={`/magaza/${product.slug}/satin-al`}
+            href={needsVariant ? detailHref : `/magaza/${product.slug}/satin-al`}
             className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-primary px-3 py-2.5 text-center text-sm font-bold text-white transition hover:brightness-105"
           >
-            Satın Al
+            {needsVariant ? "Seri seç ve al" : "Satın Al"}
           </Link>
         )}
       </div>

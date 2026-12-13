@@ -1,6 +1,172 @@
-import type { Product, ProductCategory, DifficultyLevel } from "@/core/domain/store";
+import type {
+  DifficultyLevel,
+  Product,
+  ProductCategory,
+  ProductVariant,
+} from "@/core/domain/store";
+
+/**
+ * 3D kalem görselleri. Dosyayı aynı isimle değiştirmek yeterlidir.
+ * public/images/products/
+ */
+export const PEN_PRODUCT_IMAGES = {
+  pen: "/images/products/3d-kalem.jpg",
+  penAlt: "/images/products/3d-kalem-2.jpg",
+  bundle: "/images/products/3d-kalem-set.jpg",
+  filamentColorful: "/images/products/filament-rengarenk.jpg",
+  filamentPastel: "/images/products/filament-pastel.jpg",
+} as const;
+
+export const PEN_SLUG = "3d-kalem";
+export const PEN_BUNDLE_SLUG = "3d-kalem-8-renk-filament-seti";
+export const FILAMENT_PACK_SLUG = "3d-kalem-filament-paketi";
+
+const FILAMENT_SERIES: readonly ProductVariant[] = [
+  {
+    id: "rengarenk",
+    label: "Rengarenk Seri",
+    image: {
+      src: PEN_PRODUCT_IMAGES.filamentColorful,
+      alt: "3D kalem filament paketi, Rengarenk Seri",
+    },
+  },
+  {
+    id: "pastel",
+    label: "Pastel Seri",
+    image: {
+      src: PEN_PRODUCT_IMAGES.filamentPastel,
+      alt: "3D kalem filament paketi, Pastel Seri",
+    },
+  },
+];
 
 export const STORE_PRODUCTS: readonly Product[] = [
+  {
+    id: "prod-3d-kalem",
+    slug: PEN_SLUG,
+    brand: "D2P Academy",
+    title: "3D Kalem",
+    subtitle: "Tekli çizim kalemi",
+    description:
+      "Çocuklar ve gençler için güvenli, ergonomik 3D çizim kalemi. Elde tutuşu rahattır; filament ısıtılıp uçtan akıtılarak havada veya zeminde üç boyutlu çizim yapılır.",
+    highlights: [
+      "Ergonomik gövde",
+      "Çocuk ve genç atölyelerine uygun",
+      "3D kalem filamentleriyle uyumlu",
+      "Tekli satış",
+    ],
+    price: 2000,
+    currency: "TRY",
+    stockStatus: "in_stock",
+    category: "education-kit",
+    images: [
+      { src: PEN_PRODUCT_IMAGES.pen, alt: "Beyaz D2P 3D kalem, kesim matı üzerinde" },
+      { src: PEN_PRODUCT_IMAGES.penAlt, alt: "Beyaz D2P 3D kalem, uç ve gövde görünümü" },
+    ],
+    upsell: {
+      href: `/magaza/${PEN_BUNDLE_SLUG}`,
+      message:
+        "Set olarak al, 500 TL kazan! 1.500 TL değerindeki 8 renkli özel filament paketini kalemle birlikte sadece 3.000 TL'ye alabilirsin.",
+      cta: "Avantajlı paketi seç",
+    },
+    specs: {
+      difficulty: "Başlangıç",
+      ageGroup: "Çocuk ve genç",
+      assemblyTime: "Kullanıma hazır",
+      material: "Ergonomik 3D kalem gövdesi",
+    },
+    bomList: {
+      printedParts: ["1x 3D kalem"],
+      electronicParts: [],
+      digitalAccess: ["Kısa kullanım notu"],
+    },
+    educationIntegration: {
+      hasDigitalCourse: false,
+      kitVersionStatus: "none",
+      curriculumPreview: [],
+    },
+  },
+  {
+    id: "prod-3d-kalem-set",
+    slug: PEN_BUNDLE_SLUG,
+    brand: "D2P Academy",
+    title: "3D Kalem + 8 Renk Filament Seti",
+    subtitle: "Avantajlı başlangıç paketi",
+    description:
+      "3D kalem ve 3D kalemlere özel üretilmiş 8 farklı renkteki filament paketini bir arada sunan tam başlangıç seti. Kalemi ve filamentleri ayrı almak yerine seti seçerek 500 TL avantaj sağlarsınız.",
+    highlights: [
+      "1 adet 3D kalem",
+      "8 renk özel filament",
+      "Rengarenk veya Pastel seri seçimi",
+      "Ayrı alıma göre 500 TL avantaj",
+    ],
+    price: 3000,
+    compareAtPrice: 3500,
+    badge: "En Çok Tercih Edilen",
+    currency: "TRY",
+    stockStatus: "in_stock",
+    category: "bundle",
+    images: [
+      {
+        src: PEN_PRODUCT_IMAGES.bundle,
+        alt: "3D kalem ve 8 renk filament avantajlı paket",
+      },
+    ],
+    variants: FILAMENT_SERIES,
+    specs: {
+      difficulty: "Başlangıç",
+      ageGroup: "Çocuk ve genç",
+      assemblyTime: "Kullanıma hazır",
+      material: "3D kalem + 8 renk filament",
+    },
+    bomList: {
+      printedParts: ["1x 3D kalem", "8 renk özel filament paketi"],
+      electronicParts: [],
+      digitalAccess: ["Kısa kullanım notu"],
+    },
+    educationIntegration: {
+      hasDigitalCourse: false,
+      kitVersionStatus: "none",
+      curriculumPreview: [],
+    },
+  },
+  {
+    id: "prod-3d-kalem-filament",
+    slug: FILAMENT_PACK_SLUG,
+    brand: "D2P Academy",
+    title: "3D Kaleme Özel Filament Paketi",
+    subtitle: "8 renk yedek filament",
+    description:
+      "3D kalemlerle tam uyumlu, akıcı ve güvenli 8 farklı renkten oluşan yedek filament paketi. Rengarenk veya Pastel seriden birini seçerek sipariş verirsiniz.",
+    highlights: [
+      "8 farklı renk",
+      "3D kalemle uyumlu filament",
+      "Rengarenk veya Pastel seri",
+      "Yedek sarf malzemesi",
+    ],
+    price: 1500,
+    currency: "TRY",
+    stockStatus: "in_stock",
+    category: "3d-design-part",
+    images: FILAMENT_SERIES.flatMap((variant) => (variant.image ? [variant.image] : [])),
+    variants: FILAMENT_SERIES,
+    specs: {
+      difficulty: "Başlangıç",
+      ageGroup: "Çocuk ve genç",
+      assemblyTime: "Kullanıma hazır",
+      material: "3D kalem filamenti, 8 renk",
+    },
+    bomList: {
+      printedParts: ["8 renk filament paketi"],
+      electronicParts: [],
+      digitalAccess: [],
+    },
+    educationIntegration: {
+      hasDigitalCourse: false,
+      kitVersionStatus: "none",
+      curriculumPreview: [],
+    },
+  },
   {
     id: "prod-ath-planespotter",
     slug: "ath-planespotter-masaustu-ucak-izleme-cihazi",
@@ -206,6 +372,23 @@ export const STORE_DIFFICULTY_LEVELS: readonly DifficultyLevel[] = [
 
 export function getStoreProductBySlug(slug: string): Product | undefined {
   return STORE_PRODUCTS.find((product) => product.slug === slug);
+}
+
+export function getStoreProductVariant(
+  product: Product,
+  variantId: string | null | undefined,
+): ProductVariant | null {
+  if (!product.variants?.length || !variantId) {
+    return null;
+  }
+  return product.variants.find((variant) => variant.id === variantId) ?? null;
+}
+
+export function storeProductOrderTitle(product: Product, variant: ProductVariant | null): string {
+  if (!variant) {
+    return product.title;
+  }
+  return `${product.title} — ${variant.label}`;
 }
 
 export function getAllStoreProductSlugs(): string[] {

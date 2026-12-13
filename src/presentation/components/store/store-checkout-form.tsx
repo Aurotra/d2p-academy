@@ -5,14 +5,21 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import type { Product } from "@/core/domain/store";
+import { getStoreProductVariant } from "@/shared/constants/store-products";
 import { formatTryPrice } from "@/shared/utils/format-try";
 
 interface StoreCheckoutFormProps {
   product: Product;
+  initialVariantId?: string | null;
 }
 
-export function StoreCheckoutForm({ product }: StoreCheckoutFormProps) {
+export function StoreCheckoutForm({ product, initialVariantId = null }: StoreCheckoutFormProps) {
   const router = useRouter();
+  const variants = product.variants ?? [];
+  const [variantId, setVariantId] = useState<string | null>(
+    getStoreProductVariant(product, initialVariantId)?.id ?? null,
+  );
+  const selectedVariant = getStoreProductVariant(product, variantId);
   const [quantity, setQuantity] = useState(1);
   const [customerName, setCustomerName] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
@@ -27,7 +34,7 @@ export function StoreCheckoutForm({ product }: StoreCheckoutFormProps) {
   const total = product.price * quantity;
   const outOfStock = product.stockStatus === "out_of_stock";
   const comingSoon = product.stockStatus === "coming_soon";
-  const checkoutBlocked = outOfStock || comingSoon;
+  const checkoutBlocked = outOfStock || comingSoon || (variants.length > 0 && !selectedVariant);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -44,6 +51,7 @@ export function StoreCheckoutForm({ product }: StoreCheckoutFormProps) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           productSlug: product.slug,
+          variantId: selectedVariant?.id,
           quantity,
           customerName,
           customerEmail,
@@ -181,6 +189,29 @@ export function StoreCheckoutForm({ product }: StoreCheckoutFormProps) {
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-secondary">Sipariş özeti</p>
         <h2 className="mt-2 text-lg font-bold text-navy-950">{product.title}</h2>
         <p className="mt-1 text-sm font-medium text-document-primary">{product.subtitle}</p>
+        {variants.length > 0 ? (
+          <fieldset className="mt-4">
+            <legend className="text-sm font-bold text-navy-950">Filament serisi</legend>
+            <div className="mt-2 space-y-2">
+              {variants.map((variant) => (
+                <label key={variant.id} className="flex items-center gap-2 text-sm font-semibold text-navy-900">
+                  <input
+                    type="radio"
+                    name="checkout-filament-series"
+                    checked={variantId === variant.id}
+                    onChange={() => setVariantId(variant.id)}
+                  />
+                  {variant.label}
+                </label>
+              ))}
+            </div>
+            {selectedVariant ? (
+              <p className="mt-2 text-sm text-navy-950">Seçiminiz: {selectedVariant.label}</p>
+            ) : (
+              <p className="mt-2 text-sm text-primary">Ödeme için bir seri seçin.</p>
+            )}
+          </fieldset>
+        ) : null}
 
         <label className="mt-5 block text-sm font-semibold text-navy-950">
           Adet

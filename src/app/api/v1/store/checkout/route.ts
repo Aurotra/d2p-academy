@@ -8,6 +8,7 @@ import { apiCatchResponse } from "@/shared/utils/api-error";
 
 interface CheckoutBody {
   productSlug?: string;
+  variantId?: string;
   quantity?: number;
   customerName?: string;
   customerEmail?: string;
@@ -43,6 +44,7 @@ export async function POST(request: Request) {
     const checkout = await startStoreCheckout({
       serviceClient,
       productSlug,
+      variantId: body.variantId,
       quantity: body.quantity,
       customerUserId,
       customerName: body.customerName ?? "",
@@ -65,7 +67,8 @@ export async function POST(request: Request) {
       message.includes("zorunlu") ||
       message.includes("bulunamadı") ||
       message.includes("stokta") ||
-      message.includes("yakında")
+      message.includes("yakında") ||
+      message.includes("serisi")
     ) {
       return NextResponse.json({ error: message }, { status: 400 });
     }

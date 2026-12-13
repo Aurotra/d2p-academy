@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { getStoreProductBySlug } from "@/shared/constants/store-products";
+import { getStoreProductBySlug, getStoreProductVariant } from "@/shared/constants/store-products";
 import { StoreCheckoutForm } from "@/presentation/components/store/store-checkout-form";
 import { PublicPageShell } from "@/presentation/components/layout/public-page-shell";
 import { publicPageMetadata } from "@/shared/seo/metadata";
@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ varyant?: string }>;
 }
 
 export async function generateMetadata({ params }: PageProps) {
@@ -26,8 +27,9 @@ export async function generateMetadata({ params }: PageProps) {
   });
 }
 
-export default async function StoreCheckoutPage({ params }: PageProps) {
+export default async function StoreCheckoutPage({ params, searchParams }: PageProps) {
   const { slug } = await params;
+  const { varyant } = await searchParams;
   const product = getStoreProductBySlug(slug);
   if (!product) {
     notFound();
@@ -75,7 +77,10 @@ export default async function StoreCheckoutPage({ params }: PageProps) {
             <li className="font-medium text-navy-950">Satın al</li>
           </ol>
         </nav>
-        <StoreCheckoutForm product={product} />
+        <StoreCheckoutForm
+          product={product}
+          initialVariantId={getStoreProductVariant(product, varyant)?.id ?? null}
+        />
       </div>
     </PublicPageShell>
   );

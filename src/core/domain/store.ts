@@ -27,6 +27,19 @@ export interface ProductImage {
   alt: string;
 }
 
+/** Required choice before checkout, such as a filament color series. */
+export interface ProductVariant {
+  id: string;
+  label: string;
+  image?: ProductImage;
+}
+
+export interface ProductUpsell {
+  href: string;
+  message: string;
+  cta: string;
+}
+
 export interface ProductSpecs {
   difficulty: DifficultyLevel;
   ageGroup: string;
@@ -66,6 +79,14 @@ export interface Product {
   /** Bullet benefits shown like typical e-commerce PDPs. */
   highlights?: readonly string[];
   price: number;
+  /** Shown struck-through next to the current price. */
+  compareAtPrice?: number;
+  /** Short merchandising label, such as "En Çok Tercih Edilen". */
+  badge?: string;
+  /** Buyer must pick one before checkout. */
+  variants?: readonly ProductVariant[];
+  /** Suggestion shown beside the buy button. */
+  upsell?: ProductUpsell;
   currency: "TRY";
   stockStatus: StockStatus;
   category: ProductCategory;
