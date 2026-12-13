@@ -14,8 +14,7 @@ export const PEN_PRODUCT_IMAGES = {
   penStudio: "/images/products/3d-kalem-3.jpg",
   penAlt: "/images/products/3d-kalem-2.jpg",
   bundle: "/images/products/3d-kalem-set.jpg",
-  filamentColorful: "/images/products/filament-rengarenk.jpg",
-  filamentPastel: "/images/products/filament-pastel.jpg",
+  filamentPack: "/images/products/filament-10-renk.jpg",
 } as const;
 
 export const PEN_SLUG = "3d-kalem";
@@ -54,22 +53,8 @@ const PEN_BOX_BASE = [
 ] as const;
 
 const FILAMENT_SERIES: readonly ProductVariant[] = [
-  {
-    id: "rengarenk",
-    label: "Rengarenk Seri",
-    image: {
-      src: PEN_PRODUCT_IMAGES.filamentColorful,
-      alt: "3D kalem filament paketi, Rengarenk Seri",
-    },
-  },
-  {
-    id: "pastel",
-    label: "Pastel Seri",
-    image: {
-      src: PEN_PRODUCT_IMAGES.filamentPastel,
-      alt: "3D kalem filament paketi, Pastel Seri",
-    },
-  },
+  { id: "rengarenk", label: "Rengarenk Seri" },
+  { id: "pastel", label: "Pastel Seri" },
 ];
 
 export const STORE_PRODUCTS: readonly Product[] = [
@@ -178,7 +163,12 @@ export const STORE_PRODUCTS: readonly Product[] = [
     currency: "TRY",
     stockStatus: "in_stock",
     category: "3d-design-part",
-    images: FILAMENT_SERIES.flatMap((variant) => (variant.image ? [variant.image] : [])),
+    images: [
+      {
+        src: PEN_PRODUCT_IMAGES.filamentPack,
+        alt: "10 renk 3D kalem filament paketi",
+      },
+    ],
     variants: FILAMENT_SERIES,
     specs: {
       difficulty: "Başlangıç",
