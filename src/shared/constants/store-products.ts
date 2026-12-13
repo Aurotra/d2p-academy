@@ -11,6 +11,7 @@ import type {
  */
 export const PEN_PRODUCT_IMAGES = {
   pen: "/images/products/3d-kalem.jpg",
+  penStudio: "/images/products/3d-kalem-3.jpg",
   penAlt: "/images/products/3d-kalem-2.jpg",
   bundle: "/images/products/3d-kalem-set.jpg",
   filamentColorful: "/images/products/filament-rengarenk.jpg",
@@ -86,7 +87,8 @@ export const STORE_PRODUCTS: readonly Product[] = [
     stockStatus: "in_stock",
     category: "education-kit",
     images: [
-      { src: PEN_PRODUCT_IMAGES.pen, alt: "D2P Atölye Serisi 3D Kalem, beyaz" },
+      { src: PEN_PRODUCT_IMAGES.penStudio, alt: "D2P Atölye Serisi 3D Kalem, beyaz" },
+      { src: PEN_PRODUCT_IMAGES.pen, alt: "D2P Atölye Serisi 3D Kalem, beyaz gövde" },
       { src: PEN_PRODUCT_IMAGES.penAlt, alt: "D2P Atölye Serisi 3D Kalem, beyaz gövde ve uç" },
     ],
     upsell: {
