@@ -15,11 +15,13 @@ export const PEN_PRODUCT_IMAGES = {
   penAlt: "/images/products/3d-kalem-2.jpg",
   bundle: "/images/products/3d-kalem-set.jpg",
   filamentPack: "/images/products/filament-10-renk.jpg",
+  filamentPack5: "/images/products/filament-5-renk.jpg",
 } as const;
 
 export const PEN_SLUG = "3d-kalem";
 export const PEN_BUNDLE_SLUG = "3d-kalem-8-renk-filament-seti";
 export const FILAMENT_PACK_SLUG = "3d-kalem-filament-paketi";
+export const FILAMENT_PACK_5_SLUG = "3d-kalem-5-renk-filament";
 
 const PEN_WORKSHOP_SUBTITLE =
   "D2P Academy derslerinde ve atölyelerinde aktif olarak kullandığımız, eğitmen onaylı 3D çizim kalemi.";
@@ -178,6 +180,59 @@ export const STORE_PRODUCTS: readonly Product[] = [
     },
     bomList: {
       printedParts: ["10 renk filament paketi"],
+      electronicParts: [],
+      digitalAccess: [],
+    },
+    educationIntegration: {
+      hasDigitalCourse: false,
+      kitVersionStatus: "none",
+      curriculumPreview: [],
+    },
+  },
+  {
+    id: "prod-3d-kalem-filament-5",
+    slug: FILAMENT_PACK_5_SLUG,
+    brand: "D2P Academy",
+    title: "3D Kaleme Özel 5 Renk Filament Paketi",
+    subtitle: "Siyah, beyaz, mavi, sarı ve kırmızı",
+    description:
+      "3D kalemlerle tam uyumlu 5 renkten oluşan filament paketi. Siyah, beyaz, mavi, sarı ve kırmızı renkler başlangıç çizimleri ve atölye çalışmaları için hazır bir set sunar.",
+    highlights: [
+      "5 renk: siyah, beyaz, mavi, sarı, kırmızı",
+      "3D kalemle uyumlu 1.75 mm filament",
+      "Yedek sarf malzemesi",
+    ],
+    price: 850,
+    currency: "TRY",
+    stockStatus: "in_stock",
+    category: "3d-design-part",
+    images: [
+      {
+        src: PEN_PRODUCT_IMAGES.filamentPack5,
+        alt: "5 renk 3D kalem filament paketi",
+      },
+    ],
+    specs: {
+      difficulty: "Başlangıç",
+      ageGroup: "Çocuk ve genç",
+      assemblyTime: "Kullanıma hazır",
+      material: "3D kalem filamenti, 5 renk",
+      specRows: [
+        { label: "Renk sayısı", value: "5" },
+        { label: "Renkler", value: "Siyah, beyaz, mavi, sarı, kırmızı" },
+        { label: "Uyumlu filament", value: "1.75 mm, 3D kalem" },
+        { label: "Kullanım", value: "Yedek sarf malzemesi" },
+      ],
+    },
+    boxContents: [
+      "1 adet siyah filament",
+      "1 adet beyaz filament",
+      "1 adet mavi filament",
+      "1 adet sarı filament",
+      "1 adet kırmızı filament",
+    ],
+    bomList: {
+      printedParts: [],
       electronicParts: [],
       digitalAccess: [],
     },
