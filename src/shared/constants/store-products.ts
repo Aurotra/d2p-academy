@@ -21,6 +21,37 @@ export const PEN_SLUG = "3d-kalem";
 export const PEN_BUNDLE_SLUG = "3d-kalem-8-renk-filament-seti";
 export const FILAMENT_PACK_SLUG = "3d-kalem-filament-paketi";
 
+const PEN_WORKSHOP_SUBTITLE =
+  "D2P Academy derslerinde ve atölyelerinde aktif olarak kullandığımız, eğitmen onaylı 3D çizim kalemi.";
+
+const PEN_WORKSHOP_DESCRIPTION =
+  "Hayal gücünü kağıttan çıkarıp üç boyutlu gerçekliğe dönüştürün! D2P Academy atölyelerinde öğrencilerimizle birebir kullandığımız ve dayanıklılığını test ettiğimiz bu 3D kalem, hem ilk kez deneyecek çocuklar hem de detaylı projeler üretmek isteyen gençler için idealdir.";
+
+const PEN_WORKSHOP_HIGHLIGHTS = [
+  "Atölye ve eğitim onaylı: Derslerimizde aktif olarak kullandığımız, çocukların el yapısına ve uzun süreli kullanıma uygun modeldir.",
+  "Hafif ve ergonomik: Sadece 60 gram ağırlığındaki dengeli gövdesi sayesinde küçük elleri yormaz, rahat bir tutuş sağlar.",
+  "Ayarlanabilir çizim hızı: Yavaş ve kontrollü başlangıçtan hızlı doldurmaya kadar her seviyeye uygun hız ayarı sunar.",
+  "Hızlı ısınma ve stabil akış: Kısa sürede kullanıma hazır hale gelir, kesintisiz ve pürüzsüz çizim deneyimi verir.",
+  "Geniş filament uyumu: Standart 1.75 mm PLA ve ABS filamentlerle sorunsuz çalışır. Çocuklar için kokusuz ve bitkisel bazlı PLA filament önerilir.",
+] as const;
+
+const PEN_WORKSHOP_SPEC_ROWS = [
+  { label: "Ağırlık", value: "60 gram (Ultra hafif)" },
+  { label: "Uç (Nozzle) çapı", value: "0.7 mm (detaylı ve pürüzsüz çizimler için)" },
+  { label: "Uyumlu filament", value: "1.75 mm PLA ve ABS" },
+  { label: "Hız kontrolü", value: "Ayarlanabilir besleme hızı" },
+  { label: "Güç girişi", value: "USB (DC 5V / 2A, powerbank veya standart adaptör ile kolay kullanım)" },
+  { label: "Gövde", value: "Dayanıklı ABS, beyaz tasarım" },
+] as const;
+
+const PEN_BOX_BASE = [
+  "1 adet D2P Atölye Serisi 3D Kalem (Beyaz)",
+  "1 adet USB güç kablosu",
+  "3 adet deneme filamenti",
+  "Başlangıç için örnek çizim şablonu",
+  "Kullanım kılavuzu",
+] as const;
+
 const FILAMENT_SERIES: readonly ProductVariant[] = [
   {
     id: "rengarenk",
@@ -46,18 +77,10 @@ export const STORE_PRODUCTS: readonly Product[] = [
     slug: PEN_SLUG,
     brand: "D2P Academy",
     title: "D2P Atölye Serisi 3D Kalem (Beyaz)",
-    subtitle:
-      "D2P Academy derslerinde ve atölyelerinde aktif olarak kullandığımız, eğitmen onaylı 3D çizim kalemi.",
-    description:
-      "Hayal gücünü kağıttan çıkarıp üç boyutlu gerçekliğe dönüştürün! D2P Academy atölyelerinde öğrencilerimizle birebir kullandığımız ve dayanıklılığını test ettiğimiz bu 3D kalem, hem ilk kez deneyecek çocuklar hem de detaylı projeler üretmek isteyen gençler için idealdir.",
+    subtitle: PEN_WORKSHOP_SUBTITLE,
+    description: PEN_WORKSHOP_DESCRIPTION,
     highlightsTitle: "Neden bu 3D kalem?",
-    highlights: [
-      "Atölye ve eğitim onaylı: Derslerimizde aktif olarak kullandığımız, çocukların el yapısına ve uzun süreli kullanıma uygun modeldir.",
-      "Hafif ve ergonomik: Sadece 60 gram ağırlığındaki dengeli gövdesi sayesinde küçük elleri yormaz, rahat bir tutuş sağlar.",
-      "Ayarlanabilir çizim hızı: Yavaş ve kontrollü başlangıçtan hızlı doldurmaya kadar her seviyeye uygun hız ayarı sunar.",
-      "Hızlı ısınma ve stabil akış: Kısa sürede kullanıma hazır hale gelir, kesintisiz ve pürüzsüz çizim deneyimi verir.",
-      "Geniş filament uyumu: Standart 1.75 mm PLA ve ABS filamentlerle sorunsuz çalışır. Çocuklar için kokusuz ve bitkisel bazlı PLA filament önerilir.",
-    ],
+    highlights: PEN_WORKSHOP_HIGHLIGHTS,
     price: 2000,
     currency: "TRY",
     stockStatus: "in_stock",
@@ -69,7 +92,7 @@ export const STORE_PRODUCTS: readonly Product[] = [
     upsell: {
       href: `/magaza/${PEN_BUNDLE_SLUG}`,
       message:
-        "Set olarak al, 500 TL kazan! 1.500 TL değerindeki 8 renkli özel filament paketini kalemle birlikte sadece 3.000 TL'ye alabilirsin.",
+        "Set olarak al, 500 TL kazan! 1.500 TL değerindeki 10 renkli özel filament paketini kalemle birlikte sadece 3.000 TL'ye alabilirsin.",
       cta: "Avantajlı paketi seç",
     },
     specs: {
@@ -77,22 +100,9 @@ export const STORE_PRODUCTS: readonly Product[] = [
       ageGroup: "Çocuk ve genç",
       assemblyTime: "Kullanıma hazır",
       material: "Dayanıklı ABS, beyaz gövde",
-      specRows: [
-        { label: "Ağırlık", value: "60 gram (ultra hafif)" },
-        { label: "Uç çapı", value: "0.7 mm (detaylı ve pürüzsüz çizimler için)" },
-        { label: "Uyumlu filament", value: "1.75 mm PLA ve ABS" },
-        { label: "Hız kontrolü", value: "Ayarlanabilir besleme hızı" },
-        { label: "Güç girişi", value: "USB (DC 5V / 2A, powerbank veya standart adaptör)" },
-        { label: "Gövde", value: "Dayanıklı ABS, beyaz tasarım" },
-      ],
+      specRows: PEN_WORKSHOP_SPEC_ROWS,
     },
-    boxContents: [
-      "1 adet D2P Atölye Serisi 3D Kalem (Beyaz)",
-      "1 adet USB güç kablosu",
-      "3 adet deneme filamenti",
-      "Başlangıç için örnek çizim şablonu",
-      "Kullanım kılavuzu",
-    ],
+    boxContents: PEN_BOX_BASE,
     bomList: {
       printedParts: [],
       electronicParts: [],
@@ -108,16 +118,11 @@ export const STORE_PRODUCTS: readonly Product[] = [
     id: "prod-3d-kalem-set",
     slug: PEN_BUNDLE_SLUG,
     brand: "D2P Academy",
-    title: "3D Kalem + 8 Renk Filament Seti",
-    subtitle: "Avantajlı başlangıç paketi",
-    description:
-      "3D kalem ve 3D kalemlere özel üretilmiş 8 farklı renkteki filament paketini bir arada sunan tam başlangıç seti. Kalemi ve filamentleri ayrı almak yerine seti seçerek 500 TL avantaj sağlarsınız.",
-    highlights: [
-      "1 adet 3D kalem",
-      "8 renk özel filament",
-      "Rengarenk veya Pastel seri seçimi",
-      "Ayrı alıma göre 500 TL avantaj",
-    ],
+    title: "D2P Atölye Serisi 3D Kalem + 10 Renk Filament Seti",
+    subtitle: PEN_WORKSHOP_SUBTITLE,
+    description: PEN_WORKSHOP_DESCRIPTION,
+    highlightsTitle: "Neden bu 3D kalem?",
+    highlights: PEN_WORKSHOP_HIGHLIGHTS,
     price: 3000,
     compareAtPrice: 3500,
     badge: "En Çok Tercih Edilen",
@@ -127,7 +132,7 @@ export const STORE_PRODUCTS: readonly Product[] = [
     images: [
       {
         src: PEN_PRODUCT_IMAGES.bundle,
-        alt: "3D kalem ve 8 renk filament avantajlı paket",
+        alt: "D2P Atölye Serisi 3D Kalem ve 10 renk filament seti",
       },
     ],
     variants: FILAMENT_SERIES,
@@ -135,12 +140,17 @@ export const STORE_PRODUCTS: readonly Product[] = [
       difficulty: "Başlangıç",
       ageGroup: "Çocuk ve genç",
       assemblyTime: "Kullanıma hazır",
-      material: "3D kalem + 8 renk filament",
+      material: "Dayanıklı ABS, beyaz gövde",
+      specRows: PEN_WORKSHOP_SPEC_ROWS,
     },
+    boxContents: [
+      ...PEN_BOX_BASE,
+      "10 renk 3D kaleme özel filament paketi (seçilen seri)",
+    ],
     bomList: {
-      printedParts: ["1x 3D kalem", "8 renk özel filament paketi"],
+      printedParts: [],
       electronicParts: [],
-      digitalAccess: ["Kısa kullanım notu"],
+      digitalAccess: [],
     },
     educationIntegration: {
       hasDigitalCourse: false,
@@ -153,11 +163,11 @@ export const STORE_PRODUCTS: readonly Product[] = [
     slug: FILAMENT_PACK_SLUG,
     brand: "D2P Academy",
     title: "3D Kaleme Özel Filament Paketi",
-    subtitle: "8 renk yedek filament",
+    subtitle: "10 renk yedek filament",
     description:
-      "3D kalemlerle tam uyumlu, akıcı ve güvenli 8 farklı renkten oluşan yedek filament paketi. Rengarenk veya Pastel seriden birini seçerek sipariş verirsiniz.",
+      "3D kalemlerle tam uyumlu, akıcı ve güvenli 10 farklı renkten oluşan yedek filament paketi. Rengarenk veya Pastel seriden birini seçerek sipariş verirsiniz.",
     highlights: [
-      "8 farklı renk",
+      "10 farklı renk",
       "3D kalemle uyumlu filament",
       "Rengarenk veya Pastel seri",
       "Yedek sarf malzemesi",
@@ -172,10 +182,10 @@ export const STORE_PRODUCTS: readonly Product[] = [
       difficulty: "Başlangıç",
       ageGroup: "Çocuk ve genç",
       assemblyTime: "Kullanıma hazır",
-      material: "3D kalem filamenti, 8 renk",
+      material: "3D kalem filamenti, 10 renk",
     },
     bomList: {
-      printedParts: ["8 renk filament paketi"],
+      printedParts: ["10 renk filament paketi"],
       electronicParts: [],
       digitalAccess: [],
     },
