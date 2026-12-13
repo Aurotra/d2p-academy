@@ -46,6 +46,8 @@ export interface ProductSpecs {
   assemblyTime: string;
   material: string;
   microcontroller?: string;
+  /** When set, the product page specs tab uses these rows instead of the kit defaults. */
+  specRows?: readonly { label: string; value: string }[];
 }
 
 export interface ProductBomList {
@@ -78,6 +80,10 @@ export interface Product {
   description: string;
   /** Bullet benefits shown like typical e-commerce PDPs. */
   highlights?: readonly string[];
+  /** Heading above the highlight list. */
+  highlightsTitle?: string;
+  /** Flat box-contents list. Replaces the three kit columns when set. */
+  boxContents?: readonly string[];
   price: number;
   /** Shown struck-through next to the current price. */
   compareAtPrice?: number;

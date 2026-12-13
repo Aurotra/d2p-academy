@@ -306,7 +306,11 @@ export function ProductDetail({ product }: ProductDetailProps) {
           </div>
 
           {highlights.length > 0 ? (
-            <ul className="mt-5 space-y-2.5 rounded-2xl border border-border-surface bg-surface-section/70 p-4">
+            <div className="mt-5 rounded-2xl border border-border-surface bg-surface-section/70 p-4">
+              {product.highlightsTitle ? (
+                <h2 className="text-base font-bold text-navy-950">{product.highlightsTitle}</h2>
+              ) : null}
+            <ul className={`${product.highlightsTitle ? "mt-3" : ""} space-y-2.5`}>
               {highlights.map((item) => (
                 <li key={item} className="flex gap-2.5 text-sm leading-6 text-navy-950">
                   <span
@@ -317,6 +321,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
                 </li>
               ))}
             </ul>
+            </div>
           ) : null}
 
           {kitComingSoon ? (
@@ -388,11 +393,17 @@ export function ProductDetail({ product }: ProductDetailProps) {
               role="tabpanel"
               id="panel-bom"
               aria-labelledby="tab-bom"
-              className="grid gap-4 lg:grid-cols-3"
+              className={product.boxContents ? "" : "grid gap-4 lg:grid-cols-3"}
             >
-              <BomColumn title="3D Baskı Parçalar" items={product.bomList.printedParts} />
-              <BomColumn title="Elektronik Komponentler" items={product.bomList.electronicParts} />
-              <BomColumn title="Dijital Erişim" items={product.bomList.digitalAccess} />
+              {product.boxContents ? (
+                <BomColumn title="Kutu içeriği" items={[...product.boxContents]} />
+              ) : (
+                <>
+                  <BomColumn title="3D Baskı Parçalar" items={product.bomList.printedParts} />
+                  <BomColumn title="Elektronik Komponentler" items={product.bomList.electronicParts} />
+                  <BomColumn title="Dijital Erişim" items={product.bomList.digitalAccess} />
+                </>
+              )}
             </div>
           ) : null}
 
@@ -494,15 +505,18 @@ export function ProductDetail({ product }: ProductDetailProps) {
               <div className={`${BRAND_SURFACE_CARD} overflow-hidden`}>
                 <table className="w-full text-left text-sm">
                   <tbody>
-                    {[
-                      ["Zorluk", product.specs.difficulty],
-                      ["Yaş grubu", product.specs.ageGroup],
-                      ["Kurulum süresi", product.specs.assemblyTime],
-                      ["Malzeme", product.specs.material],
-                      ["Mikrodenetleyici", product.specs.microcontroller ?? "—"],
-                      ["Stok durumu", stockStatusLabel(product.stockStatus)],
-                      ["Kategori", product.category],
-                    ].map(([label, value]) => (
+                    {(product.specs.specRows
+                      ? product.specs.specRows.map((row) => [row.label, row.value] as const)
+                      : [
+                          ["Zorluk", product.specs.difficulty],
+                          ["Yaş grubu", product.specs.ageGroup],
+                          ["Kurulum süresi", product.specs.assemblyTime],
+                          ["Malzeme", product.specs.material],
+                          ["Mikrodenetleyici", product.specs.microcontroller ?? "—"],
+                          ["Stok durumu", stockStatusLabel(product.stockStatus)],
+                          ["Kategori", product.category],
+                        ]
+                    ).map(([label, value]) => (
                       <tr key={label} className="border-b border-border-surface last:border-none">
                         <th className="w-1/3 px-4 py-3 font-semibold text-navy-950">{label}</th>
                         <td className="px-4 py-3 text-muted">{value}</td>
