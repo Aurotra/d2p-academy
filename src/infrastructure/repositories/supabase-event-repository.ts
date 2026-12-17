@@ -16,6 +16,7 @@ const EVENT_SELECT = `
         title,
         slug,
         description,
+        status,
         event_type,
         start_at,
         end_at,
@@ -39,6 +40,7 @@ interface EventRow {
   title: string;
   slug: string;
   description: string;
+  status: string;
   event_type: EventType;
   start_at: string;
   end_at: string;
@@ -63,6 +65,10 @@ function mapCategory(row: EventCategoryRow | null): EventCategory | null {
     slug: row.slug,
     color: row.color,
   };
+}
+
+function publishedRows(data: EventRow[] | null): EventRow[] {
+  return (data ?? []).filter((row) => row.status === "published");
 }
 
 function mapEvent(row: EventRow): AcademyEvent {
@@ -109,7 +115,7 @@ export class SupabaseEventRepository implements EventRepository {
       throw new Error(`Failed to fetch upcoming events: ${error.message}`);
     }
 
-    return (data as EventRow[]).map(mapEvent);
+    return publishedRows(data as EventRow[]).map(mapEvent);
   }
 
   async listPublishedUpcoming(limit = 50): Promise<AcademyEvent[]> {
@@ -133,13 +139,18 @@ export class SupabaseEventRepository implements EventRepository {
       return null;
     }
 
-    return mapEvent(data as EventRow);
+    const row = data as EventRow;
+    if (row.status !== "published") {
+      return null;
+    }
+
+    return mapEvent(row);
   }
 
   async listPublishedSlugs(): Promise<Array<{ slug: string; updatedAt: Date }>> {
     const { data, error } = await this.client
       .from("events")
-      .select("slug, updated_at")
+      .select("slug, updated_at, status")
       .eq("status", "published")
       .eq("is_hybrid_kit_shadow", false)
       .order("start_at", { ascending: false });
@@ -148,9 +159,11 @@ export class SupabaseEventRepository implements EventRepository {
       throw new Error(`Etkinlik listesi alınamadı: ${error.message}`);
     }
 
-    return (data ?? []).map((row) => ({
-      slug: row.slug as string,
-      updatedAt: new Date(row.updated_at as string),
-    }));
+    return (data ?? [])
+      .filter((row) => row.status === "published")
+      .map((row) => ({
+        slug: row.slug as string,
+        updatedAt: new Date(row.updated_at as string),
+      }));
   }
 }

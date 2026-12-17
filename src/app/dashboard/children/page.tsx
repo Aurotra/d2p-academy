@@ -11,6 +11,7 @@ import {
   shouldShowParentOnboarding,
 } from "@/infrastructure/repositories/fetch-parent-onboarding-context";
 import { resolveEventPaymentMode } from "@/infrastructure/events/event-payment-mode";
+import { createSupabasePublicClient } from "@/infrastructure/supabase/create-public-client";
 import { createSupabaseServerClient } from "@/infrastructure/supabase/create-server-client";
 import { calculateProgress, profileProgressOptions } from "@/lib/utils/progress";
 import { ParentOnboardingGuide } from "@/presentation/components/dashboard/parent-onboarding-guide";
@@ -86,16 +87,19 @@ export default async function DashboardChildrenPage({
 
   const ownedChildren = (data ?? []).filter((row) => row.parent_id === auth.user.id);
 
-  const { data: eventRows } = await supabase
-    .from("events")
-    .select(
-      "id, title, slug, event_type, start_at, end_at, location_name, is_online, is_paid, payment_mode, price_try_cents, display_price_try_cents, event_categories ( name, color )",
-    )
-    .eq("status", "published")
-    .eq("is_hybrid_kit_shadow", false)
-    .gte("end_at", new Date().toISOString())
-    .order("start_at", { ascending: true })
-    .limit(40);
+  const publicEvents = createSupabasePublicClient();
+  const { data: eventRows } = publicEvents
+    ? await publicEvents
+        .from("events")
+        .select(
+          "id, title, slug, event_type, start_at, end_at, location_name, is_online, is_paid, payment_mode, price_try_cents, display_price_try_cents, event_categories ( name, color )",
+        )
+        .eq("status", "published")
+        .eq("is_hybrid_kit_shadow", false)
+        .gte("end_at", new Date().toISOString())
+        .order("start_at", { ascending: true })
+        .limit(40)
+    : { data: null };
 
   const upcomingEvents: EnrollableEventOption[] = (eventRows ?? []).map((event) => {
     const category = Array.isArray(event.event_categories)

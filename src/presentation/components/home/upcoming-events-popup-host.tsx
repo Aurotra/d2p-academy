@@ -1,13 +1,13 @@
 import { listUpcomingEvents } from "@/core/use-cases/list-upcoming-events";
 import { SupabaseEventRepository } from "@/infrastructure/repositories/supabase-event-repository";
-import { createSupabaseServerClient } from "@/infrastructure/supabase/create-server-client";
+import { createSupabasePublicClient } from "@/infrastructure/supabase/create-public-client";
 import {
   UpcomingEventsPopup,
   type UpcomingEventPopupItem,
 } from "@/presentation/components/home/upcoming-events-popup";
 
 async function loadPopupEvents(): Promise<UpcomingEventPopupItem[]> {
-  const client = await createSupabaseServerClient();
+  const client = createSupabasePublicClient();
   if (!client) {
     return [];
   }

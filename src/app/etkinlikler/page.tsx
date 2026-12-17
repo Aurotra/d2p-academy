@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { SupabaseEventRepository } from "@/infrastructure/repositories/supabase-event-repository";
-import { createSupabaseServerClient } from "@/infrastructure/supabase/create-server-client";
+import { createSupabasePublicClient } from "@/infrastructure/supabase/create-public-client";
 import { EventCard } from "@/presentation/components/home/event-card";
 import { PublicPageShell } from "@/presentation/components/layout/public-page-shell";
 import { BRAND_SURFACE_CARD } from "@/shared/constants/brand-surfaces";
@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata = eventsPageMetadata;
 
 export default async function EventsPage() {
-  const client = await createSupabaseServerClient();
+  const client = createSupabasePublicClient();
 
   if (!client) {
     return (

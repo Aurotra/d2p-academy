@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 
 import { EVENT_TYPE_LABELS } from "@/core/domain/event";
 import { SupabaseEventRepository } from "@/infrastructure/repositories/supabase-event-repository";
-import { createSupabaseServerClient } from "@/infrastructure/supabase/create-server-client";
+import { createSupabasePublicClient } from "@/infrastructure/supabase/create-public-client";
 import { getPaytrInstallmentTableScriptUrl } from "@/infrastructure/payments/paytr-hash";
 import { EventEnrollButton } from "@/presentation/components/events/event-enroll-button";
 import { PublicPageShell } from "@/presentation/components/layout/public-page-shell";
@@ -30,7 +30,7 @@ type PageProps = {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const client = await createSupabaseServerClient();
+  const client = createSupabasePublicClient();
 
   if (!client) {
     return eventsPageMetadata;
@@ -64,7 +64,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function EventDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const client = await createSupabaseServerClient();
+  const client = createSupabasePublicClient();
 
   if (!client) {
     notFound();

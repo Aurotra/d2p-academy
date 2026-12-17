@@ -3,7 +3,7 @@ import Link from "next/link";
 import { type AcademyEvent } from "@/core/domain/event";
 import { listUpcomingEvents } from "@/core/use-cases/list-upcoming-events";
 import { SupabaseEventRepository } from "@/infrastructure/repositories/supabase-event-repository";
-import { createSupabaseServerClient } from "@/infrastructure/supabase/create-server-client";
+import { createSupabasePublicClient } from "@/infrastructure/supabase/create-public-client";
 import { EventCard } from "@/presentation/components/home/event-card";
 import { ParentGuidePromo } from "@/presentation/components/home/parent-guide-promo";
 
@@ -19,7 +19,7 @@ function EmptyEventsState() {
 }
 
 async function getUpcomingEvents(): Promise<AcademyEvent[]> {
-  const client = await createSupabaseServerClient();
+  const client = createSupabasePublicClient();
 
   if (!client) {
     return [];

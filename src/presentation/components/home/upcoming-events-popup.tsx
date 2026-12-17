@@ -56,16 +56,44 @@ export function UpcomingEventsPopup({ events }: UpcomingEventsPopupProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const [items, setItems] = useState(events);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (events.length === 0 || wasDismissedRecently()) {
+    if (wasDismissedRecently()) {
       return;
     }
 
-    const timer = window.setTimeout(() => setOpen(true), 600);
-    return () => window.clearTimeout(timer);
-  }, [events.length]);
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        let next = events;
+        try {
+          const response = await fetch("/api/v1/events/upcoming?limit=3", { cache: "no-store" });
+          if (response.ok) {
+            const body = (await response.json()) as { data?: UpcomingEventPopupItem[] };
+            if (Array.isArray(body.data)) {
+              next = body.data;
+            }
+          }
+        } catch {
+          next = events;
+        }
+
+        if (cancelled || next.length === 0) {
+          return;
+        }
+
+        setItems(next);
+        setOpen(true);
+      })();
+    }, 600);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [events]);
 
   useEffect(() => {
     if (!open) {
@@ -122,7 +150,7 @@ export function UpcomingEventsPopup({ events }: UpcomingEventsPopupProps) {
     setOpen(false);
   }
 
-  if (!open || events.length === 0) {
+  if (!open || items.length === 0) {
     return null;
   }
 
@@ -164,7 +192,7 @@ export function UpcomingEventsPopup({ events }: UpcomingEventsPopupProps) {
         </div>
 
         <ul className="mt-5 space-y-3">
-          {events.map((event) => {
+          {items.map((event) => {
             const startAt = new Date(event.startAt);
             const endAt = new Date(event.endAt);
 
