@@ -20,16 +20,16 @@ export const homePageMetadata = publicPageMetadata({
 });
 
 export const eventsPageMetadata = publicPageMetadata({
-  title: "Teknoloji ve Robotik Etkinlikleri",
+  title: "Denizli 3D Tasarım ve Atölye Programları",
   description:
-    "Denizli'de yaklaşan 3D tasarım, 3D baskı ve maker atölye etkinlikleri. D2P Academy takvimi, tarihler ve online kayıt bilgileri.",
+    "Denizli'de yaklaşan 3D tasarım, 3D yazıcı ve maker atölyeleri. D2P Academy takvimi, tarihler ve online kayıt bilgileri.",
   path: "/etkinlikler",
   keywords: [
     "Denizli çocuk etkinlikleri",
     "3D tasarım atölyesi",
-    "3D baskı kursu",
+    "3D yazıcı kursu",
     "maker atölye kayıt",
-    "maker etkinlik takvimi",
+    "Denizli 3D tasarım etkinlikleri",
     "D2P Academy etkinlikler",
   ],
 });
@@ -120,17 +120,16 @@ export const deskbotPageMetadata = publicPageMetadata({
 });
 
 export const storePageMetadata = publicPageMetadata({
-  title: "Mağaza | D2P Academy - Eğitim Kitleri ve 3D Tasarım Parçaları",
+  title: "Mağaza | D2P Academy - 3D Kalem, Filament ve Atölye Ürünleri",
   description:
-    "D2P Academy mağaza: ultrasonik radar, robotik kıskaç, elektronik paket ve 3D baskı parçaları. Kit kodu ile dijital eğitim aktivasyonu.",
+    "D2P Academy mağaza: atölye serisi 3D kalem, yedek filament paketleri ve ATH masaüstü cihazları. Denizli'den güvenli online sipariş.",
   path: "/magaza",
   keywords: [
     "D2P Academy mağaza",
-    "eğitim kiti",
-    "3D tasarım parçaları",
-    "robotik kıskaç kiti",
-    "ultrasonik radar kiti",
-    "kit aktivasyon kodu",
+    "3D kalem",
+    "3D kalem filament",
+    "3D tasarım ürünleri",
+    "ATH masaüstü cihaz",
   ],
   absoluteTitle: true,
 });

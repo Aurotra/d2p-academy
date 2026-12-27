@@ -39,6 +39,14 @@ export default async function EventsPage() {
             3D tasarım, 3D baskı ve maker atölyelerimizi keşfedin. Detay sayfasından
             programa göz atıp kayıt olabilirsiniz.
           </p>
+          <p className="mt-3 text-sm leading-6 text-muted">
+            Programların kapsamı için{" "}
+            <Link href="/programlar" className="font-semibold text-document-primary hover:underline">
+              3D tasarım ve 3D yazıcı programları
+            </Link>
+            {" "}
+            sayfasına bakabilirsiniz.
+          </p>
         </div>
 
         {events.length === 0 ? (

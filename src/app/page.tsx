@@ -5,6 +5,7 @@ import { GalleryHomePreview } from "@/presentation/components/home/gallery-home-
 import { HeroSection } from "@/presentation/components/home/hero-section";
 import { LogoMarquee } from "@/presentation/components/home/logo-marquee";
 import { LearningValuesSection } from "@/presentation/components/home/learning-values-section";
+import { ProgramsHomeLinks } from "@/presentation/components/home/programs-home-links";
 import { UpcomingEventsPopupHost } from "@/presentation/components/home/upcoming-events-popup-host";
 import { homePageMetadata } from "@/shared/seo/public-pages";
 
@@ -17,6 +18,7 @@ export default function HomePage() {
     <>
       <HeroSection />
       <DeskbotHomeTeaser />
+      <ProgramsHomeLinks />
       <EventCalendarPreview />
       <LearningValuesSection />
       <CertificateVerificationBar />

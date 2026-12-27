@@ -5,13 +5,17 @@ import { SupabaseGalleryRepository } from "@/infrastructure/repositories/supabas
 import { SupabaseEventRepository } from "@/infrastructure/repositories/supabase-event-repository";
 import { tryCreateServiceRoleClient } from "@/infrastructure/supabase/create-service-role-client";
 import { STORE_PRODUCTS } from "@/shared/constants/store-products";
+import { ACADEMY_PROGRAMS, programPath } from "@/shared/content/programs";
+import { FENNEC_PRODUCT_PATH } from "@/shared/constants/fennec-academy";
 import { absoluteUrl } from "@/shared/seo/metadata";
 import { SITE_URL } from "@/shared/constants/site";
 
 const PUBLIC_PATHS = [
   "/",
   "/etkinlikler",
+  "/programlar",
   "/deskbot",
+  FENNEC_PRODUCT_PATH,
   "/magaza",
   "/hakkimizda",
   "/galeri",
@@ -39,6 +43,13 @@ function buildStaticEntries(now: Date): MetadataRoute.Sitemap {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const staticEntries = buildStaticEntries(now);
+  const programEntries: MetadataRoute.Sitemap = ACADEMY_PROGRAMS.map((program) => ({
+    url: absoluteUrl(programPath(program.slug)),
+    lastModified: now,
+    changeFrequency: "weekly",
+    priority: 0.8,
+  }));
+
   const guideEntries: MetadataRoute.Sitemap = GUIDE_ARTICLES.map((article) => ({
     url: absoluteUrl(`/rehber/${article.slug}`),
     lastModified: new Date(`${article.publishedAt}T12:00:00`),
@@ -55,7 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const client = tryCreateServiceRoleClient();
   if (!client) {
-    return [...staticEntries, ...guideEntries, ...storeEntries];
+    return [...staticEntries, ...programEntries, ...guideEntries, ...storeEntries];
   }
 
   try {
@@ -81,8 +92,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     }));
 
-    return [...staticEntries, ...guideEntries, ...storeEntries, ...albumEntries, ...eventEntries];
+    return [
+      ...staticEntries,
+      ...programEntries,
+      ...guideEntries,
+      ...storeEntries,
+      ...albumEntries,
+      ...eventEntries,
+    ];
   } catch {
-    return [...staticEntries, ...guideEntries, ...storeEntries];
+    return [...staticEntries, ...programEntries, ...guideEntries, ...storeEntries];
   }
 }

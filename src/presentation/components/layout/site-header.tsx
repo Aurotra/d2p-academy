@@ -14,6 +14,7 @@ import { scrollToHash } from "@/shared/utils/scroll-to-hash";
 const navItems = [
   { href: "/#hero", label: "Ana Sayfa" },
   { href: "/etkinlikler", label: "Etkinlikler" },
+  { href: "/programlar", label: "Programlar" },
   { href: "/magaza", label: "Mağaza" },
   { href: "/hakkimizda", label: "Hakkımızda" },
   { href: PARENT_GUIDE_PATH, label: "Veli Rehberi" },

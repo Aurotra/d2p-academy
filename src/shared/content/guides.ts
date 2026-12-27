@@ -33,6 +33,144 @@ export interface GuideArticle {
  */
 export const GUIDE_ARTICLES: GuideArticle[] = [
   {
+    slug: "denizli-3d-yazici-kursu-nasil-secilir",
+    title: "Denizli'de Çocuk İçin 3D Yazıcı Kursu Nasıl Seçilir?",
+    description:
+      "Denizli'de çocuk için 3D yazıcı kursu seçerken yaş, uygulamalı baskı, grup düzeni, belge ve kayıt koşullarında nelere bakılmalı?",
+    publishedAt: "2026-12-27",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "Denizli'de 3D tasarım ve 3D yazıcı eğitimi arayan veliler genellikle aynı soruyla başlar: çocuk ekranda bir şey mi çizecek, yoksa tasarladığını gerçekten üretecek mi? Kurs seçerken isimden çok atölyenin nasıl işlediğine bakmak gerekir.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        text: "Kursun adı yetmez, çıktıya bakın",
+      },
+      {
+        type: "paragraph",
+        text: "İyi bir 3D yazıcı eğitiminde çocuk yalnızca hazır bir modeli açıp baskı tuşuna basmaz. Önce ölçüyü, şekli ve parçanın ne işe yarayacağını düşünür. Sonra modeli kurar, baskıyı izler ve çıkan işi değerlendirir. Program sonunda eve giden şey bir slayt değil, çocuğun kendi kararıyla oluşmuş bir nesne olmalıdır.",
+      },
+      {
+        type: "list",
+        items: [
+          "**Tasarım çocuğa mı ait?** Hazır şablonla başlamak normaldir; eğitimin hedefi çocuğun kendi modeline geçmesidir.",
+          "**Baskı gerçekten yapılıyor mu?** 3D yazıcıyı görmek ile katman katman üretimi izlemek aynı şey değildir.",
+          "**Hata konuşuluyor mu?** Ölçü tutmazsa veya parça kırılırsa bu, mühendislik sürecinin parçası olarak ele alınmalıdır.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        text: "Yaş, süre ve grup düzeni",
+      },
+      {
+        type: "paragraph",
+        text: "D2P Academy'nin başlangıç 3D tasarım anlatımında ideal aralık 8–14 yaş olarak geçer. Asıl önemli olan, güncel grubun yaşının ve süresinin açık yazılmasıdır. Birkaç saatlik tanışma atölyesi ile birkaç haftaya yayılan program aynı beklentiyi karşılamaz.",
+      },
+      {
+        type: "paragraph",
+        text: "Kayıttan önce şu üç bilgi net olmalıdır: eğitim kaç saat, hangi günler, çocuk atölyeden ne ile dönecek. Bu bilgiler yoksa karşılaştırma yapılamaz.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        text: "Robotik kodlama ile karıştırmayın",
+      },
+      {
+        type: "paragraph",
+        text: "Denizli'de robotik kodlama kursları yaygındır ve algoritma için değerlidir. 3D yazıcı kursu ise başka bir soruya cevap verir: bir nesne nasıl tasarlanır ve üretilir? İkisi birbirinin yerine geçmez. Çocuğun ilgisi çizmek, ölçmek ve üretmekse 3D tasarım programı daha doğru başlangıçtır.",
+      },
+      {
+        type: "paragraph",
+        text: "Bu farkı daha ayrıntılı okumak için [robotik kodlama ile 3D tasarım arasındaki fark](/rehber/robotik-kodlama-ile-3d-tasarim-arasindaki-fark) yazısına bakabilirsiniz.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        text: "D2P Academy'de başlangıç nasıl işler?",
+      },
+      {
+        type: "paragraph",
+        text: "Başlangıç programımız [Denizli 3D tasarım ve 3D yazıcı eğitimi](/programlar/3d-tasarim-ve-3d-yazici) sayfasında anlatılır. Daha önce bu deneyimi olan öğrenciler için [mekanik sistemler atölyesi](/programlar/mekanik-sistemler) vardır. Açık grupların tarihi, yeri ve ücreti [Etkinlikler](/etkinlikler) sayfasında yayınlanır.",
+      },
+      {
+        type: "callout",
+        title: "Kayıttan önce kontrol listesi",
+        paragraphs: [
+          "Güncel grubun yaşını, süresini, konumunu ve ücretini etkinlik sayfasından kontrol edin. Kayıt adımları için [veli rehberi](/veli-rehberi) yeterlidir. Uygun grup yoksa veli panelinden kurs talebi bırakılabilir.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "ara-tatil-3d-tasarim-atolyesi",
+    title: "Denizli'de Ara Tatil 3D Tasarım Atölyesi Nasıl Geçer?",
+    description:
+      "Denizli'de ara tatil 3D tasarım atölyesinde çocuk ne yapar, kaç saat sürer ve veli kayıt öncesi nelere bakmalı? D2P Academy deneyiminden rehber.",
+    publishedAt: "2026-12-27",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "Ara tatil, çocuğun uzun bir döneme yayılmadan tasarım ve üretim denemesi için uygun bir aralıktır. Denizli'de ara tatil atölyesi arayan veliler için asıl soru, üç günün çocuğa ne kazandırdığıdır.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        text: "Kısa tatil programı neyi kapsar?",
+      },
+      {
+        type: "paragraph",
+        text: "D2P Academy, 17–19 Kasım 2026 ara tatilinde Makina Mühendisleri Odası Denizli Şubesi'nde 3D tasarım, 3D kalem ve 3D yazıcı çalışması yaptı. Program 12 saatti ve günler 13:00–17:00 arasındaydı. Bu örnek, tatil atölyesinin okul kursu gibi aylara yayılmadan da uygulamalı olabileceğini gösteriyor.",
+      },
+      {
+        type: "list",
+        items: [
+          "Çocuk üç boyutlu düşünmenin temelini görür",
+          "Modelin katman katman nesneye dönüşmesini izler",
+          "Kendi tasarım kararını küçük bir üretimde dener",
+          "Kısa sürede tamamlanan bir iş çıkarır",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        text: "Tatil atölyesi ile dönem programı farkı",
+      },
+      {
+        type: "paragraph",
+        text: "Ara tatil atölyesi tanışma ve üretim deneyimi içindir. Daha uzun programlar ise tasarımı birkaç oturumda geliştirmek içindir. Ocak 2027'de yayında olan başlangıç grubu 6 saatlik yoğunlaştırılmış programdır; mekanik sistemler grubu ise birkaç haftaya yayılır. Güncel takvim her zaman [Etkinlikler](/etkinlikler) sayfasındadır.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        text: "Veli kayıt öncesi ne sormalı?",
+      },
+      {
+        type: "orderedList",
+        items: [
+          "Atölye kaç saat ve hangi günler?",
+          "Çocuk kendi modelini mi üretecek?",
+          "Malzeme ve yazıcı kullanımı eğitmen eşliğinde mi?",
+          "Yaş aralığı ve kontenjan yazılı mı?",
+          "Program sonunda belge veriliyor mu?",
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "Kasım atölyesinden kareler [3D Yazıcı Teknolojileri Eğitimi albümünde](/galeri/3d-yazici-teknolojileri-egitimi-17-kasim-2026) duruyor. Başlangıç programının kapsamı için [3D tasarım ve 3D yazıcı eğitimi](/programlar/3d-tasarim-ve-3d-yazici) sayfasına bakabilirsiniz.",
+      },
+      {
+        type: "callout",
+        title: "Sonraki tatil grubu",
+        paragraphs: [
+          "Yeni bir ara tatil veya hafta sonu grubu açıldığında tarih Etkinlikler sayfasında yayınlanır. Uygun tarih yoksa veli hesabıyla kurs talebi bırakılabilir. Kayıt adımları [veli rehberinde](/veli-rehberi) anlatılır.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "denizli-cocuklar-icin-3d-tasarim-egitimi",
     title: "Denizli'de Çocuklar İçin 3D Tasarım Eğitimi: Neden Şimdiden Başlamalılar?",
     description:
