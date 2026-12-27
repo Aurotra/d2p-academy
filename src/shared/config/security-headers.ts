@@ -39,9 +39,14 @@ export function isSekilDedektifiAppPath(pathname: string): boolean {
   return pathname === "/sekil-dedektifi" || pathname.startsWith("/sekil-dedektifi/");
 }
 
+/** Members-only Duko Stüdyo static app (inline scripts, Web Serial, srcdoc panels). */
+export function isDukoStudioPath(pathname: string): boolean {
+  return pathname === "/duko-studyo" || pathname.startsWith("/duko-studyo/");
+}
+
 /** Static workshop HTML apps that need relaxed script-src (no React nonces). */
 export function isWorkshopAppPath(pathname: string): boolean {
-  return isTasarimAppPath(pathname) || isSekilDedektifiAppPath(pathname);
+  return isTasarimAppPath(pathname) || isSekilDedektifiAppPath(pathname) || isDukoStudioPath(pathname);
 }
 
 /** Fennec hybrid academy — YouTube nocookie embeds for week lessons. */
@@ -92,7 +97,9 @@ export function buildContentSecurityPolicy(
       ? `${baseFrames} https://view.officeapps.live.com https://*.officeapps.live.com https://*.office.com`
       : allowYoutubeFrames
         ? `${baseFrames} https://www.youtube-nocookie.com https://www.youtube.com`
-        : baseFrames;
+        : isDukoStudioPath(pathname)
+          ? `${baseFrames} blob:`
+          : baseFrames;
   const formAction = allowBankAcsFrames ? "form-action 'self' https:" : "form-action 'self'";
 
   const directives = [

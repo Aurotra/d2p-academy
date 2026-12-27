@@ -4,6 +4,7 @@ import {
   buildContentSecurityPolicy,
   isCardCheckoutPath,
   isFennecAcademyPath,
+  isDukoStudioPath,
   isSekilDedektifiAppPath,
   isTasarimAppPath,
   isWorkshopAppPath,
@@ -36,10 +37,19 @@ describe("isSekilDedektifiAppPath", () => {
   });
 });
 
+describe("isDukoStudioPath", () => {
+  it("matches the Duko Studio paths", () => {
+    expect(isDukoStudioPath("/duko-studyo")).toBe(true);
+    expect(isDukoStudioPath("/duko-studyo/index.html")).toBe(true);
+    expect(isDukoStudioPath("/dashboard")).toBe(false);
+  });
+});
+
 describe("isWorkshopAppPath", () => {
   it("covers both static workshop apps", () => {
     expect(isWorkshopAppPath("/tasarim")).toBe(true);
     expect(isWorkshopAppPath("/sekil-dedektifi/")).toBe(true);
+    expect(isWorkshopAppPath("/duko-studyo/index.html")).toBe(true);
     expect(isWorkshopAppPath("/dashboard")).toBe(false);
   });
 });
@@ -80,6 +90,16 @@ describe("buildContentSecurityPolicy", () => {
     expect(csp).toContain("script-src 'self' 'unsafe-inline'");
     expect(csp).not.toContain("'strict-dynamic'");
     expect(csp).not.toContain("nonce-testnonce");
+  });
+
+  it("relaxes script-src for Duko Studio and allows blob frames", () => {
+    const csp = buildContentSecurityPolicy("testnonce", {
+      pathname: "/duko-studyo/index.html",
+    });
+
+    expect(csp).toContain("script-src 'self' 'unsafe-inline'");
+    expect(csp).toContain("blob:");
+    expect(csp).not.toContain("'strict-dynamic'");
   });
 
   it("relaxes script-src for Şekil Dedektifi static app", () => {

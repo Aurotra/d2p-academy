@@ -1,0 +1,32 @@
+KENDİ BOTUNU YAP · EĞİTİM SETİ
+Fennec Atölyesi · Duko · 4 hafta × 2 saat
+
+İÇİNDEKİLER
+1_Sunumlar/
+   Sunum - 1. Hafta.pdf ... 4. Hafta.pdf   Sınıfta yansıtılacak sunumlar (16:9)
+   Sunum - Konuşmacı Notları.pdf           Her slaytın eğitmen notu (A4)
+2_Öğrenci Kitapçığı.pdf     24 sayfa, öğrenci başı 1. Tek seferde fotokopi.
+3_Uygulama Yönergeleri.pdf  Haftalık eğitmen hazırlık sayfaları, posterler, kesilecek kartlar
+4_Formlar.pdf               Yoklama, veli bilgi ve onay, üretim takibi, kartlar, sertifika
+5_Şablonlar.pdf             Gerçek ölçekli şablonlar ve kartona basılacak açınımlar
+
+NASIL KULLANILIR
+- Sunum slaytlarının sağ üst köşesindeki "📘 Kitapçık s. X" etiketi
+  öğrencinin kitapçıkta açacağı sayfayı gösterir.
+- Kitapçık kullanılıyorsa yönergelerdeki öğrenci sayfalarını ve kitapçıkta
+  da bulunan formları ayrıca basmanız gerekmez (her dosyanın ilk sayfasında
+  hangilerinin kitapçıkta olduğu yazar).
+
+YAZDIRMA
+- Kitapçık, şablonlar ve formlar A4. Yazıcıda "Gerçek boyut / %100" seçin,
+  "Sayfaya sığdır" kapalı olsun.
+- Ölçekli sayfalardaki 50 mm çizgiyi cetvelle ölçün; 50 mm değilse ölçek
+  bozulmuştur.
+- Kitapçık siyah-beyaz fotokopiye uygundur; kablolama şemasında kablolar
+  çizgi deseniyle de ayrılır.
+- Duko gövde açınımı ile küp, kutu ve silindir açınımlarını 160–200 g
+  kartona basın.
+
+DOLDURULACAK BOŞLUKLAR
+- Panelin Wi-Fi adı, şifresi ve adresi (kitapçık s. 20, yönergeler).
+- Veli kağıdındaki eğitmen iletişim bilgileri.

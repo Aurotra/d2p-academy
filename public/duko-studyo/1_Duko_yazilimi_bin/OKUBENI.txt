@@ -1,0 +1,25 @@
+DUKO FIRMWARE 1.2.5
+===================
+Bu dosyalar TEST ANAHTARLARIYLA derlendi; MÜŞTERİYE YÜKLENMEZ.
+- Varsayılan servis/master şifreleri (SERVIS-2026 / MASTER-2026) ve test aktivasyon anahtarları içerir.
+
+TEST MODU ARTIK CİHAZDA BİR AYAR (1.2.2)
+- Eskiden "bütün oyunlar açık" derleme ayarıydı (DEV_BUILD). Artık Stüdyo > Ayarlar > Oyunlar > Test modu
+  (Master girişi) ile açılıp kapanır; yeniden derlemek gerekmez.
+- Bu dosyalar yüklenince test modu KAPALI gelir: oyunlar derslerle açılır. Daha önce test modunu açtıysan
+  ayar cihazda kalır.
+- Her oyunun hangi derste açılacağı da Stüdyo > Ayarlar > Oyunlar'dan değiştirilebilir (0 = baştan açık).
+
+Duko Stüdyo ile yükleme:
+- Güncelle (veriler korunur): boot_app0.bin + duko_1.2.5_uygulama.bin
+- Sıfırdan kur (boş kart):   dört dosyanın hepsi
+
+ÜRETİM (MÜŞTERİ) SÜRÜMÜ NASIL HAZIRLANIR?
+1. Duko/config.h içinde: aktivasyon anahtarlarını kendi gizli üretim anahtarlarınla değiştir
+   (keygen.py ve Fennec Kod Üretici ile aynı anahtarlar olmalı). Anahtarları kimseyle paylaşma.
+   DEV_BUILD 0 kalsın (test modu varsayılanı kapalı).
+2. Arduino IDE ile bir kez derle: Taslak > Derlenmiş Dosyayı Dışa Aktar (ESP32C3 Dev Module,
+   USB CDC On Boot: Enabled, Partition Scheme: Minimal SPIFFS).
+3. Oluşan .bin dosyalarını Duko Stüdyo > Firmware yükle ile yükle.
+4. Her cihazda Stüdyo > Master > Veri ve bakım > Şifreleri değiştir; Test modu: Kapalı olduğunu Özet'te gör.
+Ayrıntılar: Müşteri Teslimi Öncesi Kontrol Listesi.

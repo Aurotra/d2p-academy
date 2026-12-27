@@ -51,6 +51,11 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: "/duko-studyo",
+        destination: "/duko-studyo/index.html",
+        permanent: false,
+      },
+      {
         source: "/kayit",
         destination: "/etkinlikler",
         permanent: true,

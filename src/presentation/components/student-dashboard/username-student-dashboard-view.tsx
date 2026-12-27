@@ -17,6 +17,7 @@ interface UsernameStudentDashboardViewProps {
   fullName?: string | null;
   progress: StudentProgress;
   loadError?: string | null;
+  showDukoStudio?: boolean;
 }
 
 function formatDate(value: string): string {
@@ -226,6 +227,7 @@ export function UsernameStudentDashboardView({
   fullName,
   progress,
   loadError = null,
+  showDukoStudio = false,
 }: UsernameStudentDashboardViewProps) {
   const greeting = fullName?.trim().split(/\s+/)[0] || username;
 
@@ -264,6 +266,14 @@ export function UsernameStudentDashboardView({
             >
               Profilim
             </Link>
+            {showDukoStudio ? (
+              <a
+                href="/duko-studyo/index.html?from=student"
+                className="inline-flex items-center justify-center rounded-xl bg-[#E8731A] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#d46612]"
+              >
+                Duko Stüdyo
+              </a>
+            ) : null}
             <Link
               href="/tasarim?from=student"
               className="inline-flex items-center justify-center rounded-xl bg-navy-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-navy-900/90"

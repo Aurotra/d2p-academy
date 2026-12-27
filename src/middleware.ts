@@ -12,9 +12,11 @@ import {
 import { profileHasInstructorCapability } from "@/infrastructure/auth/instructor-capability";
 import {
   buildContentSecurityPolicy,
+  isDukoStudioPath,
   isFennecAcademyPath,
   isWorkshopAppPath,
 } from "@/shared/config/security-headers";
+import { studentHasDukoStudioAccess } from "@/infrastructure/duko/student-has-duko-studio-access";
 import { createCspNonce, CSP_NONCE_HEADER } from "@/shared/config/csp-nonce";
 import { isInstructorAppPath, resolvePostLoginPath } from "@/shared/utils/auth-redirect";
 
@@ -60,6 +62,7 @@ function isAuthProtectedPath(pathname: string): boolean {
     pathname.startsWith("/instructor") ||
     pathname.startsWith("/student-dashboard") ||
     isWorkshopAppPath(pathname) ||
+    isDukoStudioPath(pathname) ||
     isFennecAcademyPath(pathname) ||
     pathname === "/login" ||
     pathname === "/register" ||
@@ -74,7 +77,10 @@ async function handleAuthMiddleware(
   const pathname = request.nextUrl.pathname;
 
   // Workshop apps + Fennec academy: veli (Supabase) veya öğrenci (JWT)
-  if (isWorkshopAppPath(pathname) || isFennecAcademyPath(pathname)) {
+  if (
+    (isWorkshopAppPath(pathname) && !isDukoStudioPath(pathname)) ||
+    isFennecAcademyPath(pathname)
+  ) {
     const token = request.cookies.get(STUDENT_SESSION_COOKIE)?.value;
     const studentPayload = token ? await verifyStudentSession(token) : null;
     const studentOk = studentPayload
@@ -126,6 +132,28 @@ async function handleAuthMiddleware(
       );
     }
     return redirect(request, loginUrl, nonce);
+  }
+
+  if (isDukoStudioPath(pathname)) {
+    const token = request.cookies.get(STUDENT_SESSION_COOKIE)?.value;
+    const payload = token ? await verifyStudentSession(token) : null;
+    const valid = payload ? await validateStudentSessionAgainstDb(payload) : false;
+
+    if (!valid || !payload) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = "/student-login";
+      loginUrl.searchParams.set("redirectTo", "/duko-studyo/index.html?from=student");
+      const response = NextResponse.redirect(loginUrl);
+      clearStudentSessionCookie(response);
+      return finalizeResponse(request, response, nonce);
+    }
+
+    const allowed = await studentHasDukoStudioAccess(payload.sub);
+    if (!allowed) {
+      return redirect(request, new URL("/student-dashboard", request.url), nonce);
+    }
+
+    return finalizeResponse(request, NextResponse.next(), nonce);
   }
 
   if (pathname.startsWith("/student-dashboard")) {

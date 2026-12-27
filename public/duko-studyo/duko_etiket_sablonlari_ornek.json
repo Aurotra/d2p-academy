@@ -1,0 +1,79 @@
+{
+ "tur": "duko-etiket-sablonlari",
+ "surum": 1,
+ "templates": [
+  {
+   "id": "tcivata",
+   "name": "Cıvata M3×8 – 3 adet",
+   "w": 50,
+   "h": 30,
+   "mat": "M3 × 8 cıvata",
+   "qty": 3,
+   "unit": "adet",
+   "note": "",
+   "logo": true,
+   "dev": true,
+   "qr": false,
+   "web": true,
+   "bold": false
+  },
+  {
+   "id": "tsomun",
+   "name": "Somun M3 – 3 adet",
+   "w": 30,
+   "h": 20,
+   "mat": "M3 somun",
+   "qty": 3,
+   "unit": "adet",
+   "note": "",
+   "logo": true,
+   "dev": true,
+   "qr": true,
+   "web": false,
+   "bold": true
+  },
+  {
+   "id": "tkablo",
+   "name": "Kit 1 kablosu",
+   "w": 40,
+   "h": 20,
+   "mat": "Kit 1 kablosu (5 telli)",
+   "qty": 1,
+   "unit": "adet",
+   "note": "INT teli GPIO1'e",
+   "logo": true,
+   "dev": true,
+   "qr": false,
+   "web": false,
+   "bold": false
+  }
+ ],
+ "packages": [
+  {
+   "id": "pdemonte",
+   "name": "Duko demonte (örnek)",
+   "rows": [
+    {
+     "t": "@qr",
+     "n": 1
+    },
+    {
+     "t": "@bilgi",
+     "n": 1
+    },
+    {
+     "t": "tcivata",
+     "n": 1
+    },
+    {
+     "t": "tkablo",
+     "n": 1
+    },
+    {
+     "t": "tsomun",
+     "n": 1
+    }
+   ]
+  }
+ ]
+}
