@@ -56,6 +56,11 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
+        source: "/3d-yazici-atolyesi",
+        destination: "/3d-yazici-atolyesi/index.html",
+        permanent: false,
+      },
+      {
         source: "/kayit",
         destination: "/etkinlikler",
         permanent: true,

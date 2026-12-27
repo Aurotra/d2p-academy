@@ -5,6 +5,7 @@ import {
   isCardCheckoutPath,
   isFennecAcademyPath,
   isDukoStudioPath,
+  isPrinterWorkshopPath,
   isSekilDedektifiAppPath,
   isTasarimAppPath,
   isWorkshopAppPath,
@@ -45,11 +46,20 @@ describe("isDukoStudioPath", () => {
   });
 });
 
+describe("isPrinterWorkshopPath", () => {
+  it("matches the 3D printer workshop paths", () => {
+    expect(isPrinterWorkshopPath("/3d-yazici-atolyesi")).toBe(true);
+    expect(isPrinterWorkshopPath("/3d-yazici-atolyesi/index.html")).toBe(true);
+    expect(isPrinterWorkshopPath("/dashboard")).toBe(false);
+  });
+});
+
 describe("isWorkshopAppPath", () => {
   it("covers both static workshop apps", () => {
     expect(isWorkshopAppPath("/tasarim")).toBe(true);
     expect(isWorkshopAppPath("/sekil-dedektifi/")).toBe(true);
     expect(isWorkshopAppPath("/duko-studyo/index.html")).toBe(true);
+    expect(isWorkshopAppPath("/3d-yazici-atolyesi/index.html")).toBe(true);
     expect(isWorkshopAppPath("/dashboard")).toBe(false);
   });
 });
@@ -90,6 +100,15 @@ describe("buildContentSecurityPolicy", () => {
     expect(csp).toContain("script-src 'self' 'unsafe-inline'");
     expect(csp).not.toContain("'strict-dynamic'");
     expect(csp).not.toContain("nonce-testnonce");
+  });
+
+  it("relaxes script-src for the 3D printer workshop", () => {
+    const csp = buildContentSecurityPolicy("testnonce", {
+      pathname: "/3d-yazici-atolyesi/index.html",
+    });
+
+    expect(csp).toContain("script-src 'self' 'unsafe-inline'");
+    expect(csp).not.toContain("'strict-dynamic'");
   });
 
   it("relaxes script-src for Duko Studio and allows blob frames", () => {

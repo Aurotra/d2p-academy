@@ -14,9 +14,11 @@ import {
   buildContentSecurityPolicy,
   isDukoStudioPath,
   isFennecAcademyPath,
+  isPrinterWorkshopPath,
   isWorkshopAppPath,
 } from "@/shared/config/security-headers";
 import { studentHasDukoStudioAccess } from "@/infrastructure/duko/student-has-duko-studio-access";
+import { studentHasPrinterWorkshopAccess } from "@/infrastructure/printer/student-has-printer-workshop-access";
 import { createCspNonce, CSP_NONCE_HEADER } from "@/shared/config/csp-nonce";
 import { isInstructorAppPath, resolvePostLoginPath } from "@/shared/utils/auth-redirect";
 
@@ -63,6 +65,7 @@ function isAuthProtectedPath(pathname: string): boolean {
     pathname.startsWith("/student-dashboard") ||
     isWorkshopAppPath(pathname) ||
     isDukoStudioPath(pathname) ||
+    isPrinterWorkshopPath(pathname) ||
     isFennecAcademyPath(pathname) ||
     pathname === "/login" ||
     pathname === "/register" ||
@@ -78,7 +81,9 @@ async function handleAuthMiddleware(
 
   // Workshop apps + Fennec academy: veli (Supabase) veya öğrenci (JWT)
   if (
-    (isWorkshopAppPath(pathname) && !isDukoStudioPath(pathname)) ||
+    (isWorkshopAppPath(pathname) &&
+      !isDukoStudioPath(pathname) &&
+      !isPrinterWorkshopPath(pathname)) ||
     isFennecAcademyPath(pathname)
   ) {
     const token = request.cookies.get(STUDENT_SESSION_COOKIE)?.value;
@@ -149,6 +154,28 @@ async function handleAuthMiddleware(
     }
 
     const allowed = await studentHasDukoStudioAccess(payload.sub);
+    if (!allowed) {
+      return redirect(request, new URL("/student-dashboard", request.url), nonce);
+    }
+
+    return finalizeResponse(request, NextResponse.next(), nonce);
+  }
+
+  if (isPrinterWorkshopPath(pathname)) {
+    const token = request.cookies.get(STUDENT_SESSION_COOKIE)?.value;
+    const payload = token ? await verifyStudentSession(token) : null;
+    const valid = payload ? await validateStudentSessionAgainstDb(payload) : false;
+
+    if (!valid || !payload) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = "/student-login";
+      loginUrl.searchParams.set("redirectTo", "/3d-yazici-atolyesi/index.html?from=student");
+      const response = NextResponse.redirect(loginUrl);
+      clearStudentSessionCookie(response);
+      return finalizeResponse(request, response, nonce);
+    }
+
+    const allowed = await studentHasPrinterWorkshopAccess(payload.sub);
     if (!allowed) {
       return redirect(request, new URL("/student-dashboard", request.url), nonce);
     }

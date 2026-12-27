@@ -44,9 +44,19 @@ export function isDukoStudioPath(pathname: string): boolean {
   return pathname === "/duko-studyo" || pathname.startsWith("/duko-studyo/");
 }
 
+/** Members-only 3D printer workshop for students who completed the course. */
+export function isPrinterWorkshopPath(pathname: string): boolean {
+  return pathname === "/3d-yazici-atolyesi" || pathname.startsWith("/3d-yazici-atolyesi/");
+}
+
 /** Static workshop HTML apps that need relaxed script-src (no React nonces). */
 export function isWorkshopAppPath(pathname: string): boolean {
-  return isTasarimAppPath(pathname) || isSekilDedektifiAppPath(pathname) || isDukoStudioPath(pathname);
+  return (
+    isTasarimAppPath(pathname) ||
+    isSekilDedektifiAppPath(pathname) ||
+    isDukoStudioPath(pathname) ||
+    isPrinterWorkshopPath(pathname)
+  );
 }
 
 /** Fennec hybrid academy — YouTube nocookie embeds for week lessons. */

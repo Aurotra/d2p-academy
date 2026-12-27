@@ -18,6 +18,7 @@ interface UsernameStudentDashboardViewProps {
   progress: StudentProgress;
   loadError?: string | null;
   showDukoStudio?: boolean;
+  showPrinterWorkshop?: boolean;
 }
 
 function formatDate(value: string): string {
@@ -228,6 +229,7 @@ export function UsernameStudentDashboardView({
   progress,
   loadError = null,
   showDukoStudio = false,
+  showPrinterWorkshop = false,
 }: UsernameStudentDashboardViewProps) {
   const greeting = fullName?.trim().split(/\s+/)[0] || username;
 
@@ -272,6 +274,14 @@ export function UsernameStudentDashboardView({
                 className="inline-flex items-center justify-center rounded-xl bg-[#E8731A] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#d46612]"
               >
                 Duko Stüdyo
+              </a>
+            ) : null}
+            {showPrinterWorkshop ? (
+              <a
+                href="/3d-yazici-atolyesi/index.html?from=student"
+                className="inline-flex items-center justify-center rounded-xl bg-navy-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-navy-900/90"
+              >
+                3D Yazıcı Atölyesi
               </a>
             ) : null}
             <Link

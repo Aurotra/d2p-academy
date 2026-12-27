@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import type { StudentProgress } from "@/core/domain/username-student-progress";
 import { getStudentSession } from "@/infrastructure/auth/get-student-session";
 import { studentHasDukoStudioAccess } from "@/infrastructure/duko/student-has-duko-studio-access";
+import { studentHasPrinterWorkshopAccess } from "@/infrastructure/printer/student-has-printer-workshop-access";
 import { fetchUsernameStudentProgress } from "@/infrastructure/repositories/fetch-username-student-progress";
 import { tryCreateServiceRoleClient } from "@/infrastructure/supabase/create-service-role-client";
 import { UsernameStudentDashboardView } from "@/presentation/components/student-dashboard/username-student-dashboard-view";
@@ -41,7 +42,10 @@ export default async function StudentDashboardPage() {
         : "Etkinlik ve sertifika bilgileri alınamadı. Lütfen sonra tekrar dene.";
   }
 
-  const showDukoStudio = await studentHasDukoStudioAccess(session.sub);
+  const [showDukoStudio, showPrinterWorkshop] = await Promise.all([
+    studentHasDukoStudioAccess(session.sub),
+    studentHasPrinterWorkshopAccess(session.sub),
+  ]);
 
   return (
     <UsernameStudentDashboardView
@@ -50,6 +54,7 @@ export default async function StudentDashboardPage() {
       progress={progress}
       loadError={loadError}
       showDukoStudio={showDukoStudio}
+      showPrinterWorkshop={showPrinterWorkshop}
     />
   );
 }
