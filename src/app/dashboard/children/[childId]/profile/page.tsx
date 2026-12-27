@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { fetchChildProgress } from "@/infrastructure/repositories/fetch-child-progress";
 import { createSupabaseServerClient } from "@/infrastructure/supabase/create-server-client";
+import { ProfileCertificates } from "@/presentation/components/student-dashboard/profile-certificates";
 import { UsernameStudentProfileForm } from "@/presentation/components/student-dashboard/username-student-profile-form";
 
 export const dynamic = "force-dynamic";
@@ -53,6 +55,14 @@ export default async function ParentChildProfilePage({ params, searchParams }: P
     redirect("/dashboard/children");
   }
 
+  const progress = await fetchChildProgress(childId);
+  const certificates = (progress?.certificates ?? []).map((item) => ({
+    certificateCode: item.certificateCode,
+    issuedAt: item.issuedAt,
+    pdfUrl: item.pdfUrl ?? null,
+    verifyUrl: `/dogrula/${item.certificateCode}`,
+  }));
+
   return (
     <section className="bg-surface-section px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-2xl space-y-6">
@@ -70,6 +80,10 @@ export default async function ParentChildProfilePage({ params, searchParams }: P
           backLabel="Çocuk hesaplarına dön"
           redirectOnCompleteHref={redirectOnCompleteHref}
           requireCompleteToSave
+        />
+        <ProfileCertificates
+          certificates={certificates}
+          emptyLabel="Bu çocuk için henüz sertifika yok."
         />
       </div>
     </section>
