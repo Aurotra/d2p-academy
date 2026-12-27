@@ -18,6 +18,10 @@ import {
   isWorkshopAppPath,
 } from "@/shared/config/security-headers";
 import { studentHasDukoStudioAccess } from "@/infrastructure/duko/student-has-duko-studio-access";
+import {
+  requestHasParentSession,
+  requestParentHasPrinterWorkshopAccess,
+} from "@/infrastructure/printer/parent-has-printer-workshop-access";
 import { studentHasPrinterWorkshopAccess } from "@/infrastructure/printer/student-has-printer-workshop-access";
 import { createCspNonce, CSP_NONCE_HEADER } from "@/shared/config/csp-nonce";
 import {
@@ -107,12 +111,15 @@ function coursewareLoginRedirect(
   if (from === "instructor") {
     loginUrl.pathname = "/instructor-login";
     loginUrl.searchParams.set("redirectTo", `${studentPath}?from=instructor`);
+  } else if (from === "parent") {
+    loginUrl.pathname = "/login";
+    loginUrl.searchParams.set("redirectTo", `${studentPath}?from=parent`);
   } else {
     loginUrl.pathname = "/student-login";
     loginUrl.searchParams.set("redirectTo", `${studentPath}?from=student`);
   }
   const response = NextResponse.redirect(loginUrl);
-  if (from !== "instructor") {
+  if (from !== "instructor" && from !== "parent") {
     clearStudentSessionCookie(response);
   }
   return finalizeResponse(request, response, nonce);
@@ -205,14 +212,26 @@ async function handleAuthMiddleware(
       return finalizeResponse(request, NextResponse.next(), nonce);
     }
 
-    const token = request.cookies.get(STUDENT_SESSION_COOKIE)?.value;
-    const payload = token ? await verifyStudentSession(token) : null;
-    const valid = payload ? await validateStudentSessionAgainstDb(payload) : false;
     const studentPath = isDukoStudioPath(pathname)
       ? "/duko-studyo/index.html"
       : "/3d-yazici-atolyesi/index.html";
 
+    if (isPrinterWorkshopPath(pathname) && (await requestParentHasPrinterWorkshopAccess(request))) {
+      return finalizeResponse(request, NextResponse.next(), nonce);
+    }
+
+    const token = request.cookies.get(STUDENT_SESSION_COOKIE)?.value;
+    const payload = token ? await verifyStudentSession(token) : null;
+    const valid = payload ? await validateStudentSessionAgainstDb(payload) : false;
+
     if (!valid || !payload) {
+      if (
+        isPrinterWorkshopPath(pathname) &&
+        request.nextUrl.searchParams.get("from") === "parent" &&
+        (await requestHasParentSession(request))
+      ) {
+        return redirect(request, new URL("/dashboard/children", request.url), nonce);
+      }
       return coursewareLoginRedirect(request, nonce, studentPath);
     }
 

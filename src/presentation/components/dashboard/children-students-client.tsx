@@ -26,6 +26,7 @@ import {
   isChildProfileReadyForEnrollment,
 } from "@/shared/utils/event-enrollment";
 import { PROFILE_INCOMPLETE_SAVE_BLOCKED_MESSAGE } from "@/lib/utils/progress";
+import { isCompletedPrinterTraining } from "@/shared/utils/printer-workshop-access";
 import { isValidTurkishNationalId } from "@/shared/utils/turkish-national-id";
 
 export type ChildProgressPreview = {
@@ -256,6 +257,9 @@ export function ChildrenStudentsClient({
               const attendanceSummary = activeEnrollment
                 ? `${activeEnrollment.presentCount ?? 0}/${activeEnrollment.totalLessonCount ?? 12} katılım`
                 : null;
+              const showPrinterWorkshop = preview.enrollments.some((item) =>
+                isCompletedPrinterTraining({ status: item.status, title: item.title }),
+              );
 
               return (
                 <li key={student.id} className="p-5">
@@ -325,6 +329,14 @@ export function ChildrenStudentsClient({
                       </Button>
                     </div>
                   </div>
+                  {showPrinterWorkshop ? (
+                    <a
+                      href="/3d-yazici-atolyesi/index.html?from=parent"
+                      className="mt-3 inline-flex h-10 items-center justify-center rounded-xl bg-[#ffb703] px-4 text-sm font-semibold text-navy-950 transition hover:bg-[#e6a400]"
+                    >
+                      3D Yazıcı Atölyesi
+                    </a>
+                  ) : null}
 
                   {expanded ? (
                     <div className="mt-4 space-y-4 rounded-2xl border border-border-surface bg-surface-section p-4">
