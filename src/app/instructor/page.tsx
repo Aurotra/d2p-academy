@@ -64,14 +64,10 @@ export default async function InstructorHomePage() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-[1.75rem] border border-border-surface bg-white p-8 shadow-sm">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-document-primary">
-          Eğitmen Paneli
-        </p>
-        <h1 className="mt-2 text-2xl font-bold text-navy-950">Etkinliklerim</h1>
+      <div>
+        <h1 className="text-2xl font-bold text-navy-950">Etkinliklerim</h1>
         <p className="mt-2 text-sm text-muted">
-          Size atanmış etkinliklerde kayıtlı öğrencileri görebilir ve ders saati bazlı yoklama
-          alabilirsiniz. İşaretlemeler işlem loglarına kaydedilir.
+          Size atanmış etkinliklerde kayıtlı öğrencileri görün ve yoklama alın.
         </p>
       </div>
 
