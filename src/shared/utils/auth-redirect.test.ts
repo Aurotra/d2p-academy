@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   isInstructorAppPath,
+  isInstructorCoursewarePath,
   resolvePostLoginPath,
   sanitizeLoginRedirectPath,
 } from "@/shared/utils/auth-redirect";
@@ -35,6 +36,17 @@ describe("resolvePostLoginPath", () => {
         portal: "parent",
       }),
     ).toBe("/dashboard");
+  });
+
+  it("returns instructors to the course pages opened from the instructor menu", () => {
+    expect(isInstructorCoursewarePath("/duko-studyo/index.html?from=instructor")).toBe(true);
+    expect(
+      resolvePostLoginPath({
+        requestedPath: "/3d-yazici-atolyesi/index.html?from=instructor",
+        isInstructor: true,
+        portal: "instructor",
+      }),
+    ).toBe("/3d-yazici-atolyesi/index.html?from=instructor");
   });
 
   it("ignores leftover payment URLs on instructor login", () => {

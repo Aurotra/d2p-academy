@@ -30,6 +30,16 @@ const links = [
     label: "Şekil Dedektifi",
     match: (path: string) => path.startsWith("/sekil-dedektifi"),
   },
+  {
+    href: "/duko-studyo/index.html?from=instructor",
+    label: "Duko Stüdyo",
+    match: (path: string) => path.startsWith("/duko-studyo"),
+  },
+  {
+    href: "/3d-yazici-atolyesi/index.html?from=instructor",
+    label: "3D Yazıcı Atölyesi",
+    match: (path: string) => path.startsWith("/3d-yazici-atolyesi"),
+  },
 ] as const;
 
 export function InstructorNavLinks() {
@@ -39,16 +49,25 @@ export function InstructorNavLinks() {
     <nav className="flex flex-wrap items-center gap-2" aria-label="Eğitmen menü">
       {links.map((link) => {
         const active = link.match(pathname);
+        const className = active
+          ? "inline-flex min-h-10 items-center justify-center rounded-xl bg-secondary px-4 py-2 text-sm font-bold text-white shadow-sm ring-2 ring-secondary/30"
+          : "inline-flex min-h-10 items-center justify-center rounded-xl border-2 border-secondary/40 bg-white px-4 py-2 text-sm font-bold text-secondary transition hover:border-secondary hover:bg-secondary/10";
+        const external = link.href.startsWith("/duko-studyo") || link.href.startsWith("/3d-yazici-atolyesi");
+
+        if (external) {
+          return (
+            <a key={link.href} href={link.href} aria-current={active ? "page" : undefined} className={className}>
+              {link.label}
+            </a>
+          );
+        }
+
         return (
           <Link
             key={link.href}
             href={link.href}
             aria-current={active ? "page" : undefined}
-            className={
-              active
-                ? "inline-flex min-h-10 items-center justify-center rounded-xl bg-secondary px-4 py-2 text-sm font-bold text-white shadow-sm ring-2 ring-secondary/30"
-                : "inline-flex min-h-10 items-center justify-center rounded-xl border-2 border-secondary/40 bg-white px-4 py-2 text-sm font-bold text-secondary transition hover:border-secondary hover:bg-secondary/10"
-            }
+            className={className}
           >
             {link.label}
           </Link>

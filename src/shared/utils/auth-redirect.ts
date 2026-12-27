@@ -16,6 +16,17 @@ export function isInstructorAppPath(path: string | null | undefined): boolean {
   return pathname === "/instructor" || pathname.startsWith("/instructor/");
 }
 
+/** Course pages instructors open from the instructor menu. */
+export function isInstructorCoursewarePath(path: string | null | undefined): boolean {
+  const pathname = pathnameOnly(path ?? "");
+  return (
+    pathname === "/duko-studyo" ||
+    pathname.startsWith("/duko-studyo/") ||
+    pathname === "/3d-yazici-atolyesi" ||
+    pathname.startsWith("/3d-yazici-atolyesi/")
+  );
+}
+
 export function sanitizeLoginRedirectPath(path: string | null | undefined): string | null {
   const raw = path?.trim();
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
@@ -38,7 +49,7 @@ export function resolvePostLoginPath(input: {
       : "/dashboard";
 
   if (input.portal === "instructor") {
-    if (requested && isInstructorAppPath(requested)) {
+    if (requested && (isInstructorAppPath(requested) || isInstructorCoursewarePath(requested))) {
       return requested;
     }
     return "/instructor";

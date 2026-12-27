@@ -20,7 +20,11 @@ import {
 import { studentHasDukoStudioAccess } from "@/infrastructure/duko/student-has-duko-studio-access";
 import { studentHasPrinterWorkshopAccess } from "@/infrastructure/printer/student-has-printer-workshop-access";
 import { createCspNonce, CSP_NONCE_HEADER } from "@/shared/config/csp-nonce";
-import { isInstructorAppPath, resolvePostLoginPath } from "@/shared/utils/auth-redirect";
+import {
+  isInstructorAppPath,
+  isInstructorCoursewarePath,
+  resolvePostLoginPath,
+} from "@/shared/utils/auth-redirect";
 
 function finalizeResponse(
   request: NextRequest,
@@ -55,6 +59,63 @@ function finalizeResponse(
 
 function redirect(request: NextRequest, url: URL | string, nonce: string): NextResponse {
   return finalizeResponse(request, NextResponse.redirect(url), nonce);
+}
+
+async function requestHasInstructorSession(request: NextRequest): Promise<boolean> {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return false;
+  }
+
+  const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll() {
+        /* read-only gate */
+      },
+    },
+  });
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return false;
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role, is_instructor")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  return profileHasInstructorCapability({
+    role: profile?.role ?? "",
+    is_instructor: profile?.is_instructor,
+  });
+}
+
+function coursewareLoginRedirect(
+  request: NextRequest,
+  nonce: string,
+  studentPath: string,
+): NextResponse {
+  const from = request.nextUrl.searchParams.get("from");
+  const loginUrl = request.nextUrl.clone();
+  if (from === "instructor") {
+    loginUrl.pathname = "/instructor-login";
+    loginUrl.searchParams.set("redirectTo", `${studentPath}?from=instructor`);
+  } else {
+    loginUrl.pathname = "/student-login";
+    loginUrl.searchParams.set("redirectTo", `${studentPath}?from=student`);
+  }
+  const response = NextResponse.redirect(loginUrl);
+  if (from !== "instructor") {
+    clearStudentSessionCookie(response);
+  }
+  return finalizeResponse(request, response, nonce);
 }
 
 function isAuthProtectedPath(pathname: string): boolean {
@@ -139,43 +200,25 @@ async function handleAuthMiddleware(
     return redirect(request, loginUrl, nonce);
   }
 
-  if (isDukoStudioPath(pathname)) {
+  if (isDukoStudioPath(pathname) || isPrinterWorkshopPath(pathname)) {
+    if (await requestHasInstructorSession(request)) {
+      return finalizeResponse(request, NextResponse.next(), nonce);
+    }
+
     const token = request.cookies.get(STUDENT_SESSION_COOKIE)?.value;
     const payload = token ? await verifyStudentSession(token) : null;
     const valid = payload ? await validateStudentSessionAgainstDb(payload) : false;
+    const studentPath = isDukoStudioPath(pathname)
+      ? "/duko-studyo/index.html"
+      : "/3d-yazici-atolyesi/index.html";
 
     if (!valid || !payload) {
-      const loginUrl = request.nextUrl.clone();
-      loginUrl.pathname = "/student-login";
-      loginUrl.searchParams.set("redirectTo", "/duko-studyo/index.html?from=student");
-      const response = NextResponse.redirect(loginUrl);
-      clearStudentSessionCookie(response);
-      return finalizeResponse(request, response, nonce);
+      return coursewareLoginRedirect(request, nonce, studentPath);
     }
 
-    const allowed = await studentHasDukoStudioAccess(payload.sub);
-    if (!allowed) {
-      return redirect(request, new URL("/student-dashboard", request.url), nonce);
-    }
-
-    return finalizeResponse(request, NextResponse.next(), nonce);
-  }
-
-  if (isPrinterWorkshopPath(pathname)) {
-    const token = request.cookies.get(STUDENT_SESSION_COOKIE)?.value;
-    const payload = token ? await verifyStudentSession(token) : null;
-    const valid = payload ? await validateStudentSessionAgainstDb(payload) : false;
-
-    if (!valid || !payload) {
-      const loginUrl = request.nextUrl.clone();
-      loginUrl.pathname = "/student-login";
-      loginUrl.searchParams.set("redirectTo", "/3d-yazici-atolyesi/index.html?from=student");
-      const response = NextResponse.redirect(loginUrl);
-      clearStudentSessionCookie(response);
-      return finalizeResponse(request, response, nonce);
-    }
-
-    const allowed = await studentHasPrinterWorkshopAccess(payload.sub);
+    const allowed = isDukoStudioPath(pathname)
+      ? await studentHasDukoStudioAccess(payload.sub)
+      : await studentHasPrinterWorkshopAccess(payload.sub);
     if (!allowed) {
       return redirect(request, new URL("/student-dashboard", request.url), nonce);
     }
@@ -279,7 +322,9 @@ async function handleAuthMiddleware(
   if (user && pathname === "/instructor-login" && profileIsInstructor) {
     const redirectTo = request.nextUrl.searchParams.get("redirectTo");
     const safeRedirect =
-      redirectTo && isInstructorAppPath(redirectTo) ? redirectTo : "/instructor";
+      redirectTo && (isInstructorAppPath(redirectTo) || isInstructorCoursewarePath(redirectTo))
+        ? redirectTo
+        : "/instructor";
     return redirect(request, new URL(safeRedirect, request.url), nonce);
   }
 
