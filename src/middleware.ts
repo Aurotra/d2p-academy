@@ -395,39 +395,6 @@ async function handleAuthMiddleware(
   return supabaseResponse;
 }
 
-async function requestIsAdmin(request: NextRequest): Promise<boolean> {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !supabaseAnonKey) {
-    return false;
-  }
-
-  const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
-    cookies: {
-      getAll() {
-        return request.cookies.getAll();
-      },
-      setAll() {
-        /* read-only gate */
-      },
-    },
-  });
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) {
-    return false;
-  }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  return profile?.role === "admin";
-}
-
 async function maybeMaintenanceRedirect(
   request: NextRequest,
   nonce: string,
@@ -439,10 +406,6 @@ async function maybeMaintenanceRedirect(
 
   const settings = await fetchMaintenanceSettingsEdge();
   if (!settings.enabled) {
-    return null;
-  }
-
-  if (await requestIsAdmin(request)) {
     return null;
   }
 

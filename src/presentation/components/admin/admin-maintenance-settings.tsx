@@ -136,8 +136,8 @@ export function AdminMaintenanceSettings() {
           <div>
             <h2 className="text-lg font-bold text-navy-950">Bakım Çalışması Modu</h2>
             <p className="mt-1 max-w-xl text-sm leading-6 text-muted">
-              Açıkken ziyaretçiler sade bakım ekranını görür. Etkinlik kaydı, ödeme ve profil
-              erişimi devam eder. Admin hesabınızla siteyi gezmeye devam edebilirsiniz.
+              Açıkken tanıtım sayfaları kapanır. Giriş, etkinlik kaydı, ödeme ve profil erişimi
+              devam eder. Admin paneli açık kalır.
             </p>
           </div>
           <button

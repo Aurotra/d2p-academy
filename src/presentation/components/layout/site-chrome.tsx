@@ -65,8 +65,11 @@ export function SiteChrome({
           <>
             {adminMaintenanceBanner ? (
               <div className="bg-navy-950 px-4 py-2 text-center text-xs font-semibold text-white sm:text-sm">
-                Bakım çalışması modu açık. Ziyaretçiler bakım ekranını görür; admin olarak siteyi
-                gezmeye devam edebilirsiniz.
+                Bakım çalışması modu açık. Tanıtım sayfaları kapalı; giriş, etkinlik kaydı ve ödeme
+                devam eder.{" "}
+                <a href="/admin/ayarlar" className="underline underline-offset-2">
+                  Site ayarları
+                </a>
               </div>
             ) : null}
             {useMaintenanceChrome ? <MaintenanceHeader /> : <SiteHeader />}

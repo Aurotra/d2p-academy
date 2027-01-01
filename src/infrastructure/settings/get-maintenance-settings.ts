@@ -52,7 +52,7 @@ export async function getMaintenanceChromeState(): Promise<{
 
   const isAdmin = await currentUserIsAdmin();
   return {
-    compactPublicChrome: !isAdmin,
+    compactPublicChrome: true,
     adminMaintenanceBanner: isAdmin,
   };
 }

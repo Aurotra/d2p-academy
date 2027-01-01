@@ -8,10 +8,7 @@ import { EVENT_TYPE_LABELS } from "@/core/domain/event";
 import { SupabaseEventRepository } from "@/infrastructure/repositories/supabase-event-repository";
 import { createSupabasePublicClient } from "@/infrastructure/supabase/create-public-client";
 import { getPaytrInstallmentTableScriptUrl } from "@/infrastructure/payments/paytr-hash";
-import {
-  currentUserIsAdmin,
-  getMaintenanceSettings,
-} from "@/infrastructure/settings/get-maintenance-settings";
+import { getMaintenanceSettings } from "@/infrastructure/settings/get-maintenance-settings";
 import { EventEnrollButton } from "@/presentation/components/events/event-enroll-button";
 import { PublicPageShell } from "@/presentation/components/layout/public-page-shell";
 import { PaytrInstallmentTable } from "@/presentation/components/payments/paytr-installment-table";
@@ -89,8 +86,7 @@ export default async function EventDetailPage({ params }: PageProps) {
       ? getPaytrInstallmentTableScriptUrl(event.priceTryCents)
       : null;
   const maintenance = await getMaintenanceSettings();
-  const eventsBackHref =
-    maintenance.enabled && !(await currentUserIsAdmin()) ? "/" : "/etkinlikler";
+  const eventsBackHref = maintenance.enabled ? "/" : "/etkinlikler";
 
   return (
     <>

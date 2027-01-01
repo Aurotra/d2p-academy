@@ -1,7 +1,4 @@
-import {
-  currentUserIsAdmin,
-  getMaintenanceSettings,
-} from "@/infrastructure/settings/get-maintenance-settings";
+import { getMaintenanceSettings } from "@/infrastructure/settings/get-maintenance-settings";
 import { CertificateVerificationBar } from "@/presentation/components/home/certificate-verification-bar";
 import { MaintenanceLanding } from "@/presentation/components/maintenance/maintenance-landing";
 import { DeskbotHomeTeaser } from "@/presentation/components/home/deskbot-home-teaser";
@@ -20,7 +17,7 @@ export const metadata = homePageMetadata;
 
 export default async function HomePage() {
   const maintenance = await getMaintenanceSettings();
-  if (maintenance.enabled && !(await currentUserIsAdmin())) {
+  if (maintenance.enabled) {
     return <MaintenanceLanding message={maintenance.message} />;
   }
 
