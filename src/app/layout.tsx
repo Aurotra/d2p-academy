@@ -10,6 +10,7 @@ import { OrganizationJsonLd } from "@/presentation/components/seo/organization-j
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/shared/constants/site";
 import { CSP_NONCE_HEADER } from "@/shared/config/csp-nonce";
 import { SiteChrome } from "@/presentation/components/layout/site-chrome";
+import { getMaintenanceChromeState } from "@/infrastructure/settings/get-maintenance-settings";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -38,12 +39,19 @@ export default async function RootLayout({
   children: ReactNode;
 }>) {
   const nonce = (await headers()).get(CSP_NONCE_HEADER) ?? undefined;
+  const maintenanceChrome = await getMaintenanceChromeState();
 
   return (
     <html lang="tr" data-csp-nonce={nonce}>
       <body className="font-sans antialiased">
         <OrganizationJsonLd />
-        <SiteChrome>{children}</SiteChrome>
-      </body>    </html>
+        <SiteChrome
+          compactPublicChrome={maintenanceChrome.compactPublicChrome}
+          adminMaintenanceBanner={maintenanceChrome.adminMaintenanceBanner}
+        >
+          {children}
+        </SiteChrome>
+      </body>
+    </html>
   );
 }

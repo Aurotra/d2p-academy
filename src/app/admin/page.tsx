@@ -215,6 +215,14 @@ const categories: AdminCategory[] = [
         tone: "border-teal-200 bg-teal-100 text-teal-950 hover:bg-teal-50",
         badge: "bg-teal-200/70 text-teal-900",
       },
+      {
+        href: "/admin/ayarlar",
+        title: "Site Ayarları",
+        description:
+          "Bakım çalışması modunu açıp kapatın; ziyaretçi mesajını düzenleyin.",
+        tone: "border-slate-200 bg-slate-100 text-slate-950 hover:bg-slate-50",
+        badge: "bg-slate-200/70 text-slate-800",
+      },
     ],
   },
 ];

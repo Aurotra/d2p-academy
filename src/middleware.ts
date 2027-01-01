@@ -29,6 +29,9 @@ import {
   isInstructorCoursewarePath,
   resolvePostLoginPath,
 } from "@/shared/utils/auth-redirect";
+import { fetchMaintenanceSettingsEdge } from "@/infrastructure/settings/fetch-maintenance-settings-edge";
+import { MAINTENANCE_LANDING_PATH } from "@/shared/constants/maintenance";
+import { shouldRedirectToMaintenance } from "@/shared/utils/maintenance-access";
 
 function finalizeResponse(
   request: NextRequest,
@@ -376,8 +379,74 @@ async function handleAuthMiddleware(
   return supabaseResponse;
 }
 
+async function requestIsAdmin(request: NextRequest): Promise<boolean> {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return false;
+  }
+
+  const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll() {
+        /* read-only gate */
+      },
+    },
+  });
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return false;
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  return profile?.role === "admin";
+}
+
+async function maybeMaintenanceRedirect(
+  request: NextRequest,
+  nonce: string,
+): Promise<NextResponse | null> {
+  const pathname = request.nextUrl.pathname;
+  if (!shouldRedirectToMaintenance(pathname)) {
+    return null;
+  }
+
+  const settings = await fetchMaintenanceSettingsEdge();
+  if (!settings.enabled) {
+    return null;
+  }
+
+  if (await requestIsAdmin(request)) {
+    return null;
+  }
+
+  const maintenanceUrl = request.nextUrl.clone();
+  maintenanceUrl.pathname = MAINTENANCE_LANDING_PATH;
+  maintenanceUrl.search = "";
+  return finalizeResponse(
+    request,
+    NextResponse.redirect(maintenanceUrl, 307),
+    nonce,
+  );
+}
+
 export async function middleware(request: NextRequest) {
   const nonce = createCspNonce();
+
+  const maintenanceRedirect = await maybeMaintenanceRedirect(request, nonce);
+  if (maintenanceRedirect) {
+    return maintenanceRedirect;
+  }
 
   if (isAuthProtectedPath(request.nextUrl.pathname)) {
     return handleAuthMiddleware(request, nonce);

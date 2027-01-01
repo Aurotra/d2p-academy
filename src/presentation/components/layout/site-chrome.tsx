@@ -8,25 +8,36 @@ import { AuthHashHandler } from "@/presentation/components/auth/auth-hash-handle
 import { WhatsAppSupportWidget } from "@/presentation/components/layout/whatsapp-support-widget";
 import { SiteFooter } from "@/presentation/components/layout/site-footer";
 import { SiteHeader } from "@/presentation/components/layout/site-header";
+import { MaintenanceFooter } from "@/presentation/components/maintenance/maintenance-footer";
+import { MaintenanceHeader } from "@/presentation/components/maintenance/maintenance-header";
 import { SiteAuthProvider } from "@/presentation/providers/site-auth-provider";
 import { isInstructorAppPath } from "@/shared/utils/auth-redirect";
+import { isMaintenancePublicChromePath } from "@/shared/utils/maintenance-access";
 import { scrollToHash } from "@/shared/utils/scroll-to-hash";
 
 interface SiteChromeProps {
   children: ReactNode;
+  compactPublicChrome?: boolean;
+  adminMaintenanceBanner?: boolean;
 }
 
 function scrollToCurrentHash() {
   scrollToHash(window.location.hash);
 }
 
-export function SiteChrome({ children }: SiteChromeProps) {
+export function SiteChrome({
+  children,
+  compactPublicChrome = false,
+  adminMaintenanceBanner = false,
+}: SiteChromeProps) {
   const pathname = usePathname() ?? "";
   const isStandalonePanelRoute =
     pathname.startsWith("/admin") ||
     isInstructorAppPath(pathname) ||
     pathname === "/projeksiyon" ||
     pathname.startsWith("/projeksiyon/");
+  const useMaintenanceChrome =
+    compactPublicChrome && isMaintenancePublicChromePath(pathname);
 
   useEffect(() => {
     if (isStandalonePanelRoute) {
@@ -52,9 +63,15 @@ export function SiteChrome({ children }: SiteChromeProps) {
           children
         ) : (
           <>
-            <SiteHeader />
+            {adminMaintenanceBanner ? (
+              <div className="bg-navy-950 px-4 py-2 text-center text-xs font-semibold text-white sm:text-sm">
+                Bakım çalışması modu açık. Ziyaretçiler bakım ekranını görür; admin olarak siteyi
+                gezmeye devam edebilirsiniz.
+              </div>
+            ) : null}
+            {useMaintenanceChrome ? <MaintenanceHeader /> : <SiteHeader />}
             <main className="pb-24 sm:pb-0">{children}</main>
-            <SiteFooter />
+            {useMaintenanceChrome ? <MaintenanceFooter /> : <SiteFooter />}
             <WhatsAppSupportWidget />
           </>
         )}

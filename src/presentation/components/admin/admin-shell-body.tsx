@@ -51,6 +51,7 @@ const navItems: NavItem[] = [
   },
   { href: "/admin/programs", label: "Programlar" },
   { href: "/admin/coupons", label: "İndirim Kodları" },
+  { href: "/admin/ayarlar", label: "Site Ayarları" },
 ];
 
 function CountBadge({ count }: { count: number }) {

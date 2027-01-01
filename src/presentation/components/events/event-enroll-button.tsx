@@ -24,6 +24,8 @@ interface EventEnrollButtonProps {
   /** @deprecated Prefer paymentMode. Kept for backward-compatible callers. */
   isPaid?: boolean;
   compact?: boolean;
+  /** Optional override used on the maintenance landing CTA. */
+  ctaLabel?: string;
 }
 
 export function EventEnrollButton({
@@ -32,11 +34,12 @@ export function EventEnrollButton({
   paymentMode,
   isPaid = false,
   compact = false,
+  ctaLabel,
 }: EventEnrollButtonProps) {
   const router = useRouter();
   const { isAuthResolved, isLoggedIn, userRole, sessionKind, isInstructor } = useSiteAuth();
   const mode = resolveEventPaymentMode({ paymentMode, isPaid });
-  const ctaLabel = eventEnrollCtaLabel(mode);
+  const resolvedCtaLabel = ctaLabel?.trim() || eventEnrollCtaLabel(mode);
   const showExternalNote = mode === "external";
   const isStaffSession =
     sessionKind === "email" &&
@@ -72,7 +75,7 @@ export function EventEnrollButton({
             "min-h-[44px] w-full bg-document-primary hover:bg-document-primary-hover hover:shadow-glow-document",
           )}
         >
-          {ctaLabel}
+          {resolvedCtaLabel}
         </Link>
         {showExternalNote ? (
           <p className="text-center text-xs leading-5 text-subtle">{EXTERNAL_PAYMENT_NOTE}</p>
@@ -101,7 +104,7 @@ export function EventEnrollButton({
         onClick={startChildEnrollment}
         className="min-h-[44px] w-full bg-document-primary hover:bg-document-primary-hover hover:shadow-glow-document"
       >
-        {ctaLabel}
+        {resolvedCtaLabel}
       </Button>
       {showExternalNote ? (
         <p className="text-center text-xs leading-5 text-subtle">{EXTERNAL_PAYMENT_NOTE}</p>

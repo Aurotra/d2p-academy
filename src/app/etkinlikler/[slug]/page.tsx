@@ -8,6 +8,10 @@ import { EVENT_TYPE_LABELS } from "@/core/domain/event";
 import { SupabaseEventRepository } from "@/infrastructure/repositories/supabase-event-repository";
 import { createSupabasePublicClient } from "@/infrastructure/supabase/create-public-client";
 import { getPaytrInstallmentTableScriptUrl } from "@/infrastructure/payments/paytr-hash";
+import {
+  currentUserIsAdmin,
+  getMaintenanceSettings,
+} from "@/infrastructure/settings/get-maintenance-settings";
 import { EventEnrollButton } from "@/presentation/components/events/event-enroll-button";
 import { PublicPageShell } from "@/presentation/components/layout/public-page-shell";
 import { PaytrInstallmentTable } from "@/presentation/components/payments/paytr-installment-table";
@@ -84,6 +88,9 @@ export default async function EventDetailPage({ params }: PageProps) {
     event.isPaid && event.priceTryCents
       ? getPaytrInstallmentTableScriptUrl(event.priceTryCents)
       : null;
+  const maintenance = await getMaintenanceSettings();
+  const eventsBackHref =
+    maintenance.enabled && !(await currentUserIsAdmin()) ? "/" : "/etkinlikler";
 
   return (
     <>
@@ -92,7 +99,7 @@ export default async function EventDetailPage({ params }: PageProps) {
       <PublicPageShell>
         <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
           <p className="text-sm font-semibold text-document-primary">
-            <Link href="/etkinlikler" className="hover:underline">
+            <Link href={eventsBackHref} className="hover:underline">
               ← Tüm etkinlikler
             </Link>
           </p>
