@@ -1,8 +1,7 @@
 import Link from "next/link";
 
-import { EVENT_TYPE_LABELS } from "@/core/domain/event";
+import { EVENT_TYPE_LABELS, type AcademyEvent } from "@/core/domain/event";
 import { formatTryCentsDisplay } from "@/core/domain/payment";
-import type { MaintenanceEvent } from "@/infrastructure/events/list-maintenance-events";
 import { eventPublicPriceTryCents } from "@/infrastructure/events/event-payment-mode";
 import { EventEnrollButton } from "@/presentation/components/events/event-enroll-button";
 import { Badge } from "@/presentation/components/ui/badge";
@@ -11,7 +10,7 @@ import {
   formatEventDateTimeRange,
 } from "@/shared/utils/event-format";
 
-export function MaintenanceEventCard({ event }: { event: MaintenanceEvent }) {
+export function MaintenanceEventCard({ event }: { event: AcademyEvent }) {
   const publicPrice = eventPublicPriceTryCents(event);
   const schedule = formatEventDateTimeRange(event.startAt, event.endAt);
 
@@ -46,12 +45,6 @@ export function MaintenanceEventCard({ event }: { event: MaintenanceEvent }) {
           <div>
             <dt className="font-semibold text-navy-950">Ücret</dt>
             <dd className="mt-1">{formatTryCentsDisplay(publicPrice)}</dd>
-          </div>
-        ) : null}
-        {event.maxCapacity != null && event.maxCapacity > 0 ? (
-          <div>
-            <dt className="font-semibold text-navy-950">Kontenjan</dt>
-            <dd className="mt-1">{event.maxCapacity} kişi</dd>
           </div>
         ) : null}
       </dl>
