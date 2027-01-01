@@ -33,6 +33,20 @@ import { fetchMaintenanceSettingsEdge } from "@/infrastructure/settings/fetch-ma
 import { MAINTENANCE_LANDING_PATH } from "@/shared/constants/maintenance";
 import { shouldRedirectToMaintenance } from "@/shared/utils/maintenance-access";
 
+/**
+ * Next.js applies the script nonce only when it can read a CSP request header.
+ * Some production edges strip `Content-Security-Policy` before the renderer runs,
+ * while `x-nonce` still reaches the layout. Keep a report-only copy so the
+ * framework can still nonce its scripts if the enforcing header is removed.
+ */
+function withNonceRequestHeaders(request: NextRequest, nonce: string, csp: string): Headers {
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set(CSP_NONCE_HEADER, nonce);
+  requestHeaders.set("Content-Security-Policy", csp);
+  requestHeaders.set("Content-Security-Policy-Report-Only", csp);
+  return requestHeaders;
+}
+
 function finalizeResponse(
   request: NextRequest,
   response: NextResponse,
@@ -45,8 +59,7 @@ function finalizeResponse(
     return response;
   }
 
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set(CSP_NONCE_HEADER, nonce);
+  const requestHeaders = withNonceRequestHeaders(request, nonce, csp);
 
   const nextResponse = NextResponse.next({
     request: { headers: requestHeaders },
@@ -272,8 +285,11 @@ async function handleAuthMiddleware(
     return finalizeResponse(request, NextResponse.next(), nonce);
   }
 
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set(CSP_NONCE_HEADER, nonce);
+  const requestHeaders = withNonceRequestHeaders(
+    request,
+    nonce,
+    buildContentSecurityPolicy(nonce, { pathname }),
+  );
 
   let supabaseResponse = NextResponse.next({
     request: { headers: requestHeaders },
